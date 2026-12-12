@@ -55,12 +55,8 @@
       </div>
 
       <div class="next-game__matchup-block">
-        <div class="next-game__tags" id="nextGameTags">
-          <span class="tag tag--away">AWAY</span>
-          <span class="tag tag--league">NBL · B6B</span>
-        </div>
         <h2 class="next-game__headline" id="nextGameHeading">
-          ALCOTT <span class="vs-word">AT</span> <span class="opp-name" id="nextGameOpponent">HAWTHORNE</span>
+          ALCOTT <span class="vs-word">VS.</span> <span class="opp-name" id="nextGameOpponent">HAWTHORNE</span>
         </h2>
       </div>
 
@@ -86,63 +82,29 @@
           </dd>
         </div>
       </dl>
-
-      <div class="next-game__actions">
-        <button type="button" class="action-btn action-btn--primary" id="btnAddNextGameIcs">
-          <span>+ Add Game to Calendar</span>
-        </button>
-        <a id="btnNextGameDirections" href="https://www.google.com/maps/search/?api=1&query=Kilbourn+Park+Chicago+IL" target="_blank" rel="noopener" class="action-btn action-btn--ghost">
-          <span>Get Directions</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
     </section>
 
     <!-- =================================================================
-         WEEKLY PRACTICE CADENCE (SUBTLE HAIRLINE RIBBON)
-         ================================================================= -->
-    <section class="practice-ribbon" aria-label="Weekly Practice Schedule">
-      <div class="practice-ribbon__label">
-        <span class="ribbon-eyebrow">WEEKLY PRACTICE</span>
-        <a href="https://www.google.com/maps/search/?api=1&query=Alcott+Elementary+School+2625+N+Orchard+St+Chicago+IL" target="_blank" rel="noopener" class="ribbon-gym">
-          Alcott Elementary Gym ↗
-        </a>
-      </div>
-      <div class="practice-ribbon__times">
-        <div class="practice-slot">
-          <span class="practice-slot__day">TUESDAYS</span>
-          <strong class="practice-slot__time">4:15 PM</strong>
-        </div>
-        <span class="practice-divider" aria-hidden="true"></span>
-        <div class="practice-slot">
-          <span class="practice-slot__day">FRIDAYS</span>
-          <strong class="practice-slot__time">3:00 PM</strong>
-        </div>
-      </div>
-      <div class="practice-ribbon__cta">
-        <button type="button" class="text-link-btn" id="btnExportFullSeasonIcs">
-          Sync Full Season (.ics) ↓
-        </button>
-      </div>
-    </section>
-
-    <!-- =================================================================
-         FULL 2026-27 SEASON SCHEDULE (LIST + CALENDAR VIEW)
+         FULL 2026-27 SEASON SCHEDULE (GAMES + PRACTICES, LIST + CALENDAR)
          ================================================================= -->
     <section id="schedule" class="season-schedule" aria-labelledby="seasonScheduleTitle">
       <div class="schedule-bar">
         <div class="schedule-bar__left">
-          <h2 id="seasonScheduleTitle" class="schedule-bar__title">2026–27 SEASON SCHEDULE</h2>
-          <div class="filter-tabs" role="tablist" aria-label="Filter games">
-            <button type="button" role="tab" aria-selected="true" class="filter-tab is-active" data-filter="all">
-              All <span class="tab-count" id="countAll">10</span>
+          <div class="schedule-bar__heading-group">
+            <h2 id="seasonScheduleTitle" class="schedule-bar__title">2026–27 SEASON SCHEDULE</h2>
+            <span class="schedule-bar__count" id="scheduleTotalCount">All 28</span>
+          </div>
+
+          <div class="filter-controls" role="group" aria-label="Filter schedule by type">
+            <button type="button" class="filter-btn" id="btnFilterGames" data-filter="game" aria-pressed="false">
+              Games <span class="btn-count" id="countGames">10</span>
             </button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="Home">
-              Home <span class="tab-count" id="countHome">5</span>
+            <button type="button" class="filter-btn" id="btnFilterPractices" data-filter="practice" aria-pressed="false">
+              Practices <span class="btn-count" id="countPractices">18</span>
             </button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="Away">
-              Away <span class="tab-count" id="countAway">5</span>
-            </button>
+            <span role="button" tabindex="0" class="clear-filter-text is-inactive" id="btnClearFilter" aria-label="Clear filter and show all games and practices">
+              Clear
+            </span>
           </div>
         </div>
 
@@ -169,8 +131,8 @@
           <div class="calendar-days" id="calendarDaysGrid"></div>
         </div>
         <div class="calendar-legend">
-          <span class="cal-legend-item"><span class="cal-dot cal-dot--game"></span> Game Day</span>
-          <span class="cal-legend-item"><span class="cal-dot cal-dot--practice"></span> Practice (Tue 4:15p / Fri 3:00p)</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-dot--game"></span> Game</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-dot--practice"></span> Practice</span>
         </div>
         <div class="calendar-day-detail is-hidden" id="calendarDayDetail" aria-live="polite"></div>
       </div>
@@ -180,7 +142,7 @@
   <footer class="site-footer">
     <div class="site-footer__inner">
       <span>ALCOTT WILDCATS · 6TH GRADE BOYS BASKETBALL · 2026–27</span>
-      <span>CHICAGO, IL · NORTHSIDE BASKETBALL LEAGUE (NBL)</span>
+      <span>CHICAGO, IL</span>
     </div>
   </footer>
 
