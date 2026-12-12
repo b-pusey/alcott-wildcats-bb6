@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALCOTT WILDCATS — 2026–27 6th Grade Basketball Schedule</title>
+  <meta name="description" content="Official 2026–27 game and practice schedule for the Alcott Wildcats 6th Grade Boys Basketball team.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- SUBTLE WILDCAT MASCOT BACKGROUND WATERMARK -->
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="arena-backdrop__glow"></div>
+    <img src="assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
+    <div class="arena-backdrop__court-arc"></div>
+  </div>
+
+  <!-- MINIMALISTIC HEADER -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="#top" class="brand-lockup" aria-label="Alcott Wildcats 6th Grade Boys Basketball">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats Mascot" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <h1 class="brand-lockup__title">ALCOTT <span>WILDCATS</span></h1>
+        </div>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="#schedule" class="site-nav__link is-active" aria-current="page">Schedule</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <!-- =================================================================
+         HERO: UPCOMING GAME DETAILS (OPEN EDITORIAL SPOTLIGHT)
+         ================================================================= -->
+    <section class="next-game" aria-labelledby="nextGameHeading">
+      <div class="next-game__eyebrow-row">
+        <span class="next-game__label">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>UPCOMING GAME DETAILS</span>
+        </span>
+        <span class="next-game__countdown" id="nextGameCountdown">LOADING…</span>
+      </div>
+
+      <div class="next-game__matchup-block">
+        <div class="next-game__tags" id="nextGameTags">
+          <span class="tag tag--away">AWAY</span>
+          <span class="tag tag--league">NBL · B6B</span>
+        </div>
+        <h2 class="next-game__headline" id="nextGameHeading">
+          ALCOTT <span class="vs-word">AT</span> <span class="opp-name" id="nextGameOpponent">HAWTHORNE</span>
+        </h2>
+      </div>
+
+      <dl class="next-game__meta" aria-label="Upcoming game details">
+        <div class="meta-item">
+          <dt>DATE</dt>
+          <dd id="nextGameDate">Wed, Jan 6, 2027</dd>
+        </div>
+        <div class="meta-item">
+          <dt>TIP-OFF</dt>
+          <dd>
+            <span id="nextGameTime">5:00 PM</span>
+            <span class="meta-sub" id="nextGameArrival">Arrive 4:45 PM</span>
+          </dd>
+        </div>
+        <div class="meta-item">
+          <dt>GYM LOCATION</dt>
+          <dd>
+            <a id="nextGameLocationLink" href="https://www.google.com/maps/search/?api=1&query=Kilbourn+Park+Chicago+IL" target="_blank" rel="noopener" class="location-link">
+              <span id="nextGameLocation">Kilbourn Park</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="next-game__actions">
+        <button type="button" class="action-btn action-btn--primary" id="btnAddNextGameIcs">
+          <span>+ Add Game to Calendar</span>
+        </button>
+        <a id="btnNextGameDirections" href="https://www.google.com/maps/search/?api=1&query=Kilbourn+Park+Chicago+IL" target="_blank" rel="noopener" class="action-btn action-btn--ghost">
+          <span>Get Directions</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         WEEKLY PRACTICE CADENCE (SUBTLE HAIRLINE RIBBON)
+         ================================================================= -->
+    <section class="practice-ribbon" aria-label="Weekly Practice Schedule">
+      <div class="practice-ribbon__label">
+        <span class="ribbon-eyebrow">WEEKLY PRACTICE</span>
+        <a href="https://www.google.com/maps/search/?api=1&query=Alcott+Elementary+School+2625+N+Orchard+St+Chicago+IL" target="_blank" rel="noopener" class="ribbon-gym">
+          Alcott Elementary Gym ↗
+        </a>
+      </div>
+      <div class="practice-ribbon__times">
+        <div class="practice-slot">
+          <span class="practice-slot__day">TUESDAYS</span>
+          <strong class="practice-slot__time">4:15 PM</strong>
+        </div>
+        <span class="practice-divider" aria-hidden="true"></span>
+        <div class="practice-slot">
+          <span class="practice-slot__day">FRIDAYS</span>
+          <strong class="practice-slot__time">3:00 PM</strong>
+        </div>
+      </div>
+      <div class="practice-ribbon__cta">
+        <button type="button" class="text-link-btn" id="btnExportFullSeasonIcs">
+          Sync Full Season (.ics) ↓
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         FULL 2026-27 SEASON SCHEDULE (LIST + CALENDAR VIEW)
+         ================================================================= -->
+    <section id="schedule" class="season-schedule" aria-labelledby="seasonScheduleTitle">
+      <div class="schedule-bar">
+        <div class="schedule-bar__left">
+          <h2 id="seasonScheduleTitle" class="schedule-bar__title">2026–27 SEASON SCHEDULE</h2>
+          <div class="filter-tabs" role="tablist" aria-label="Filter games">
+            <button type="button" role="tab" aria-selected="true" class="filter-tab is-active" data-filter="all">
+              All <span class="tab-count" id="countAll">10</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="Home">
+              Home <span class="tab-count" id="countHome">5</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="Away">
+              Away <span class="tab-count" id="countAway">5</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="view-switch" role="tablist" aria-label="Schedule view format">
+          <button type="button" role="tab" aria-selected="true" class="view-switch__btn is-active" data-view="list">
+            List
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="view-switch__btn" data-view="calendar">
+            Calendar
+          </button>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div id="scheduleListView" class="schedule-list" role="list"></div>
+
+      <!-- CALENDAR VIEW -->
+      <div id="scheduleCalendarView" class="calendar-view is-hidden">
+        <div class="calendar-months-nav" id="calendarMonthTabs" role="tablist" aria-label="Select Month"></div>
+        <div class="calendar-grid-wrap">
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+          </div>
+          <div class="calendar-days" id="calendarDaysGrid"></div>
+        </div>
+        <div class="calendar-legend">
+          <span class="cal-legend-item"><span class="cal-dot cal-dot--game"></span> Game Day</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-dot--practice"></span> Practice (Tue 4:15p / Fri 3:00p)</span>
+        </div>
+        <div class="calendar-day-detail is-hidden" id="calendarDayDetail" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>ALCOTT WILDCATS · 6TH GRADE BOYS BASKETBALL · 2026–27</span>
+      <span>CHICAGO, IL · NORTHSIDE BASKETBALL LEAGUE (NBL)</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

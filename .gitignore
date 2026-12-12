@@ -1,0 +1,8 @@
+.DS_Store
+*.gdoc
+*.gsheet
+*.gslides
+node_modules/
+.env
+*.pem
+*.key

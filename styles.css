@@ -1,0 +1,1031 @@
+@layer base, theme, backdrop, layout, components, utilities;
+
+@layer theme {
+  :root {
+    color-scheme: dark;
+
+    /* Color space progressive enhancement */
+    --in-oklab: ;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+    }
+  }
+
+  :root {
+    /* Alcott Wildcats Deeper, Bolder Arena Palette */
+    --navy-950: #030814;
+    --navy-900: #061026;
+    --navy-850: #0b1938;
+    --alcott-navy: #0e244d;
+    --alcott-royal: #00539f;
+    --alcott-electric: #1d74f5;
+    --alcott-cyan: #38bdf8;
+    --wildcat-gold: #fbbf24;
+    --wildcat-emerald: #34d399;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8b9bb4;
+
+    --hairline: rgba(148, 163, 184, 0.16);
+    --hairline-strong: rgba(56, 189, 248, 0.35);
+
+    --font-display: "Oswald", system-ui, -apple-system, sans-serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+}
+
+@layer base {
+  html {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    background-color: var(--navy-950);
+    color: var(--text-primary);
+    scrollbar-gutter: stable;
+  }
+
+  body, div, header, main, section, footer, nav,
+  h1, h2, h3, p, dl, dt, dd, button, a {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    background: linear-gradient(175deg var(--in-oklab), var(--navy-900) 0%, var(--navy-950) 68%, #02050d 100%);
+    color: var(--text-primary);
+    text-align: start;
+    overflow-x: clip;
+    position: relative;
+    isolation: isolate;
+  }
+
+  img, svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--alcott-cyan);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* =====================================================================
+   SUBTLE WILDCAT MASCOT BACKGROUND WATERMARK & ARENA ATMOSPHERE
+   ===================================================================== */
+@layer backdrop {
+  .arena-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: clip;
+  }
+
+  .arena-backdrop__glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 78% 24%, rgba(0, 83, 159, 0.28) 0%, transparent 48%),
+      radial-gradient(circle at 14% 8%, rgba(29, 116, 245, 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 50% 96%, rgba(14, 36, 77, 0.35) 0%, transparent 52%);
+  }
+
+  /* Subtle giant Wildcat face watermark etched into the deep arena navy */
+  .arena-backdrop__watermark {
+    position: absolute;
+    inset-inline-end: clamp(-140px, -4vw, -30px);
+    inset-block-start: clamp(40px, 9dvh, 110px);
+    inline-size: clamp(380px, 52vw, 720px);
+    block-size: auto;
+    opacity: 0.055;
+    filter: brightness(0) invert(1) drop-shadow(0 0 40px rgba(56, 189, 248, 0.45));
+    mix-blend-mode: screen;
+    transform: rotate(-4deg);
+    user-select: none;
+  }
+
+  /* Ultra-faint basketball 3-point arc architectural line */
+  .arena-backdrop__court-arc {
+    position: absolute;
+    inset-inline-end: -220px;
+    inset-block-start: -180px;
+    inline-size: 760px;
+    block-size: 760px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.07);
+  }
+}
+
+@layer layout {
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    background: rgba(3, 8, 20, 0.78);
+    backdrop-filter: blur(18px);
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .site-header__inner {
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    padding-block: 0.9rem;
+    padding-inline: clamp(1.1rem, 3vw, 2rem);
+    display: flex;
+    align-items: safe center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .page-main {
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    padding-inline: clamp(1.1rem, 3vw, 2rem);
+    padding-block: clamp(2.5rem, 6dvh, 4.5rem) 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6dvh, 4.75rem);
+  }
+}
+
+@layer components {
+  /* =====================================================================
+     TOP-LEFT BRAND LOCKUP (MATCHING APPROVED SCREENSHOT)
+     ===================================================================== */
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .brand-lockup__mascot-wrap {
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: 0.85rem;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    border: 2px solid var(--alcott-cyan);
+    display: grid;
+    place-items: center;
+    padding: 0.2rem;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-lockup__mascot {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .brand-lockup__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.14rem;
+  }
+
+  .season-pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding-block: 0.12rem;
+    padding-inline: 0.52rem;
+    border-radius: 999px;
+    background: var(--alcott-royal);
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+
+  .team-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--wildcat-gold);
+    letter-spacing: 0.05em;
+  }
+
+  .brand-lockup__title {
+    font-size: clamp(1.3rem, 1rem + 0.9vw, 1.68rem);
+    letter-spacing: 0.05em;
+    color: #ffffff;
+  }
+
+  .brand-lockup__title span {
+    color: var(--alcott-cyan);
+  }
+
+  /* MINIMAL NAV — ONLY "SCHEDULE" */
+  .site-nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .site-nav__link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffffff;
+    padding-block: 0.4rem;
+    position: relative;
+  }
+
+  .site-nav__link.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: linear-gradient(90deg, var(--alcott-cyan), var(--alcott-electric));
+    border-radius: 999px;
+  }
+
+  /* =====================================================================
+     UPCOMING GAME DETAILS — OPEN EDITORIAL HERO (NO BOXES)
+     ===================================================================== */
+  .next-game {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    position: relative;
+    padding-inline-start: clamp(0rem, 1.5vw, 1.5rem);
+    border-inline-start: 3px solid var(--alcott-cyan);
+  }
+
+  @media (max-width: 640px) {
+    .next-game {
+      padding-inline-start: 1rem;
+    }
+  }
+
+  .next-game__eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .next-game__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--alcott-cyan);
+  }
+
+  .pulse-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--wildcat-gold);
+    box-shadow: 0 0 12px var(--wildcat-gold);
+  }
+
+  .next-game__countdown {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--wildcat-gold);
+    text-transform: uppercase;
+  }
+
+  .next-game__matchup-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .next-game__tags {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding-block: 0.18rem;
+    padding-inline: 0.6rem;
+    border-radius: 999px;
+  }
+
+  .tag--home {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--alcott-cyan);
+  }
+
+  .tag--away {
+    background: rgba(251, 191, 36, 0.18);
+    color: var(--wildcat-gold);
+  }
+
+  .tag--league {
+    color: var(--text-muted);
+    padding-inline: 0.25rem;
+  }
+
+  .next-game__headline {
+    font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 0.98;
+    color: #ffffff;
+  }
+
+  .next-game__headline .vs-word {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.58em;
+    vertical-align: 0.14em;
+    margin-inline: 0.12em;
+  }
+
+  .next-game__headline .opp-name {
+    color: var(--alcott-cyan);
+  }
+
+  /* Clean horizontal typographic telemetry strip */
+  .next-game__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem clamp(2rem, 5vw, 4.25rem);
+    padding-block: 1.35rem;
+    border-block: 1px solid var(--hairline);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-item dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+  }
+
+  .meta-item dd {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 0.7vw, 1.65rem);
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-sub {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--wildcat-gold);
+    letter-spacing: 0.02em;
+  }
+
+  .location-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #ffffff;
+    transition: color 0.18s ease;
+  }
+
+  .location-link:hover {
+    color: var(--alcott-cyan);
+  }
+
+  .next-game__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-block: 0.7rem;
+    padding-inline: 1.35rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .action-btn--primary {
+    background: linear-gradient(135deg var(--in-oklab), var(--alcott-royal) 0%, var(--alcott-electric) 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px -6px rgba(29, 116, 245, 0.55);
+  }
+
+  .action-btn--ghost {
+    color: var(--text-secondary);
+    border: 1px solid var(--hairline);
+  }
+
+  .action-btn--ghost:hover {
+    color: #ffffff;
+    border-color: var(--alcott-cyan);
+  }
+
+  /* =====================================================================
+     WEEKLY PRACTICE RIBBON (MINIMALISTIC BAND, NOT A BOX)
+     ===================================================================== */
+  .practice-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--hairline);
+  }
+
+  .practice-ribbon__label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .ribbon-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--alcott-cyan);
+  }
+
+  .ribbon-gym {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: color 0.16s ease;
+  }
+
+  .ribbon-gym:hover {
+    color: #ffffff;
+  }
+
+  .practice-ribbon__times {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .practice-slot {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .practice-slot__day {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .practice-slot__time {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+  }
+
+  .practice-divider {
+    inline-size: 1px;
+    block-size: 1.35rem;
+    background: var(--hairline);
+  }
+
+  .text-link-btn {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--alcott-cyan);
+    padding-block: 0.25rem;
+    transition: color 0.16s ease;
+  }
+
+  .text-link-btn:hover {
+    color: #ffffff;
+  }
+
+  /* =====================================================================
+     FULL 2026-27 SEASON SCHEDULE (EDITORIAL LIST + MINIMAL CALENDAR)
+     ===================================================================== */
+  .season-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    scroll-margin-block-start: 5.5rem;
+  }
+
+  .schedule-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .schedule-bar__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1rem 2rem;
+  }
+
+  .schedule-bar__title {
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+    color: #ffffff;
+  }
+
+  .filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .filter-tab {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-block-end: 0.35rem;
+    position: relative;
+    transition: color 0.16s ease;
+  }
+
+  .filter-tab:hover:not(.is-active) {
+    color: var(--text-primary);
+  }
+
+  .filter-tab.is-active {
+    color: #ffffff;
+  }
+
+  .filter-tab.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.9rem;
+    block-size: 2px;
+    background: var(--alcott-cyan);
+  }
+
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-inline-start: 0.25rem;
+  }
+
+  .filter-tab.is-active .tab-count {
+    color: var(--alcott-cyan);
+  }
+
+  .view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .view-switch__btn {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    color: var(--text-muted);
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .view-switch__btn.is-active {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--alcott-cyan);
+  }
+
+  /* EDITORIAL LIST ROWS — ZERO BOX BORDERS, PURE HAIRLINE RHYTHM */
+  .schedule-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .month-divider {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding-block: 1.5rem 0.55rem;
+  }
+
+  .month-divider:first-child {
+    padding-block-start: 0.25rem;
+  }
+
+  .game-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-block: 1.15rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--hairline);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+    position: relative;
+  }
+
+  .game-row:hover {
+    background: rgba(56, 189, 248, 0.05);
+  }
+
+  .game-row.is-next {
+    background: linear-gradient(90deg var(--in-oklab), rgba(56, 189, 248, 0.11) 0%, transparent 75%);
+    border-inline-start: 2px solid var(--alcott-cyan);
+  }
+
+  .game-row.is-past {
+    opacity: 0.55;
+  }
+
+  .game-row__date {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .game-row__day {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .game-row__md {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+  }
+
+  .game-row__matchup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .game-row__opp-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .game-row__prefix {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .game-row__opp {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+  }
+
+  .game-row__meta-tags {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .ha-text--home {
+    color: var(--alcott-cyan);
+  }
+
+  .ha-text--away {
+    color: var(--wildcat-gold);
+  }
+
+  .next-pill-inline {
+    color: var(--wildcat-emerald);
+  }
+
+  .game-row__time {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .game-row__tipoff {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .game-row__arrive {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .game-row__loc a {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: color 0.16s ease;
+  }
+
+  .game-row__loc a:hover {
+    color: var(--alcott-cyan);
+  }
+
+  .game-row__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .row-ics-btn {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    transition: color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .row-ics-btn:hover {
+    color: #ffffff;
+    background: rgba(56, 189, 248, 0.16);
+  }
+
+  @media (max-width: 780px) {
+    .game-row {
+      grid-template-columns: 5.5rem 1fr auto;
+      gap: 0.5rem 1rem;
+      padding-inline: 0.35rem;
+    }
+
+    .game-row__time,
+    .game-row__loc {
+      grid-column: 2 / 4;
+      flex-direction: row;
+      gap: 0.75rem;
+      align-items: baseline;
+    }
+
+    .game-row__actions {
+      grid-row: 1;
+      grid-column: 3;
+    }
+  }
+
+  /* =====================================================================
+     MINIMALISTIC CALENDAR VIEW
+     ===================================================================== */
+  .calendar-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .calendar-months-nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .cal-month-btn {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding-block-end: 0.25rem;
+    border-block-end: 2px solid transparent;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .cal-month-btn.is-active {
+    color: #ffffff;
+    border-block-end-color: var(--alcott-cyan);
+  }
+
+  .calendar-weekdays,
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .calendar-weekdays {
+    border-block-end: 1px solid var(--hairline);
+    padding-block-end: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .cal-cell {
+    min-block-size: 4.9rem;
+    padding: 0.55rem 0.45rem;
+    border-block-end: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background-color 0.16s ease;
+  }
+
+  .cal-cell--interactive {
+    cursor: pointer;
+  }
+
+  .cal-cell--interactive:hover {
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .cal-cell.is-selected {
+    background: rgba(56, 189, 248, 0.15);
+  }
+
+  .cal-cell__num {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .cal-cell--has-game .cal-cell__num {
+    color: #ffffff;
+  }
+
+  .cal-cell__tag {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--wildcat-gold);
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .cal-cell__tag--home {
+    color: var(--alcott-cyan);
+  }
+
+  .cal-cell__practice {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.5);
+  }
+
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .cal-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+  }
+
+  .cal-dot--game {
+    background: var(--alcott-cyan);
+  }
+
+  .cal-dot--practice {
+    background: rgba(148, 163, 184, 0.55);
+  }
+
+  .calendar-day-detail {
+    padding-block: 1rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--wildcat-gold);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .calendar-day-detail h3 {
+    font-size: 1.25rem;
+  }
+
+  .calendar-day-detail p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  /* FOOTER */
+  .site-footer {
+    border-block-start: 1px solid var(--hairline);
+    padding-block: 1.75rem;
+    padding-inline: clamp(1.1rem, 3vw, 2rem);
+  }
+
+  .site-footer__inner {
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+}
+
+@layer utilities {
+  .is-hidden {
+    display: none !important;
+  }
+}
