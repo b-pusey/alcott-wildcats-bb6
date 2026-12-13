@@ -56,6 +56,7 @@
     inset: 0;
     z-index: -1;
     overflow: clip;
+    background: url("../assets/arena-bg.webp") center / cover no-repeat;
   }
 
   .matchup-stage__half {
@@ -66,15 +67,15 @@
   .matchup-stage__half--alcott {
     clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
     background:
-      radial-gradient(circle at 22% 45%, rgba(29, 116, 245, 0.52), transparent 62%),
-      linear-gradient(145deg var(--in-oklab), #003b80 0%, #07142e 75%);
+      radial-gradient(circle at 22% 45%, rgba(29, 116, 245, 0.48), transparent 62%),
+      linear-gradient(145deg var(--in-oklab), rgba(0, 59, 128, 0.72) 0%, rgba(7, 20, 46, 0.78) 75%);
   }
 
   .matchup-stage__half--opp {
     clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
     background:
-      radial-gradient(circle at 78% 45%, color-mix(in oklab, var(--opp-primary) 75%, transparent), transparent 62%),
-      linear-gradient(215deg var(--in-oklab), var(--opp-primary) 0%, var(--opp-dark) 75%);
+      radial-gradient(circle at 78% 45%, color-mix(in oklab, var(--opp-primary) 65%, transparent), transparent 62%),
+      linear-gradient(215deg var(--in-oklab), color-mix(in oklab, var(--opp-primary) 72%, transparent) 0%, color-mix(in oklab, var(--opp-dark) 82%, transparent) 75%);
   }
 
   .matchup-stage__slash {
@@ -219,7 +220,9 @@
   }
 
   .duel-mascot--alcott img,
-  .duel-mascot--opp svg {
+  .duel-mascot--opp img,
+  .duel-mascot--opp svg,
+  .stage-watermark--right img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: contain;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team Stats — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball team averages: rebounds, turnovers, assists, steals, and team rating.">
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball team averages: rebounds, turnovers, assists, steals, and shooting.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,7 @@
 </head>
 <body class="stats-body">
   <div class="arena-split" aria-hidden="true">
+    <div class="arena-split__photo"></div>
     <div class="arena-split__half arena-split__half--left">
       <img src="assets/wildcat-mascot.png" alt="" class="arena-split__wm">
     </div>
@@ -45,12 +46,11 @@
   </header>
 
   <main class="stats-main">
-    <!-- TOP BAR: TITLE + RECORD + TEAM OVR & XP -->
+    <!-- TOP BAR: TITLE + RECORD + TEAM XP (NO "5 GAMES", NO OVR) -->
     <section class="stats-topbar" aria-labelledby="teamStatsTitle">
       <div class="stats-topbar__left">
         <h1 id="teamStatsTitle" class="stats-topbar__title">TEAM <span>STATS</span></h1>
-        <span class="stats-pill" id="chipGames">— GAMES</span>
-        <span class="stats-pill stats-pill--gold" id="chipRecord">— RECORD</span>
+        <span class="stats-pill stats-pill--gold" id="chipRecord">3–2</span>
         <span class="stats-note">TEAM AVERAGES ONLY</span>
       </div>
 
@@ -64,16 +64,11 @@
             <div class="xp-compact__fill" id="xpFill"></div>
           </div>
         </div>
-        <div class="ovr-mini" aria-label="Team overall rating">
-          <span class="ovr-mini__num" id="teamOvr">--</span>
-          <span class="ovr-mini__label">OVR</span>
-        </div>
       </div>
     </section>
 
     <!-- PRIORITY ROW: REBOUNDS & TURNOVERS -->
     <section class="priority-row" aria-label="Top Team Priorities">
-      <!-- #1 REBOUNDS -->
       <article class="priority-card priority-card--reb">
         <header class="priority-card__head">
           <div class="priority-card__title-group">
@@ -101,7 +96,6 @@
         </div>
       </article>
 
-      <!-- #2 TURNOVERS -->
       <article class="priority-card priority-card--tov">
         <header class="priority-card__head">
           <div class="priority-card__title-group">
@@ -130,7 +124,7 @@
       </article>
     </section>
 
-    <!-- 8 CORE TEAM AVERAGES (4x2 GRID, NO 3-POINTERS) -->
+    <!-- 8 CORE TEAM AVERAGES (4x2 GRID, NO HEXAGONS, NO 3-POINTERS) -->
     <section class="avg-section" aria-label="Team Stat Averages">
       <div class="avg-grid" id="attrGrid"></div>
     </section>

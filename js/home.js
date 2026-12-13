@@ -3,9 +3,10 @@
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const [schedule, stats] = await Promise.all([
+  const [schedule, stats, standings] = await Promise.all([
     loadJSON("data/schedule.json"),
-    loadJSON("data/sample-stats.json").catch(() => null)
+    loadJSON("data/sample-stats.json").catch(() => null),
+    loadJSON("data/standings.json").catch(() => ({ teams: {} }))
   ]);
 
   const games = schedule.games
@@ -14,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const now = new Date();
   const next = games.find((g) => new Date(g.end) > now) || games[0];
-  if (next) renderNextMatchup(next);
+  if (next) renderNextMatchup(next, standings.teams || {});
 
   if (stats && stats.games && stats.games.length) {
     const totals = teamGameTotals(stats);
@@ -28,8 +29,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     `${games.length} Games · Next practice Tue Dec 15, 4:15 PM`;
 });
 
-function renderNextMatchup(game) {
+function renderNextMatchup(game, standings) {
   const opp = getOpponentMeta(game.opponent);
+  const oppRec = standings[opp.school]?.record || "0-0";
+  const alcottRec = standings.Alcott?.record || "0-0";
   const stage = document.getElementById("homeMatchup");
   stage.style.setProperty("--opp-primary", opp.primary);
   stage.style.setProperty("--opp-dark", opp.dark);
@@ -50,8 +53,9 @@ function renderNextMatchup(game) {
   document.getElementById("homeLocationLink").href = game.mapsUrl;
   document.getElementById("homeGameBtn").href = `game.html?id=${game.id}`;
 
+  document.querySelector(".duel-side--alcott .duel-team__mascot").textContent = `WILDCATS (${alcottRec})`;
   document.getElementById("homeOppSchool").textContent = opp.school.toUpperCase();
-  document.getElementById("homeOppMascotName").textContent = opp.mascot.toUpperCase();
+  document.getElementById("homeOppMascotName").textContent = `${opp.mascot.toUpperCase()} (${oppRec})`;
   document.getElementById("homeOppMascot").innerHTML = renderMascotSVG(opp);
   document.getElementById("homeOppWatermark").innerHTML = renderMascotSVG(opp);
 }

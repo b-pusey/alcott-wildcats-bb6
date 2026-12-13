@@ -1,26 +1,20 @@
 // ============================================================================
-// TEAM STATS — SIMPLE TEAM AVERAGES (NO 3-POINTERS, NO MISSIONS, ZERO SCROLL)
+// TEAM STATS — CLEAN TEAM AVERAGES (NO HEXAGONS, NO OVR, NO 3-POINTERS)
 // ============================================================================
 
 const GOALS = { reb: 20, tov: 10 };
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// 8 core team averages (3-pointers intentionally removed)
 const ATTRIBUTES = [
-  { key: "ppg", label: "Points", unit: "/ G", tiers: [28, 34, 40, 48], get: (t) => t.pts },
-  { key: "ast", label: "Assists", unit: "/ G", tiers: [6, 9, 12, 15], get: (t) => t.ast },
-  { key: "stl", label: "Steals", unit: "/ G", tiers: [5, 7, 9, 12], get: (t) => t.stl },
-  { key: "putbacks", label: "Putbacks", unit: "/ G", tiers: [2, 3, 5, 7], get: (t) => t.putbacks },
-  { key: "pip", label: "Points in Paint", unit: "/ G", tiers: [14, 18, 24, 30], get: (t) => t.pip },
-  { key: "fgp", label: "Field Goal %", unit: "%", pct: true, tiers: [30, 35, 40, 45], get: (t) => pct(t.fgm, t.fga) },
-  { key: "ftp", label: "Free Throw %", unit: "%", pct: true, tiers: [45, 55, 65, 75], get: (t) => pct(t.ftm, t.fta) },
-  { key: "fouls", label: "Fouls", unit: "/ G", lowerIsBetter: true, tiers: [14, 12, 10, 7], get: (t) => t.fouls }
+  { key: "ppg", label: "Points", icon: "🏀", unit: "/ G", tiers: [28, 34, 40, 48], get: (t) => t.pts },
+  { key: "ast", label: "Assists", icon: "🤝", unit: "/ G", tiers: [6, 9, 12, 15], get: (t) => t.ast },
+  { key: "stl", label: "Steals", icon: "⚡", unit: "/ G", tiers: [5, 7, 9, 12], get: (t) => t.stl },
+  { key: "putbacks", label: "Putbacks", icon: "🔁", unit: "/ G", tiers: [2, 3, 5, 7], get: (t) => t.putbacks },
+  { key: "pip", label: "Points in Paint", icon: "🎯", unit: "/ G", tiers: [14, 18, 24, 30], get: (t) => t.pip },
+  { key: "fgp", label: "Field Goal %", icon: "🔥", unit: "%", pct: true, tiers: [30, 35, 40, 45], get: (t) => pct(t.fgm, t.fga) },
+  { key: "ftp", label: "Free Throw %", icon: "🧊", unit: "%", pct: true, tiers: [45, 55, 65, 75], get: (t) => pct(t.ftm, t.fta) },
+  { key: "fouls", label: "Fouls", icon: "🛡️", unit: "/ G", lowerIsBetter: true, tiers: [14, 12, 10, 7], get: (t) => t.fouls }
 ];
-
-const PRIORITY_TIERS = {
-  reb: { tiers: [16, 20, 24, 28] },
-  tov: { tiers: [14, 12, 10, 7], lowerIsBetter: true }
-};
 
 const TIER_NAMES = ["rookie", "bronze", "silver", "gold", "hof"];
 const TIER_LABELS = { rookie: "Rookie", bronze: "Bronze", silver: "Silver", gold: "Gold", hof: "Hall of Fame" };
@@ -33,10 +27,10 @@ function tierFor(value, { tiers, lowerIsBetter }) {
   return TIER_NAMES[level];
 }
 
-function ratingFor(value, { tiers, lowerIsBetter }) {
+function progressFor(value, { tiers, lowerIsBetter }) {
   const [b, , , h] = tiers;
-  const progress = lowerIsBetter ? (b - value) / (b - h) : (value - b) / (h - b);
-  return Math.round(Math.min(99, Math.max(45, 60 + progress * 39)));
+  const p = lowerIsBetter ? (b - value) / (b - h) : (value - b) / (h - b);
+  return Math.round(Math.min(100, Math.max(18, 30 + p * 70)));
 }
 
 function avgOf(games, getter) {
@@ -54,7 +48,7 @@ function countUp(el, value, decimals = 1) {
     return;
   }
   const start = performance.now();
-  const dur = 800;
+  const dur = 750;
   const tick = (now) => {
     const p = Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - p, 3);
@@ -69,23 +63,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   const stats = await loadJSON("data/sample-stats.json");
   const games = teamGameTotals(stats);
   const season = sumLines(stats.games.flatMap((g) => g.players));
-  const n = games.length;
 
-  renderTopBar(games, season, n);
+  renderTopBar(games, season);
   renderPriorities(games);
   renderAverages(games, season);
 });
 
-function renderTopBar(games, season, n) {
+function renderTopBar(games, season) {
   const wins = games.filter((g) => g.pts > g.oppPts).length;
-  document.getElementById("chipGames").textContent = `${n} GAMES`;
-  document.getElementById("chipRecord").textContent = `${wins}–${n - wins} RECORD`;
-
-  const rebR = ratingFor(season.reb / n, PRIORITY_TIERS.reb);
-  const tovR = ratingFor(season.tov / n, PRIORITY_TIERS.tov);
-  const attrRatings = ATTRIBUTES.map((a) => ratingFor(seasonValue(a, games, season), a));
-  const ovr = Math.round((rebR * 3 + tovR * 3 + attrRatings.reduce((s, r) => s + r, 0)) / (6 + attrRatings.length));
-  countUp(document.getElementById("teamOvr"), ovr, 0);
+  const losses = games.length - wins;
+  document.getElementById("chipRecord").textContent = `${wins}–${losses}`;
 
   const goalHits = games.filter((g) => g.reb >= GOALS.reb).length + games.filter((g) => g.tov < GOALS.tov).length;
   const xp = 10 * (season.reb + season.ast + season.stl) + 15 * season.putbacks - 5 * season.tov + 100 * goalHits;
@@ -102,7 +89,6 @@ function renderTopBar(games, season, n) {
 }
 
 function renderPriorities(games) {
-  // #1 Rebounds
   const rebAvg = avgOf(games, (g) => g.reb);
   const orebAvg = avgOf(games, (g) => g.oreb);
   const drebAvg = avgOf(games, (g) => g.dreb);
@@ -118,7 +104,6 @@ function renderPriorities(games) {
     rebBadge.classList.add("is-met");
   }
 
-  // #2 Turnovers
   const tovAvg = avgOf(games, (g) => g.tov);
   countUp(document.getElementById("tovAvg"), tovAvg);
   const tovBadge = document.getElementById("tovGoalBadge");
@@ -142,7 +127,7 @@ function renderAverages(games, season) {
   ATTRIBUTES.forEach((attr) => {
     const value = seasonValue(attr, games, season);
     const tier = tierFor(value, attr);
-    const rating = ratingFor(value, attr);
+    const fillPct = progressFor(value, attr);
     const nextIdx = TIER_NAMES.indexOf(tier);
     const nextTarget = attr.tiers[nextIdx];
     const nextTxt =
@@ -153,10 +138,12 @@ function renderAverages(games, season) {
     const card = document.createElement("article");
     card.className = `attr-card attr-card--${tier}`;
     card.innerHTML = `
-      <span class="attr-card__label">${attr.label}</span>
+      <div class="attr-card__top">
+        <span class="attr-card__label">${attr.label}</span>
+        <span class="attr-card__icon" aria-hidden="true">${attr.icon}</span>
+      </div>
       <span class="attr-card__value">${attr.pct ? value.toFixed(0) : value.toFixed(1)}<small>${attr.unit}</small></span>
-      <span class="attr-card__rating" aria-label="Rating ${rating}">${rating}</span>
-      <div class="attr-card__meter" aria-hidden="true"><span style="--w:${rating}%"></span></div>
+      <div class="attr-card__meter" aria-hidden="true"><span style="--w:${fillPct}%"></span></div>
       <div class="attr-card__foot">
         <span class="tier-chip">${TIER_LABELS[tier]}</span>
         <span>${nextTxt}</span>

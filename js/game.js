@@ -6,11 +6,12 @@ const RSVP_ORDER = { in: 0, none: 1, out: 2 };
 const RSVP_LABEL = { in: "IN", out: "OUT", none: "NO REPLY" };
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const [schedule, roster, rsvp, stats] = await Promise.all([
+  const [schedule, roster, rsvp, stats, standings] = await Promise.all([
     loadJSON("data/schedule.json"),
     loadJSON("data/roster.json"),
     loadJSON("data/rsvp-sample.json"),
-    loadJSON("data/sample-stats.json")
+    loadJSON("data/sample-stats.json"),
+    loadJSON("data/standings.json").catch(() => ({ teams: {} }))
   ]);
 
   const games = schedule.games
@@ -21,15 +22,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   const game = games[idx];
   const gameStats = stats.games.find((g) => g.gameId === game.id);
 
-  renderMatchup(game, idx, games.length, gameStats);
+  renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
   renderRsvp(roster.players, rsvp.games[game.id] || {});
   renderBoxScore(gameStats, game);
   renderPager(games, idx);
   wireMotionToggle();
 });
 
-function renderMatchup(game, idx, total, gameStats) {
+function renderMatchup(game, idx, total, gameStats, standings) {
   const opp = getOpponentMeta(game.opponent);
+  const oppRec = standings[opp.school]?.record || "0-0";
+  const alcottRec = standings.Alcott?.record || "0-0";
   const body = document.getElementById("gameBody");
   body.style.setProperty("--opp-primary", opp.primary);
   body.style.setProperty("--opp-dark", opp.dark);
@@ -49,8 +52,9 @@ function renderMatchup(game, idx, total, gameStats) {
   document.getElementById("gameLocation").textContent = game.location;
   document.getElementById("gameLocationLink").href = game.mapsUrl;
 
+  document.querySelector(".faceoff-team--alcott .team-title-block__mascot").textContent = `WILDCATS (${alcottRec})`;
   document.getElementById("oppSchool").textContent = opp.school.toUpperCase();
-  document.getElementById("oppMascotName").textContent = opp.mascot.toUpperCase();
+  document.getElementById("oppMascotName").textContent = `${opp.mascot.toUpperCase()} (${oppRec})`;
   document.getElementById("oppMascotArt").innerHTML = renderMascotSVG(opp);
   document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
 

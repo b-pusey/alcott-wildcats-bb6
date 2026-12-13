@@ -10,13 +10,14 @@
     --opp-glow: rgba(250, 204, 21, 0.48);
   }
 
-  /* ---------- FULL-BLEED SPLIT BACKDROP ---------- */
+  /* ---------- FULL-BLEED SPLIT BACKDROP + ARENA LIGHTS ---------- */
   .split-bg {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     overflow: clip;
+    background: url("../assets/arena-bg.webp") center / cover no-repeat;
   }
 
   .split-bg__half {
@@ -27,15 +28,15 @@
   .split-bg__half--alcott {
     clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%);
     background:
-      radial-gradient(circle at 18% 36%, rgba(29, 116, 245, 0.45), transparent 55%),
-      linear-gradient(150deg var(--in-oklab), #003578 0%, #050f24 72%);
+      radial-gradient(circle at 18% 36%, rgba(29, 116, 245, 0.42), transparent 55%),
+      linear-gradient(150deg var(--in-oklab), rgba(0, 53, 120, 0.72) 0%, rgba(5, 15, 36, 0.82) 72%);
   }
 
   .split-bg__half--opp {
     clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%);
     background:
-      radial-gradient(circle at 82% 36%, color-mix(in oklab, var(--opp-primary) 72%, transparent), transparent 55%),
-      linear-gradient(210deg var(--in-oklab), var(--opp-primary) 0%, var(--opp-dark) 75%);
+      radial-gradient(circle at 82% 36%, color-mix(in oklab, var(--opp-primary) 65%, transparent), transparent 55%),
+      linear-gradient(210deg var(--in-oklab), color-mix(in oklab, var(--opp-primary) 72%, transparent) 0%, color-mix(in oklab, var(--opp-dark) 84%, transparent) 75%);
   }
 
   .split-bg__seam {
@@ -287,17 +288,25 @@
   }
 
   .mascot-arena--opp {
-    filter: drop-shadow(0 10px 26px var(--opp-glow));
+    filter: drop-shadow(0 12px 28px var(--opp-glow));
 
     .mascot-art-wrap,
+    img,
     svg {
       inline-size: 100%;
       block-size: 100%;
+      object-fit: contain;
     }
 
     @media (prefers-reduced-motion: no-preference) {
       animation: hero-bob 3.8s ease-in-out 1.2s infinite;
     }
+  }
+
+  .split-bg__wm--right img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
   }
 
   @keyframes hero-bob {
