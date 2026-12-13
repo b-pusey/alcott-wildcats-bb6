@@ -340,18 +340,31 @@
     opacity: 0.9;
     pointer-events: none;
 
-    span {
-      position: absolute;
-      inset-inline-end: 0;
-      inset-block-end: 0.2rem;
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      background: var(--navy-900);
-      padding-inline: 0.3rem;
+  }
+
+  /* Goal legend sits above the plot so it never collides with bar values */
+  .bar-chart__legend {
+    position: absolute;
+    inset-block-start: -0.35rem;
+    inset-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+
+    &::before {
+      content: "";
+      inline-size: 1.4rem;
+      border-block-start: 2px dashed var(--accent);
     }
+  }
+
+  .bar-chart {
+    margin-block-start: 0.6rem;
   }
 
   .bar {

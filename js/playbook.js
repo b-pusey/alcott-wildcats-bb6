@@ -174,7 +174,7 @@ function drawHalfCourt(svg) {
   el("line", { x1: 500, y1: 142, x2: 500, y2: 150, class: "c-board" }, svg);
   el("circle", { cx: 500, cy: 164, r: 14, class: "c-rim" }, svg);
   [H.lc, H.lw, H.top, H.rw, H.rc].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 30, class: "c-spot" }, svg));
-  const t = el("text", { x: 500, y: 56, "text-anchor": "middle", "font-size": 16, class: "c-text" }, svg);
+  const t = el("text", { x: 790, y: 56, "text-anchor": "middle", "font-size": 16, class: "c-text" }, svg);
   t.textContent = "BASELINE";
 }
 

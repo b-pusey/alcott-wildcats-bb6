@@ -228,7 +228,13 @@ function renderCalendar() {
     });
     cell.innerHTML = inner;
     if (dayEvents.length) {
+      const game = dayEvents.find((e) => e.eventType === "game");
       cell.addEventListener("click", () => {
+        // Game days open the full game page; practice days show the detail strip.
+        if (game) {
+          location.href = `game.html?id=${game.id}`;
+          return;
+        }
         state.selectedCalDateKey = dateKey;
         renderCalendar();
         showCalendarDetail(dayEvents);

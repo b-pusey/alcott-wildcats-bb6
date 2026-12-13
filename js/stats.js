@@ -136,8 +136,11 @@ function buildBarChart(container, games, { max, goal, accentLabel, segments, isH
   const goalLine = document.createElement("div");
   goalLine.className = "bar-chart__goal";
   goalLine.style.insetBlockEnd = `calc((100% - 1.4rem) * ${goal / max})`;
-  goalLine.innerHTML = `<span>${accentLabel}</span>`;
   container.appendChild(goalLine);
+  const legend = document.createElement("span");
+  legend.className = "bar-chart__legend";
+  legend.textContent = accentLabel;
+  container.appendChild(legend);
 
   games.forEach((g, i) => {
     const segs = segments(g);

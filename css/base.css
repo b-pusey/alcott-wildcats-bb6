@@ -375,23 +375,19 @@
     border-color: var(--alcott-cyan);
   }
 
-  /* Dev environment marker */
+  /* Dev environment marker: slim strip pinned to the top of the page (never covers content) */
   .dev-ribbon {
-    position: fixed;
-    inset-block-end: 0.85rem;
-    inset-inline-start: 0.85rem;
-    z-index: 60;
+    order: -1;
+    inline-size: 100%;
+    text-align: center;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
-    padding: 0.3rem 0.65rem;
-    border-radius: 999px;
-    background: rgba(251, 113, 133, 0.16);
+    letter-spacing: 0.16em;
+    padding-block: 0.25rem;
+    background: rgba(251, 113, 133, 0.14);
     color: var(--wildcat-red);
-    border: 1px solid rgba(251, 113, 133, 0.45);
-    backdrop-filter: blur(8px);
-    pointer-events: none;
+    border-block-end: 1px solid rgba(251, 113, 133, 0.35);
   }
 
   /* Footer */
