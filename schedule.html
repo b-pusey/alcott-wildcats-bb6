@@ -61,8 +61,19 @@
           </div>
         </div>
         <div class="view-switch" role="tablist" aria-label="Schedule view">
-          <button type="button" role="tab" aria-selected="true" class="view-switch__btn is-active" data-view="list">List</button>
-          <button type="button" role="tab" aria-selected="false" class="view-switch__btn" data-view="calendar">Calendar</button>
+          <button type="button" role="tab" aria-selected="true" class="view-switch__btn is-active" data-view="list">
+            <svg class="view-switch__icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>List</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="view-switch__btn" data-view="calendar">
+            <svg class="view-switch__icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="3.2" width="12" height="10.8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M5.2 1.8v2.6M10.8 1.8v2.6M2 6.8h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Calendar</span>
+          </button>
         </div>
       </div>
 
