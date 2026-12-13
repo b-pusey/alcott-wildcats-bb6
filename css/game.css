@@ -1,0 +1,215 @@
+/* =====================================================================
+   GAME DETAIL — box score strip + roster RSVP
+   ===================================================================== */
+@layer page {
+  .box-strip,
+  .rsvp {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .box-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .box-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.8rem;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    strong {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+  }
+
+  .box-stat--hit {
+    border-color: rgba(52, 211, 153, 0.5);
+
+    em {
+      color: var(--wildcat-emerald);
+    }
+  }
+
+  .box-stat--miss em {
+    color: #fb923c;
+  }
+
+  /* RSVP summary */
+  .rsvp-summary {
+    display: grid;
+    grid-template-columns: repeat(3, auto) 1fr;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+
+  @media (max-width: 640px) {
+    .rsvp-summary {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .rsvp-bar {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .rsvp-count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+
+    strong {
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+  }
+
+  .rsvp-count--in strong { color: var(--wildcat-emerald); }
+  .rsvp-count--out strong { color: var(--wildcat-red); }
+  .rsvp-count--none strong { color: var(--text-muted); }
+
+  .rsvp-bar {
+    display: flex;
+    block-size: 0.6rem;
+    border-radius: 999px;
+    overflow: clip;
+    background: rgba(148, 163, 184, 0.12);
+  }
+
+  .rsvp-bar__in { background: var(--wildcat-emerald); }
+  .rsvp-bar__out { background: var(--wildcat-red); }
+  .rsvp-bar__none { background: rgba(148, 163, 184, 0.35); }
+
+  /* RSVP list */
+  .rsvp-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 0 2rem;
+  }
+
+  .rsvp-row {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding-block: 0.8rem;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .rsvp-row__num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+    padding-block: 0.3rem;
+    border-radius: 0.45rem;
+    background: rgba(0, 83, 159, 0.35);
+    color: var(--alcott-cyan);
+  }
+
+  .rsvp-row__name {
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .rsvp-pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .rsvp-pill--in {
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--wildcat-emerald);
+  }
+
+  .rsvp-pill--out {
+    background: rgba(251, 113, 133, 0.16);
+    color: var(--wildcat-red);
+  }
+
+  .rsvp-pill--none {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--text-muted);
+  }
+
+  .rsvp-row--out .rsvp-row__name,
+  .rsvp-row--none .rsvp-row__name {
+    color: var(--text-secondary);
+  }
+
+  /* Pager */
+  .game-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .game-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #ffffff;
+    transition: color 0.16s ease;
+
+    small {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    &:hover {
+      color: var(--alcott-cyan);
+    }
+  }
+
+  .game-pager__link--next {
+    text-align: end;
+    margin-inline-start: auto;
+  }
+}

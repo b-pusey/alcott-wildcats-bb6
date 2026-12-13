@@ -1,281 +1,11 @@
-@layer base, theme, backdrop, layout, components, utilities;
-
-@layer theme {
-  :root {
-    color-scheme: dark;
-    --in-oklab: ;
-  }
-
-  @supports (background: linear-gradient(in oklab, white, black)) {
-    :root {
-      --in-oklab: in oklab;
-    }
-  }
-
-  :root {
-    /* Alcott Wildcats Deeper, Bolder Arena Palette */
-    --navy-950: #030814;
-    --navy-900: #061026;
-    --navy-850: #0b1938;
-    --alcott-navy: #0e244d;
-    --alcott-royal: #00539f;
-    --alcott-electric: #1d74f5;
-    --alcott-cyan: #38bdf8;
-    --wildcat-gold: #fbbf24;
-    --wildcat-emerald: #34d399;
-
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #8b9bb4;
-
-    --hairline: rgba(148, 163, 184, 0.16);
-    --hairline-strong: rgba(56, 189, 248, 0.35);
-
-    --font-display: "Oswald", system-ui, -apple-system, sans-serif;
-    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  }
-}
-
-@layer base {
-  html {
-    box-sizing: border-box;
-    scroll-behavior: smooth;
-    font-family: var(--font-sans);
-    line-height: 1.5;
-    background-color: var(--navy-950);
-    color: var(--text-primary);
-    scrollbar-gutter: stable;
-  }
-
-  body, div, header, main, section, footer, nav,
-  h1, h2, h3, p, dl, dt, dd, button, a {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    min-block-size: 100dvh;
-    background: linear-gradient(175deg var(--in-oklab), var(--navy-900) 0%, var(--navy-950) 68%, #02050d 100%);
-    color: var(--text-primary);
-    text-align: start;
-    overflow-x: clip;
-    position: relative;
-    isolation: isolate;
-  }
-
-  img, svg {
-    display: block;
-    max-inline-size: 100%;
-  }
-
-  h1, h2, h3 {
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--alcott-cyan);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-}
-
 /* =====================================================================
-   SUBTLE WILDCAT MASCOT BACKGROUND WATERMARK & ARENA ATMOSPHERE
+   SCHEDULE PAGE + SHARED "UPCOMING GAME" HERO (also used by game.html)
    ===================================================================== */
-@layer backdrop {
-  .arena-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    overflow: clip;
-  }
-
-  .arena-backdrop__glow {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 78% 24%, rgba(0, 83, 159, 0.28) 0%, transparent 48%),
-      radial-gradient(circle at 14% 8%, rgba(29, 116, 245, 0.16) 0%, transparent 40%),
-      radial-gradient(circle at 50% 96%, rgba(14, 36, 77, 0.35) 0%, transparent 52%);
-  }
-
-  .arena-backdrop__watermark {
-    position: absolute;
-    inset-inline-end: clamp(-140px, -4vw, -30px);
-    inset-block-start: clamp(40px, 9dvh, 110px);
-    inline-size: clamp(380px, 52vw, 720px);
-    block-size: auto;
-    opacity: 0.055;
-    filter: brightness(0) invert(1) drop-shadow(0 0 40px rgba(56, 189, 248, 0.45));
-    mix-blend-mode: screen;
-    transform: rotate(-4deg);
-    user-select: none;
-  }
-
-  .arena-backdrop__court-arc {
-    position: absolute;
-    inset-inline-end: -220px;
-    inset-block-start: -180px;
-    inline-size: 760px;
-    block-size: 760px;
-    border-radius: 50%;
-    border: 1px solid rgba(56, 189, 248, 0.07);
-  }
-}
-
-@layer layout {
-  .site-header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 40;
-    background: rgba(3, 8, 20, 0.78);
-    backdrop-filter: blur(18px);
-    border-block-end: 1px solid var(--hairline);
-  }
-
-  .site-header__inner {
-    max-inline-size: 1080px;
-    margin-inline: auto;
-    padding-block: 0.9rem;
-    padding-inline: clamp(1.1rem, 3vw, 2rem);
-    display: flex;
-    align-items: safe center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .page-main {
-    max-inline-size: 1080px;
-    margin-inline: auto;
-    padding-inline: clamp(1.1rem, 3vw, 2rem);
-    padding-block: clamp(2.5rem, 6dvh, 4.5rem) 5rem;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(3rem, 6dvh, 4.5rem);
-  }
-}
-
-@layer components {
-  /* =====================================================================
-     TOP-LEFT BRAND LOCKUP
-     ===================================================================== */
-  .brand-lockup {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-  }
-
-  .brand-lockup__mascot-wrap {
-    inline-size: 3.25rem;
-    block-size: 3.25rem;
-    border-radius: 0.85rem;
-    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
-    border: 2px solid var(--alcott-cyan);
-    display: grid;
-    place-items: center;
-    padding: 0.2rem;
-    box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
-    flex-shrink: 0;
-  }
-
-  .brand-lockup__mascot {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-  }
-
-  .brand-lockup__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-block-end: 0.14rem;
-  }
-
-  .season-pill {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding-block: 0.12rem;
-    padding-inline: 0.52rem;
-    border-radius: 999px;
-    background: var(--alcott-royal);
-    color: #ffffff;
-    letter-spacing: 0.04em;
-  }
-
-  .team-tag {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: var(--wildcat-gold);
-    letter-spacing: 0.05em;
-  }
-
-  .brand-lockup__title {
-    font-size: clamp(1.3rem, 1rem + 0.9vw, 1.68rem);
-    letter-spacing: 0.05em;
-    color: #ffffff;
-  }
-
-  .brand-lockup__title span {
-    color: var(--alcott-cyan);
-  }
-
-  /* MINIMAL NAV — ONLY "SCHEDULE" */
-  .site-nav {
-    display: flex;
-    align-items: center;
-  }
-
-  .site-nav__link {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #ffffff;
-    padding-block: 0.4rem;
-    position: relative;
-  }
-
-  .site-nav__link.is-active::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    block-size: 2px;
-    background: linear-gradient(90deg, var(--alcott-cyan), var(--alcott-electric));
-    border-radius: 999px;
-  }
-
-  /* =====================================================================
-     UPCOMING GAME DETAILS — OPEN EDITORIAL HERO
-     ===================================================================== */
+@layer page {
   .next-game {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    position: relative;
     padding-inline-start: clamp(0.85rem, 1.8vw, 1.5rem);
     border-inline-start: 3px solid var(--alcott-cyan);
   }
@@ -313,7 +43,6 @@
     font-weight: 800;
     letter-spacing: 0.12em;
     color: var(--wildcat-gold);
-    text-transform: uppercase;
   }
 
   .next-game__headline {
@@ -374,14 +103,12 @@
     font-size: 0.76rem;
     font-weight: 600;
     color: var(--wildcat-gold);
-    letter-spacing: 0.02em;
   }
 
   .location-link {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    color: #ffffff;
     transition: color 0.18s ease;
   }
 
@@ -389,9 +116,21 @@
     color: var(--alcott-cyan);
   }
 
-  /* =====================================================================
-     FULL 2026-27 SEASON SCHEDULE (GAMES + PRACTICES)
-     ===================================================================== */
+  .next-game__details-link {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--alcott-cyan);
+    transition: color 0.16s ease;
+  }
+
+  .next-game__details-link:hover {
+    color: #ffffff;
+  }
+
+  /* ---------- Season schedule ---------- */
   .season-schedule {
     display: flex;
     flex-direction: column;
@@ -424,53 +163,25 @@
 
   .schedule-bar__title {
     font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
-    color: #ffffff;
   }
 
-  .schedule-bar__count {
+  .schedule-bar__count,
+  .btn-count {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--text-muted);
-    letter-spacing: 0.06em;
   }
 
-  /* Games / Practices filter buttons + plain "Clear" text */
+  .pill-btn.is-active .btn-count {
+    color: #ffffff;
+    opacity: 0.85;
+  }
+
   .filter-controls {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-  }
-
-  .filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding-block: 0.38rem;
-    padding-inline: 0.9rem;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    border: 1px solid var(--hairline);
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-  }
-
-  .filter-btn:hover:not(.is-active) {
-    color: #ffffff;
-    border-color: var(--hairline-strong);
-  }
-
-  .filter-btn.is-active {
-    background: linear-gradient(135deg var(--in-oklab), var(--alcott-royal) 0%, var(--alcott-electric) 100%);
-    color: #ffffff;
-    border-color: var(--alcott-cyan);
-  }
-
-  .btn-count {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    opacity: 0.8;
   }
 
   .clear-filter-text {
@@ -498,7 +209,6 @@
 
   .view-switch {
     display: inline-flex;
-    align-items: center;
     gap: 0.25rem;
   }
 
@@ -519,7 +229,6 @@
     color: var(--alcott-cyan);
   }
 
-  /* EDITORIAL LIST ROWS */
   .schedule-list {
     display: flex;
     flex-direction: column;
@@ -533,15 +242,15 @@
     color: var(--text-muted);
     text-transform: uppercase;
     padding-block: 1.6rem 0.55rem;
-  }
 
-  .month-divider:first-child {
-    padding-block-start: 0.25rem;
+    &:first-child {
+      padding-block-start: 0.25rem;
+    }
   }
 
   .event-row {
     display: grid;
-    grid-template-columns: 7.25rem minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 7.25rem minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) 1.5rem;
     align-items: center;
     gap: 1rem 1.5rem;
     padding-block: 1.05rem;
@@ -551,35 +260,33 @@
     transition: background-color 0.18s ease;
   }
 
-  /* Subtle highlight color for GAMES so they stand out immediately */
   .event-row--game {
     background: linear-gradient(90deg var(--in-oklab), rgba(29, 116, 245, 0.13) 0%, rgba(14, 36, 77, 0.22) 60%, transparent 100%);
     border-inline-start-color: var(--alcott-cyan);
+    cursor: pointer;
+
+    &:hover {
+      background: linear-gradient(90deg var(--in-oklab), rgba(29, 116, 245, 0.22) 0%, rgba(14, 36, 77, 0.34) 65%, transparent 100%);
+    }
+
+    &.is-next {
+      border-inline-start-width: 3px;
+      border-inline-start-color: var(--wildcat-gold);
+    }
   }
 
-  .event-row--game:hover {
-    background: linear-gradient(90deg var(--in-oklab), rgba(29, 116, 245, 0.2) 0%, rgba(14, 36, 77, 0.32) 65%, transparent 100%);
-  }
-
-  .event-row--game.is-next {
-    border-inline-start-width: 3px;
-    border-inline-start-color: var(--wildcat-gold);
-  }
-
-  /* Playoff TBD row */
   .event-row--playoffs {
     background: linear-gradient(90deg var(--in-oklab), rgba(251, 191, 36, 0.12) 0%, transparent 80%);
     border-inline-start-color: var(--wildcat-gold);
   }
 
-  /* Practice rows stay ultra-clean and quiet */
   .event-row--practice {
     padding-block: 0.82rem;
     color: var(--text-secondary);
-  }
 
-  .event-row--practice:hover {
-    background: rgba(148, 163, 184, 0.04);
+    &:hover {
+      background: rgba(148, 163, 184, 0.04);
+    }
   }
 
   .event-row.is-past {
@@ -624,7 +331,6 @@
     font-size: 0.76rem;
     font-weight: 700;
     color: var(--alcott-cyan);
-    text-transform: lowercase;
   }
 
   .event-row__name {
@@ -634,12 +340,15 @@
     color: #ffffff;
   }
 
+  a.event-row__name:hover {
+    color: var(--alcott-cyan);
+  }
+
   .event-row--practice .event-row__name {
     font-family: var(--font-sans);
     font-size: 0.96rem;
     font-weight: 600;
     letter-spacing: 0.01em;
-    text-transform: none;
     color: var(--text-secondary);
   }
 
@@ -689,10 +398,10 @@
     align-items: center;
     gap: 0.25rem;
     transition: color 0.16s ease;
-  }
 
-  .event-row__loc a:hover {
-    color: var(--alcott-cyan);
+    &:hover {
+      color: var(--alcott-cyan);
+    }
   }
 
   .event-row__loc-tbd {
@@ -701,25 +410,43 @@
     color: var(--text-muted);
   }
 
+  .event-row__chev {
+    font-size: 1.3rem;
+    color: var(--alcott-cyan);
+    justify-self: end;
+    transition: translate 0.18s ease;
+  }
+
+  .event-row--game:hover .event-row__chev {
+    translate: 3px 0;
+  }
+
   @media (max-width: 760px) {
     .event-row {
-      grid-template-columns: 5.5rem 1fr;
+      grid-template-columns: 5.5rem 1fr 1rem;
       gap: 0.35rem 1rem;
       padding-inline: 0.6rem;
     }
 
+    .event-row__title,
     .event-row__time,
     .event-row__loc {
       grid-column: 2;
+    }
+
+    .event-row__time {
       flex-direction: row;
       gap: 0.75rem;
       align-items: baseline;
     }
+
+    .event-row__chev {
+      grid-column: 3;
+      grid-row: 1 / span 3;
+    }
   }
 
-  /* =====================================================================
-     MINIMALISTIC CALENDAR VIEW (GAMES + PRACTICES)
-     ===================================================================== */
+  /* ---------- Calendar ---------- */
   .calendar-view {
     display: flex;
     flex-direction: column;
@@ -739,11 +466,11 @@
     padding-block-end: 0.25rem;
     border-block-end: 2px solid transparent;
     transition: color 0.16s ease, border-color 0.16s ease;
-  }
 
-  .cal-month-btn.is-active {
-    color: #ffffff;
-    border-block-end-color: var(--alcott-cyan);
+    &.is-active {
+      color: #ffffff;
+      border-block-end-color: var(--alcott-cyan);
+    }
   }
 
   .calendar-weekdays,
@@ -776,10 +503,10 @@
 
   .cal-cell--interactive {
     cursor: pointer;
-  }
 
-  .cal-cell--interactive:hover {
-    background: rgba(56, 189, 248, 0.08);
+    &:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
   }
 
   .cal-cell--has-game {
@@ -802,20 +529,19 @@
   }
 
   .cal-event-game {
-    font-family: var(--font-sans);
     font-size: 0.72rem;
     font-weight: 700;
     color: #ffffff;
     line-height: 1.25;
-  }
 
-  .cal-event-game span {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    color: var(--alcott-cyan);
-    margin-block-start: 0.1rem;
+    span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--alcott-cyan);
+      margin-block-start: 0.1rem;
+    }
   }
 
   .cal-event-practice {
@@ -886,50 +612,23 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1.25rem;
-  }
 
-  .cal-detail-item h3 {
-    font-size: 1.2rem;
-    color: #ffffff;
-  }
+    h3 {
+      font-size: 1.2rem;
+    }
 
-  .cal-detail-item p {
-    font-size: 0.88rem;
-    color: var(--text-secondary);
-  }
+    p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
 
-  .cal-detail-item a {
-    color: var(--alcott-cyan);
-    font-weight: 600;
-  }
+    a {
+      color: var(--alcott-cyan);
+      font-weight: 600;
 
-  .cal-detail-item a:hover {
-    color: #ffffff;
-  }
-
-  /* FOOTER */
-  .site-footer {
-    border-block-start: 1px solid var(--hairline);
-    padding-block: 1.75rem;
-    padding-inline: clamp(1.1rem, 3vw, 2rem);
-  }
-
-  .site-footer__inner {
-    max-inline-size: 1080px;
-    margin-inline: auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-  }
-}
-
-@layer utilities {
-  .is-hidden {
-    display: none !important;
+      &:hover {
+        color: #ffffff;
+      }
+    }
   }
 }

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Details — Alcott Wildcats 2026–27</title>
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/schedule.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="arena-backdrop__glow"></div>
+    <img src="assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
+    <div class="arena-backdrop__court-arc"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link" aria-current="page">Schedule</a>
+        <a href="stats.html" class="site-nav__link">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <a href="index.html#schedule" class="back-link">← BACK TO SCHEDULE</a>
+
+    <section class="next-game" aria-labelledby="gameHeading">
+      <div class="next-game__eyebrow-row">
+        <span class="next-game__label">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="gameEyebrow">GAME DETAILS</span>
+        </span>
+        <span class="next-game__countdown" id="gameCountdown"></span>
+      </div>
+
+      <h1 class="next-game__headline" id="gameHeading">ALCOTT <span class="vs-word">VS.</span> <span class="opp-name">—</span></h1>
+
+      <dl class="next-game__meta">
+        <div class="meta-item">
+          <dt>DATE</dt>
+          <dd id="gameDate">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>TIP-OFF</dt>
+          <dd><span id="gameTime">—</span><span class="meta-sub" id="gameArrival"></span></dd>
+        </div>
+        <div class="meta-item">
+          <dt>GYM LOCATION</dt>
+          <dd>
+            <a id="gameLocationLink" href="#" target="_blank" rel="noopener" class="location-link">
+              <span id="gameLocation">—</span><span aria-hidden="true">↗</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Team box score (only shown once a game has stats) -->
+    <section class="box-strip is-hidden" id="boxStrip" aria-labelledby="boxTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Team box score</span>
+          <h2 id="boxTitle" class="section-title">How We Did</h2>
+        </div>
+        <a href="stats.html" class="back-link">ALL TEAM STATS ›</a>
+      </div>
+      <div class="box-strip__grid" id="boxGrid"></div>
+    </section>
+
+    <!-- RSVP -->
+    <section class="rsvp" aria-labelledby="rsvpTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Roster RSVP</span>
+          <h2 id="rsvpTitle" class="section-title">Who's In</h2>
+        </div>
+        <a href="https://go.teamsnap.com/" target="_blank" rel="noopener" class="back-link">UPDATE RSVP IN TEAMSNAP ↗</a>
+      </div>
+
+      <div class="rsvp-summary">
+        <div class="rsvp-count rsvp-count--in"><strong id="countIn">0</strong><span>IN</span></div>
+        <div class="rsvp-count rsvp-count--out"><strong id="countOut">0</strong><span>OUT</span></div>
+        <div class="rsvp-count rsvp-count--none"><strong id="countNone">0</strong><span>NO REPLY</span></div>
+        <div class="rsvp-bar" aria-hidden="true">
+          <span class="rsvp-bar__in" id="barIn"></span>
+          <span class="rsvp-bar__out" id="barOut"></span>
+          <span class="rsvp-bar__none" id="barNone"></span>
+        </div>
+      </div>
+
+      <ul class="rsvp-list" id="rsvpList"></ul>
+    </section>
+
+    <nav class="game-pager" aria-label="Other games">
+      <a id="prevGame" class="game-pager__link" href="#"></a>
+      <a id="nextGame" class="game-pager__link game-pager__link--next" href="#"></a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>ALCOTT WILDCATS · 6TH GRADE BOYS BASKETBALL · 2026–27</span>
+      <span>CHICAGO, IL</span>
+    </div>
+  </footer>
+
+  <div class="dev-ribbon">DEV · SAMPLE RSVP &amp; STATS</div>
+
+  <script src="js/common.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

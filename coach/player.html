@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Player — Coach Hub · Alcott Wildcats</title>
+  <link rel="icon" type="image/png" href="../assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/player.css">
+</head>
+<body class="player-body">
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="arena-backdrop__glow"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="../index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="../assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Coach">
+        <span class="coach-badge">COACH ONLY</span>
+        <a href="index.html" class="site-nav__link">Coach Hub</a>
+        <a href="index.html#tracker" class="site-nav__link" aria-current="page">Players</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="player-layout">
+    <!-- LEFT: STATS DASHBOARD -->
+    <section class="player-stats" aria-labelledby="playerName">
+      <div class="player-switch">
+        <a href="index.html#tracker" class="back-link">← ALL PLAYERS</a>
+        <div class="player-switch__controls">
+          <button type="button" class="icon-btn" id="btnPrevPlayer" aria-label="Previous player">‹</button>
+          <label class="visually-hidden" for="playerSelect">Switch player</label>
+          <select id="playerSelect" class="player-select"></select>
+          <button type="button" class="icon-btn" id="btnNextPlayer" aria-label="Next player">›</button>
+        </div>
+      </div>
+
+      <header class="player-head">
+        <div class="player-head__num" id="playerNum">#0</div>
+        <div class="player-head__id">
+          <h1 id="playerName" class="player-head__name">—</h1>
+          <p class="player-head__role" id="playerRole">—</p>
+        </div>
+      </header>
+
+      <div class="avg-tiles" id="avgTiles"></div>
+
+      <div class="cat-pills" role="tablist" aria-label="Stat category" id="catPills"></div>
+
+      <div class="spotlight">
+        <div class="spot-card">
+          <span class="spot-card__label">SEASON AVG</span>
+          <span class="spot-card__value" id="spotAvg">0</span>
+          <span class="spot-card__unit" id="spotUnit">POINTS</span>
+        </div>
+        <div class="spot-card">
+          <span class="spot-card__label">BEST GAME</span>
+          <span class="spot-card__value" id="spotBest">0</span>
+          <span class="spot-card__unit" id="spotBestVs">—</span>
+        </div>
+        <div class="spot-card">
+          <span class="spot-card__label">LAST GAME</span>
+          <span class="spot-card__value" id="spotLast">0</span>
+          <span class="spot-card__unit" id="spotLastVs">—</span>
+        </div>
+      </div>
+
+      <div class="chart-block">
+        <h2 class="block-title" id="chartTitle">POINTS · LAST 5</h2>
+        <div class="p-chart" id="playerChart" role="img"></div>
+        <div class="p-chart__labels" id="playerChartLabels"></div>
+      </div>
+
+      <div class="table-block">
+        <h2 class="block-title">LAST 5 GAMES</h2>
+        <div class="table-scroll">
+          <table class="p-table">
+            <thead>
+              <tr>
+                <th scope="col">DATE</th>
+                <th scope="col">VS</th>
+                <th scope="col">PTS</th>
+                <th scope="col">REB</th>
+                <th scope="col">O/D</th>
+                <th scope="col">AST</th>
+                <th scope="col">STL</th>
+                <th scope="col">TO</th>
+                <th scope="col">FG</th>
+                <th scope="col">3P</th>
+                <th scope="col">FT</th>
+                <th scope="col">PB</th>
+                <th scope="col">PF</th>
+              </tr>
+            </thead>
+            <tbody id="gameTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 2K-STYLE PLAYER SHOWCASE -->
+    <section class="showcase" aria-label="Player showcase">
+      <div class="showcase__stage" id="showcaseStage">
+        <span class="showcase__number" id="bigNumber" aria-hidden="true">00</span>
+        <div class="showcase__beam" aria-hidden="true"></div>
+        <div class="showcase__particles" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="showcase__ovr" aria-label="Player overall rating">
+          <span id="playerOvr">--</span>
+          <small>OVR</small>
+        </div>
+
+        <figure class="showcase__figure">
+          <div class="avatar-spin" id="avatarSpin">
+            <img src="../assets/player-avatar.webp" alt="" class="avatar-img" width="460" height="1113">
+          </div>
+          <div class="pedestal" aria-hidden="true">
+            <div class="pedestal__halo"></div>
+            <div class="pedestal__base"></div>
+            <div class="pedestal__top"></div>
+            <div class="pedestal__ticks"></div>
+          </div>
+        </figure>
+
+        <div class="showcase__plate">
+          <span class="showcase__plate-name" id="plateName">—</span>
+          <span class="showcase__plate-team">ALCOTT WILDCATS</span>
+        </div>
+
+        <button type="button" class="motion-toggle" id="btnMotion">Pause spin</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="dev-ribbon">DEV · SAMPLE DATA · COACH ONLY</div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+/* =====================================================================
+   COACH HUB
+   ===================================================================== */
+@layer page {
+  .coach-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .coach-hero__title {
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 3.8rem);
+    line-height: 0.95;
+
+    span {
+      color: var(--wildcat-gold);
+    }
+  }
+
+  .coach-hero__sub {
+    max-inline-size: 60ch;
+    color: var(--text-secondary);
+  }
+
+  .coach-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    scroll-margin-block-start: 6rem;
+  }
+
+  .section-note {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* ---------- Tracker table ---------- */
+  .table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .tracker {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    white-space: nowrap;
+
+    th,
+    td {
+      padding: 0.7rem 0.7rem;
+      text-align: center;
+      border-block-end: 1px solid var(--hairline);
+    }
+
+    th:nth-child(-n + 2),
+    td:nth-child(-n + 2) {
+      text-align: start;
+    }
+
+    td {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background: rgba(56, 189, 248, 0.07);
+      }
+    }
+  }
+
+  .sort-btn {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    padding: 0.2rem 0.1rem;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      color: var(--wildcat-gold);
+    }
+  }
+
+  .tracker__num {
+    font-weight: 800;
+    color: var(--alcott-cyan) !important;
+  }
+
+  .tracker__name a {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: #ffffff;
+
+    &:hover {
+      color: var(--alcott-cyan);
+    }
+  }
+
+  .tracker__hi {
+    color: var(--wildcat-gold) !important;
+    font-weight: 800;
+  }
+
+  /* ---------- Practice plan ---------- */
+  .plan-total {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+
+    strong {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      line-height: 1;
+      color: var(--wildcat-gold);
+    }
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+  }
+
+  .clear-link {
+    margin-inline-start: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--alcott-cyan);
+
+    &:hover {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .plan-timeline {
+    display: flex;
+    gap: 3px;
+    block-size: 0.6rem;
+    border-radius: 999px;
+    overflow: clip;
+    background: rgba(148, 163, 184, 0.12);
+
+    span {
+      flex: var(--m) 0 0;
+    }
+  }
+
+  .plan-list {
+    display: flex;
+    flex-direction: column;
+    counter-reset: plan;
+  }
+
+  .plan-item {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--hairline);
+    counter-increment: plan;
+
+    &::before {
+      content: counter(plan, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+  }
+
+  .plan-item__name {
+    font-weight: 600;
+
+    small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--cat, var(--alcott-cyan));
+      text-transform: uppercase;
+    }
+  }
+
+  .plan-item__min {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .plan-item__actions {
+    display: flex;
+    gap: 0.25rem;
+
+    button {
+      inline-size: 1.9rem;
+      block-size: 1.9rem;
+      border-radius: 0.45rem;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.08);
+
+      &:hover {
+        color: #ffffff;
+        background: rgba(148, 163, 184, 0.2);
+      }
+    }
+  }
+
+  .plan-empty {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* Category colors */
+  [data-cat="Rebounding"] { --cat: var(--alcott-cyan); }
+  [data-cat="Ball Security"] { --cat: var(--wildcat-gold); }
+  [data-cat="Finishing"] { --cat: var(--wildcat-emerald); }
+  [data-cat="Offense"] { --cat: #818cf8; }
+  [data-cat="Defense"] { --cat: var(--wildcat-red); }
+  [data-cat="Conditioning"] { --cat: #f97316; }
+
+  .plan-timeline span {
+    background: var(--cat, var(--alcott-cyan));
+  }
+
+  /* ---------- Drill library ---------- */
+  .drill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 1rem;
+  }
+
+  .drill {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.1rem 1.15rem;
+    border-radius: 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-block-start: 3px solid var(--cat, var(--alcott-cyan));
+  }
+
+  .drill.is-in-plan {
+    border-color: color-mix(in oklab, var(--cat) 55%, transparent);
+    background: color-mix(in oklab, var(--cat) 8%, var(--panel));
+  }
+
+  .drill__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    span:first-child {
+      color: var(--cat);
+    }
+
+    span:last-child {
+      color: var(--text-muted);
+    }
+  }
+
+  .drill__name {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .drill__purpose {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .drill__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .drill__add {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+  }
+
+  .drill.is-in-plan .drill__add {
+    background: var(--cat);
+    border-color: transparent;
+    color: var(--navy-950);
+  }
+
+  .drill__link {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--alcott-cyan);
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  /* ---------- Film room ---------- */
+  .film-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1.1rem;
+  }
+
+  .film-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.9rem;
+    overflow: clip;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    text-align: start;
+    transition: translate 0.18s ease, border-color 0.18s ease;
+
+    &:hover {
+      translate: 0 -3px;
+      border-color: var(--hairline-strong);
+    }
+  }
+
+  .film-card__thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    &::after {
+      content: "▶";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: 3rem;
+      block-size: 3rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(0, 83, 159, 0.9);
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+  }
+
+  .film-card__type {
+    position: absolute;
+    inset-block-start: 0.55rem;
+    inset-inline-start: 0.55rem;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(3, 8, 20, 0.85);
+    color: var(--text-secondary);
+  }
+
+  .film-card__type--short {
+    background: var(--wildcat-emerald);
+    color: var(--navy-950);
+  }
+
+  .film-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem 1.1rem;
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--alcott-cyan);
+      text-transform: uppercase;
+    }
+
+    strong {
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  }
+}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Stats — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats team stats. One team, one rating — rebounds, turnovers, and every stat we chase together.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/stats.css">
+</head>
+<body>
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="arena-backdrop__glow"></div>
+    <img src="assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
+    <div class="arena-backdrop__court-arc"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Schedule</a>
+        <a href="stats.html" class="site-nav__link" aria-current="page">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- TEAM CARD HERO -->
+    <section class="team-card" aria-labelledby="teamCardTitle">
+      <div class="team-card__copy">
+        <span class="eyebrow">Wildcats Team Mode · 2026–27</span>
+        <h1 id="teamCardTitle" class="team-card__title">One Team.<br><span>One Rating.</span></h1>
+        <p class="team-card__sub">Every rebound, assist and steal powers up the <strong>whole team</strong>. We don't track who scored — we track how we win together.</p>
+        <div class="team-card__chips">
+          <span class="chip" id="chipGames">— GAMES</span>
+          <span class="chip" id="chipRecord">— RECORD</span>
+        </div>
+      </div>
+
+      <div class="team-card__rating">
+        <div class="ovr-badge" aria-label="Team overall rating">
+          <span class="ovr-badge__num" id="teamOvr">--</span>
+          <span class="ovr-badge__label">TEAM OVR</span>
+        </div>
+        <div class="xp">
+          <div class="xp__row">
+            <span class="xp__level" id="xpLevel">LEVEL –</span>
+            <span class="xp__points" id="xpPoints">— XP</span>
+          </div>
+          <div class="xp__track" role="progressbar" aria-label="Progress to next team level" aria-valuemin="0" aria-valuemax="100" id="xpBar">
+            <div class="xp__fill" id="xpFill"></div>
+          </div>
+          <p class="xp__hint" id="xpHint">Rebounds, assists, steals &amp; putbacks earn XP. Turnovers cost XP.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE TWO MISSIONS -->
+    <section aria-labelledby="missionsTitle" class="missions">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Most important</span>
+          <h2 id="missionsTitle" class="section-title">Our Two Missions</h2>
+        </div>
+        <p class="section-head__note">Win these two and we win most games.</p>
+      </div>
+
+      <div class="missions__grid">
+        <article class="mission mission--reb" id="missionReb">
+          <header class="mission__head">
+            <span class="mission__tag">MISSION 1</span>
+            <h3 class="mission__name">Own the Glass</h3>
+            <span class="mission__stat-label">REBOUNDS</span>
+          </header>
+          <div class="mission__numbers">
+            <div class="mission__big"><span data-count id="rebAvg">0</span><small>PER GAME</small></div>
+            <div class="mission__goal">GOAL <strong>20+</strong></div>
+          </div>
+          <div class="split-bar" aria-hidden="true">
+            <span class="split-bar__seg split-bar__seg--off" id="rebSplitOff"></span>
+            <span class="split-bar__seg split-bar__seg--def" id="rebSplitDef"></span>
+          </div>
+          <div class="split-legend">
+            <span><i class="dot dot--off"></i>Offensive <strong id="orebAvg">0</strong></span>
+            <span><i class="dot dot--def"></i>Defensive <strong id="drebAvg">0</strong></span>
+          </div>
+          <div class="bar-chart" id="rebChart" role="img"></div>
+          <p class="mission__status" id="rebStatus"></p>
+        </article>
+
+        <article class="mission mission--tov" id="missionTov">
+          <header class="mission__head">
+            <span class="mission__tag">MISSION 2</span>
+            <h3 class="mission__name">Protect the Ball</h3>
+            <span class="mission__stat-label">TURNOVERS</span>
+          </header>
+          <div class="mission__numbers">
+            <div class="mission__big"><span data-count id="tovAvg">0</span><small>PER GAME</small></div>
+            <div class="mission__goal">GOAL <strong>UNDER 10</strong></div>
+          </div>
+          <p class="mission__explain">Fewer is better. Every turnover we save is another shot at the rim.</p>
+          <div class="bar-chart" id="tovChart" role="img"></div>
+          <p class="mission__status" id="tovStatus"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TEAM ATTRIBUTES -->
+    <section aria-labelledby="attrTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Team attributes</span>
+          <h2 id="attrTitle" class="section-title">Level Up Every Stat</h2>
+        </div>
+        <div class="tier-legend" aria-label="Tier legend">
+          <span class="tier tier--bronze">Bronze</span>
+          <span class="tier tier--silver">Silver</span>
+          <span class="tier tier--gold">Gold</span>
+          <span class="tier tier--hof">Hall of Fame</span>
+        </div>
+      </div>
+      <div class="attr-grid" id="attrGrid"></div>
+    </section>
+
+    <!-- TEAM BADGES -->
+    <section aria-labelledby="badgeTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Team challenges</span>
+          <h2 id="badgeTitle" class="section-title">Unlock Team Badges</h2>
+        </div>
+        <p class="section-head__note" id="badgeCount"></p>
+      </div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+
+    <!-- GAME LOG -->
+    <section aria-labelledby="logTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Team box scores</span>
+          <h2 id="logTitle" class="section-title">Game by Game</h2>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="game-log">
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">REB</th>
+              <th scope="col">OFF / DEF</th>
+              <th scope="col">TO</th>
+              <th scope="col">AST</th>
+              <th scope="col">STL</th>
+              <th scope="col">PTS</th>
+              <th scope="col">3PM</th>
+              <th scope="col">FG%</th>
+              <th scope="col">FT%</th>
+              <th scope="col">PUTBACKS</th>
+              <th scope="col">PAINT PTS</th>
+              <th scope="col">FOULS</th>
+            </tr>
+          </thead>
+          <tbody id="gameLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>ALCOTT WILDCATS · TEAM STATS ONLY · NO INDIVIDUAL STATS</span>
+      <span>CHICAGO, IL</span>
+    </div>
+  </footer>
+
+  <div class="dev-ribbon">DEV · SAMPLE DATA</div>
+
+  <script src="js/common.js"></script>
+  <script src="js/stats.js"></script>
+</body>
+</html>
