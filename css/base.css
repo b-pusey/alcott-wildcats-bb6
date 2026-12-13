@@ -375,21 +375,6 @@
     border-color: var(--alcott-cyan);
   }
 
-  /* Dev environment marker: slim strip pinned to the top of the page (never covers content) */
-  .dev-ribbon {
-    order: -1;
-    inline-size: 100%;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    padding-block: 0.25rem;
-    background: rgba(251, 113, 133, 0.14);
-    color: var(--wildcat-red);
-    border-block-end: 1px solid rgba(251, 113, 133, 0.35);
-  }
-
   /* Footer */
   .site-footer {
     border-block-start: 1px solid var(--hairline);
