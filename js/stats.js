@@ -1,44 +1,57 @@
 // ============================================================================
-// TEAM STATS — CLEAN TEAM AVERAGES (NO HEXAGONS, NO OVR, NO 3-POINTERS)
+// TEAM STATS — PERFORMANCE VS. TEAM GOALS + TRACKED AVERAGES
+// 6 Goals: Rebounds (20+), Turnovers (<10), Points (40+), Assists (16+),
+//          Steals (10+), Putbacks (8+)
+// 4 Tracked Averages (no goals): Paint Points, FG%, FT%, Fouls
 // ============================================================================
 
-const GOALS = { reb: 20, tov: 10 };
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const ATTRIBUTES = [
-  { key: "ppg", label: "Points", icon: "🏀", unit: "/ G", tiers: [28, 34, 40, 48], get: (t) => t.pts },
-  { key: "ast", label: "Assists", icon: "🤝", unit: "/ G", tiers: [6, 9, 12, 15], get: (t) => t.ast },
-  { key: "stl", label: "Steals", icon: "⚡", unit: "/ G", tiers: [5, 7, 9, 12], get: (t) => t.stl },
-  { key: "putbacks", label: "Putbacks", icon: "🔁", unit: "/ G", tiers: [2, 3, 5, 7], get: (t) => t.putbacks },
-  { key: "pip", label: "Points in Paint", icon: "🎯", unit: "/ G", tiers: [14, 18, 24, 30], get: (t) => t.pip },
-  { key: "fgp", label: "Field Goal %", icon: "🔥", unit: "%", pct: true, tiers: [30, 35, 40, 45], get: (t) => pct(t.fgm, t.fga) },
-  { key: "ftp", label: "Free Throw %", icon: "🧊", unit: "%", pct: true, tiers: [45, 55, 65, 75], get: (t) => pct(t.ftm, t.fta) },
-  { key: "fouls", label: "Fouls", icon: "🛡️", unit: "/ G", lowerIsBetter: true, tiers: [14, 12, 10, 7], get: (t) => t.fouls }
+const HERO_GOALS = {
+  reb: 20,
+  tov: 10 // strictly less than 10
+};
+
+const CHASE_GOALS = [
+  { key: "pts", label: "Points", icon: "🏀", goal: 40, unit: "/ G", get: (g) => g.pts },
+  { key: "ast", label: "Assists", icon: "🤝", goal: 16, unit: "/ G", get: (g) => g.ast },
+  { key: "stl", label: "Steals", icon: "⚡", goal: 10, unit: "/ G", get: (g) => g.stl },
+  { key: "putbacks", label: "Putbacks", icon: "🔁", goal: 8, unit: "/ G", get: (g) => g.putbacks }
 ];
 
-const TIER_NAMES = ["rookie", "bronze", "silver", "gold", "hof"];
-const TIER_LABELS = { rookie: "Rookie", bronze: "Bronze", silver: "Silver", gold: "Gold", hof: "Hall of Fame" };
-
-function tierFor(value, { tiers, lowerIsBetter }) {
-  let level = 0;
-  tiers.forEach((t, i) => {
-    if (lowerIsBetter ? value <= t : value >= t) level = i + 1;
-  });
-  return TIER_NAMES[level];
-}
-
-function progressFor(value, { tiers, lowerIsBetter }) {
-  const [b, , , h] = tiers;
-  const p = lowerIsBetter ? (b - value) / (b - h) : (value - b) / (h - b);
-  return Math.round(Math.min(100, Math.max(18, 30 + p * 70)));
-}
+const TRACKED_ONLY = [
+  {
+    key: "pip",
+    label: "Points in Paint",
+    unit: "/ G",
+    format: (games) => avgOf(games, (g) => g.pip).toFixed(1),
+    sub: (games) => `TEAM AVERAGE`
+  },
+  {
+    key: "fgp",
+    label: "Field Goal %",
+    unit: "%",
+    format: (_, season) => pct(season.fgm, season.fga).toFixed(0),
+    sub: (_, season) => `${season.fgm}-${season.fga} FG`
+  },
+  {
+    key: "ftp",
+    label: "Free Throw %",
+    unit: "%",
+    format: (_, season) => pct(season.ftm, season.fta).toFixed(0),
+    sub: (_, season) => `${season.ftm}-${season.fta} FT`
+  },
+  {
+    key: "fouls",
+    label: "Fouls",
+    unit: "/ G",
+    format: (games) => avgOf(games, (g) => g.fouls).toFixed(1),
+    sub: () => `PER GAME AVG`
+  }
+];
 
 function avgOf(games, getter) {
   return games.length ? games.reduce((s, g) => s + getter(g), 0) / games.length : 0;
-}
-
-function seasonValue(attr, games, season) {
-  return attr.pct ? attr.get(season) : avgOf(games, attr.get);
 }
 
 function countUp(el, value, decimals = 1) {
@@ -48,7 +61,7 @@ function countUp(el, value, decimals = 1) {
     return;
   }
   const start = performance.now();
-  const dur = 750;
+  const dur = 700;
   const tick = (now) => {
     const p = Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - p, 3);
@@ -59,95 +72,172 @@ function countUp(el, value, decimals = 1) {
   requestAnimationFrame(tick);
 }
 
+// Build a 12-block stadium LED meter showing progress toward a goal
+function buildLedSegments(ratio, met, goalSegmentIdx = -1) {
+  const total = 12;
+  const litCount = Math.min(total, Math.max(1, Math.round(ratio * total)));
+  const isClose = !met && ratio >= 0.8;
+  let html = "";
+  for (let i = 0; i < total; i++) {
+    const classes = ["led-seg"];
+    if (i < litCount) {
+      classes.push(met ? "is-lit-met" : isClose ? "is-lit-gold" : "is-lit");
+    }
+    if (i === goalSegmentIdx) classes.push("is-goal-line");
+    html += `<span class="${classes.join(" ")}"></span>`;
+  }
+  return html;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const stats = await loadJSON("data/sample-stats.json");
   const games = teamGameTotals(stats);
   const season = sumLines(stats.games.flatMap((g) => g.players));
 
-  renderTopBar(games, season);
-  renderPriorities(games);
-  renderAverages(games, season);
+  const goalStates = [];
+
+  // 1. Hero Goals: Rebounds & Turnovers
+  const rebMet = renderRebounds(games);
+  const tovMet = renderTurnovers(games);
+  goalStates.push({ label: "Rebounds", met: rebMet }, { label: "Turnovers", met: tovMet });
+
+  // 2. 4 Goal Chase Cards
+  const chaseStates = renderChaseGoals(games);
+  goalStates.push(...chaseStates);
+
+  // 3. Top Bar (Record + Goals Hit LED Scoreboard)
+  renderTopBar(games, goalStates);
+
+  // 4. 4 Pure Tracked Averages (no goals)
+  renderTrackedOnly(games, season);
 });
 
-function renderTopBar(games, season) {
+function renderTopBar(games, goalStates) {
   const wins = games.filter((g) => g.pts > g.oppPts).length;
   const losses = games.length - wins;
   document.getElementById("chipRecord").textContent = `${wins}–${losses}`;
 
-  const goalHits = games.filter((g) => g.reb >= GOALS.reb).length + games.filter((g) => g.tov < GOALS.tov).length;
-  const xp = 10 * (season.reb + season.ast + season.stl) + 15 * season.putbacks - 5 * season.tov + 100 * goalHits;
-  const levelSize = 500;
-  const level = Math.floor(xp / levelSize) + 1;
-  const into = xp % levelSize;
-
-  document.getElementById("xpLevel").textContent = `LEVEL ${level}`;
-  document.getElementById("xpPoints").textContent = `${xp.toLocaleString()} XP`;
-  document.getElementById("xpBar").setAttribute("aria-valuenow", String(Math.round((into / levelSize) * 100)));
-  requestAnimationFrame(() => {
-    document.getElementById("xpFill").style.inlineSize = `${(into / levelSize) * 100}%`;
-  });
+  const hitCount = goalStates.filter((g) => g.met).length;
+  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${goalStates.length}`;
+  document.getElementById("goalsPips").innerHTML = goalStates
+    .map((g) => `<span class="goal-pip ${g.met ? "is-hit" : ""}" title="${g.label}: ${g.met ? "Goal Hit" : "Chasing"}"></span>`)
+    .join("");
 }
 
-function renderPriorities(games) {
+function renderRebounds(games) {
   const rebAvg = avgOf(games, (g) => g.reb);
   const orebAvg = avgOf(games, (g) => g.oreb);
   const drebAvg = avgOf(games, (g) => g.dreb);
+  const met = rebAvg >= HERO_GOALS.reb;
+
   countUp(document.getElementById("rebAvg"), rebAvg);
   document.getElementById("orebAvg").textContent = orebAvg.toFixed(1);
   document.getElementById("drebAvg").textContent = drebAvg.toFixed(1);
   document.getElementById("rebSplitOff").style.flex = `${orebAvg} 0 0`;
   document.getElementById("rebSplitDef").style.flex = `${drebAvg} 0 0`;
 
-  const rebBadge = document.getElementById("rebGoalBadge");
-  if (rebAvg >= GOALS.reb) {
-    rebBadge.textContent = "✓ GOAL 20+";
-    rebBadge.classList.add("is-met");
+  const card = document.getElementById("cardReb");
+  const badge = document.getElementById("rebGoalBadge");
+  const delta = document.getElementById("rebDelta");
+
+  card.classList.toggle("is-met", met);
+  if (met) {
+    badge.textContent = "✓ GOAL HIT · 20+";
+    badge.classList.add("is-met");
+    delta.textContent = `+${(rebAvg - HERO_GOALS.reb).toFixed(1)} ABOVE GOAL`;
+    delta.classList.add("is-met");
+  } else {
+    badge.textContent = "GOAL 20+";
+    delta.textContent = `${(HERO_GOALS.reb - rebAvg).toFixed(1)} TO GOAL`;
   }
 
-  const tovAvg = avgOf(games, (g) => g.tov);
-  countUp(document.getElementById("tovAvg"), tovAvg);
-  const tovBadge = document.getElementById("tovGoalBadge");
-  const tovDelta = document.getElementById("tovDeltaText");
-  if (tovAvg < GOALS.tov) {
-    tovBadge.textContent = "✓ UNDER 10";
-    tovBadge.classList.add("is-met");
-    tovDelta.textContent = "ON TARGET · FEWER IS BETTER";
-  } else {
-    tovDelta.textContent = `${(tovAvg - 9.9).toFixed(1)} TO CUT · FEWER IS BETTER`;
-  }
-  requestAnimationFrame(() => {
-    document.getElementById("tovGaugeFill").style.inlineSize = `${Math.min(100, (tovAvg / 18) * 100)}%`;
-  });
+  // Scale 0..25 where segment 9 (10th block = 83%) is the 20-rebound goal line
+  const ratio = Math.min(1, rebAvg / 25);
+  document.getElementById("rebLedMeter").innerHTML = buildLedSegments(ratio, met, 9);
+  return met;
 }
 
-function renderAverages(games, season) {
-  const grid = document.getElementById("attrGrid");
-  grid.innerHTML = "";
+function renderTurnovers(games) {
+  const tovAvg = avgOf(games, (g) => g.tov);
+  const met = tovAvg < HERO_GOALS.tov;
 
-  ATTRIBUTES.forEach((attr) => {
-    const value = seasonValue(attr, games, season);
-    const tier = tierFor(value, attr);
-    const fillPct = progressFor(value, attr);
-    const nextIdx = TIER_NAMES.indexOf(tier);
-    const nextTarget = attr.tiers[nextIdx];
-    const nextTxt =
-      nextTarget !== undefined
-        ? `NEXT ${TIER_LABELS[TIER_NAMES[nextIdx + 1]].toUpperCase()}: ${attr.lowerIsBetter ? "≤" : ""}${nextTarget}${attr.pct ? "%" : ""}`
-        : "MAX TIER";
+  countUp(document.getElementById("tovAvg"), tovAvg);
+
+  const card = document.getElementById("cardTov");
+  const badge = document.getElementById("tovGoalBadge");
+  const delta = document.getElementById("tovDelta");
+
+  card.classList.toggle("is-met", met);
+  if (met) {
+    badge.textContent = "✓ GOAL HIT · <10";
+    badge.classList.add("is-met");
+    delta.textContent = `${(HERO_GOALS.tov - tovAvg).toFixed(1)} UNDER LIMIT`;
+    delta.classList.add("is-met");
+  } else {
+    badge.textContent = "GOAL < 10";
+    delta.textContent = `${(tovAvg - 9.9).toFixed(1)} TO CUT`;
+  }
+
+  const posPct = Math.min(98, Math.max(4, (tovAvg / 18) * 100));
+  requestAnimationFrame(() => {
+    document.getElementById("tovGaugeFill").style.inlineSize = `${posPct}%`;
+    document.getElementById("tovMarker").style.insetInlineStart = `calc(${posPct}% - 2px)`;
+  });
+  return met;
+}
+
+function renderChaseGoals(games) {
+  const grid = document.getElementById("goalChaseGrid");
+  grid.innerHTML = "";
+  const states = [];
+
+  CHASE_GOALS.forEach((item) => {
+    const val = avgOf(games, item.get);
+    const ratio = val / item.goal;
+    const met = val >= item.goal;
+    const isClose = !met && ratio >= 0.8;
+    const pctNum = Math.round(ratio * 100);
+    const statusText = met
+      ? `+${(val - item.goal).toFixed(1)} ABOVE GOAL`
+      : `${(item.goal - val).toFixed(1)} TO GOAL`;
+
+    states.push({ label: item.label, met });
 
     const card = document.createElement("article");
-    card.className = `attr-card attr-card--${tier}`;
+    card.className = `goal-card ${met ? "is-met" : isClose ? "is-close" : ""}`;
     card.innerHTML = `
-      <div class="attr-card__top">
-        <span class="attr-card__label">${attr.label}</span>
-        <span class="attr-card__icon" aria-hidden="true">${attr.icon}</span>
+      <div class="goal-card__top">
+        <span class="goal-card__title"><span aria-hidden="true">${item.icon}</span>${item.label}</span>
+        <span class="goal-card__target">${met ? "✓ HIT" : `GOAL ${item.goal}+`}</span>
       </div>
-      <span class="attr-card__value">${attr.pct ? value.toFixed(0) : value.toFixed(1)}<small>${attr.unit}</small></span>
-      <div class="attr-card__meter" aria-hidden="true"><span style="--w:${fillPct}%"></span></div>
-      <div class="attr-card__foot">
-        <span class="tier-chip">${TIER_LABELS[tier]}</span>
-        <span>${nextTxt}</span>
-      </div>`;
+      <div class="goal-card__nums">
+        <div class="goal-card__actual">
+          <strong>${val.toFixed(1)}</strong>
+          <span>/ ${item.goal}</span>
+        </div>
+        <span class="goal-card__pct">${pctNum}%</span>
+      </div>
+      <div class="led-meter" aria-hidden="true">${buildLedSegments(Math.min(1, ratio), met)}</div>
+      <div class="goal-card__foot">
+        <span>PER GAME AVG</span>
+        <strong>${statusText}</strong>
+      </div>
+    `;
     grid.appendChild(card);
   });
+
+  return states;
+}
+
+function renderTrackedOnly(games, season) {
+  const grid = document.getElementById("trackedGrid");
+  grid.innerHTML = TRACKED_ONLY.map((item) => `
+    <article class="tracked-card">
+      <div class="tracked-card__meta">
+        <span class="tracked-card__label">${item.label}</span>
+        <span class="tracked-card__sub">${item.sub(games, season)}</span>
+      </div>
+      <span class="tracked-card__val">${item.format(games, season)}<small>${item.unit}</small></span>
+    </article>
+  `).join("");
 }
