@@ -3,6 +3,7 @@
 // ============================================================================
 
 const CALENDAR_MONTHS = [
+  { year: 2026, month: 11, label: "December 2026" },
   { year: 2027, month: 0, label: "January 2027" },
   { year: 2027, month: 1, label: "February 2027" },
   { year: 2027, month: 2, label: "March 2027" }
@@ -21,23 +22,28 @@ const state = {
   selectedCalDateKey: null
 };
 
-// Weekly Tuesday 4:15 PM + Friday 3:00 PM practices (Jan 5 – Mar 5, 2027, CST)
+// Weekly Tuesday 4:15 PM + Friday 3:00 PM practices:
+// Pre-break week (Dec 15 & Dec 18, 2026) + regular season (Jan 5 – Mar 5, 2027, CST)
 function buildSeasonPractices() {
   const practices = [];
+  const makePractice = (ymd, isTue) => ({
+    id: `practice-${ymd}`,
+    eventType: "practice",
+    start: `${ymd}T${isTue ? "16:15:00" : "15:00:00"}-06:00`,
+    end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
+    shortTime: isTue ? "4:15p" : "3:00p",
+    location: "Alcott Elementary Gym",
+    mapsUrl: ALCOTT_GYM_MAPS
+  });
+
+  practices.push(makePractice("2026-12-15", true));
+  practices.push(makePractice("2026-12-18", false));
+
   const end = new Date("2027-03-05T12:00:00Z");
   for (let d = new Date("2027-01-05T12:00:00Z"); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const dow = d.getUTCDay();
     if (dow !== 2 && dow !== 5) continue;
-    const ymd = d.toISOString().slice(0, 10);
-    practices.push({
-      id: `practice-${ymd}`,
-      eventType: "practice",
-      start: `${ymd}T${dow === 2 ? "16:15:00" : "15:00:00"}-06:00`,
-      end: `${ymd}T${dow === 2 ? "17:30:00" : "16:15:00"}-06:00`,
-      shortTime: dow === 2 ? "4:15p" : "3:00p",
-      location: "Alcott Elementary Gym",
-      mapsUrl: ALCOTT_GYM_MAPS
-    });
+    practices.push(makePractice(d.toISOString().slice(0, 10), dow === 2));
   }
   return practices;
 }
