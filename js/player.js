@@ -1,6 +1,8 @@
 // ============================================================================
-// PLAYER PAGE (coach only)
+// PLAYER PAGE (coach only — individual stats + real 3D rotating player)
 // ============================================================================
+import { Player3DStage } from "./player3d.js";
+import { getPlayerFit } from "./player-gear.js";
 
 const CATEGORIES = [
   { key: "pts", label: "Points", unit: "POINTS", get: (l) => l.pts },
@@ -12,7 +14,7 @@ const CATEGORIES = [
   { key: "tpm", label: "3-PT Shots", unit: "3PT MADE", get: (l) => l.tpm }
 ];
 
-const pState = { roster: [], stats: null, schedule: null, index: 0, cat: "pts", paused: false };
+const pState = { roster: [], stats: null, schedule: null, index: 0, cat: "pts", stage: null };
 
 document.addEventListener("DOMContentLoaded", async () => {
   const [roster, stats, schedule] = await Promise.all([
@@ -33,8 +35,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("btnPrevPlayer").addEventListener("click", () => goTo(pState.index - 1));
   document.getElementById("btnNextPlayer").addEventListener("click", () => goTo(pState.index + 1));
 
+  // Boot shared 3D WebGL turntable
+  const container = document.getElementById("coach3dContainer");
+  try {
+    pState.stage = new Player3DStage(container, {
+      siteRoot: "../",
+      onSpinToggle: (spinning) => {
+        const btn = document.getElementById("btnMotion");
+        if (btn) btn.textContent = spinning ? "Pause" : "Spin";
+      }
+    });
+  } catch (err) {
+    console.error("Coach 3D stage failed:", err);
+  }
+
   renderCatPills();
-  wireMotionToggle();
+  wireStageControls();
   render(false);
 });
 
@@ -77,6 +93,8 @@ function render(animateAvatar) {
   document.getElementById("bigNumber").textContent = String(p.number).padStart(2, "0");
   document.getElementById("plateName").textContent = fullName(p);
   document.getElementById("playerOvr").textContent = playerOvr(avg);
+  const styleLink = document.getElementById("btnStyleGear");
+  if (styleLink) styleLink.href = `../roster.html?player=${p.id}`;
 
   document.getElementById("avgTiles").innerHTML = [
     ["PTS", avg.pts], ["REB", avg.reb], ["AST", avg.ast], ["STL", avg.stl], ["TO", avg.tov]
@@ -85,12 +103,8 @@ function render(animateAvatar) {
   renderSpotlight(lines, totals);
   renderTable(lines);
 
-  if (animateAvatar) {
-    const spin = document.getElementById("avatarSpin");
-    spin.classList.remove("is-entering");
-    void spin.offsetWidth; // restart entrance animation
-    spin.classList.add("is-entering");
-  }
+  const fit = getPlayerFit(p.id, pState.index);
+  pState.stage?.setPlayer({ number: p.number, backName: p.last }, fit, { swoosh: animateAvatar });
 }
 
 function renderCatPills() {
@@ -162,16 +176,17 @@ function renderTable(lines) {
     </tr>`).join("");
 }
 
-function wireMotionToggle() {
+function wireStageControls() {
   const btn = document.getElementById("btnMotion");
-  const stage = document.getElementById("showcaseStage");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    btn.hidden = true;
-    return;
-  }
-  btn.addEventListener("click", () => {
-    pState.paused = !pState.paused;
-    stage.classList.toggle("is-paused", pState.paused);
-    btn.textContent = pState.paused ? "Resume spin" : "Pause spin";
+  btn.textContent = pState.stage?.autoSpin ? "Pause" : "Spin";
+  btn.addEventListener("click", () => pState.stage?.toggleAutoSpin());
+
+  document.querySelectorAll("[data-cam]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const cam = b.dataset.cam;
+      document.querySelectorAll("[data-cam]").forEach((x) => x.classList.toggle("is-active", x === b));
+      if (cam === "back" || cam === "kicks") pState.stage?.setAutoSpin(false);
+      pState.stage?.setCameraPreset(cam);
+    });
   });
 }

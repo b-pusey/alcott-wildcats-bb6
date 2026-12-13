@@ -115,43 +115,39 @@
       </div>
     </section>
 
-    <!-- RIGHT: 2K-STYLE PLAYER SHOWCASE -->
-    <section class="showcase" aria-label="Player showcase">
+    <!-- RIGHT: REAL 3D INTERACTIVE PLAYER SHOWCASE -->
+    <section class="showcase" aria-label="3D Player showcase">
       <div class="showcase__stage" id="showcaseStage">
         <span class="showcase__number" id="bigNumber" aria-hidden="true">00</span>
-        <div class="showcase__beam" aria-hidden="true"></div>
-        <div class="showcase__particles" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
 
         <div class="showcase__ovr" aria-label="Player overall rating">
           <span id="playerOvr">--</span>
           <small>OVR</small>
         </div>
 
-        <figure class="showcase__figure">
-          <div class="avatar-spin" id="avatarSpin">
-            <img src="../assets/player-avatar.webp" alt="" class="avatar-img" width="460" height="1113">
-          </div>
-          <div class="pedestal" aria-hidden="true">
-            <div class="pedestal__halo"></div>
-            <div class="pedestal__base"></div>
-            <div class="pedestal__top"></div>
-            <div class="pedestal__ticks"></div>
-          </div>
-        </figure>
-
         <div class="showcase__plate">
           <span class="showcase__plate-name" id="plateName">—</span>
-          <span class="showcase__plate-team">ALCOTT WILDCATS</span>
+          <span class="showcase__plate-team">DRAG TO ROTATE 360°</span>
         </div>
 
-        <button type="button" class="motion-toggle" id="btnMotion">Pause spin</button>
+        <div class="showcase__canvas-wrap" id="coach3dContainer">
+          <div class="showcase__loading">Loading 3D player…</div>
+        </div>
+
+        <div class="showcase__hud">
+          <div class="showcase__controls">
+            <button type="button" class="hud-pill is-active" data-cam="front">Front</button>
+            <button type="button" class="hud-pill" data-cam="back">Back</button>
+            <button type="button" class="hud-pill" data-cam="kicks">Kicks</button>
+            <button type="button" class="hud-pill" id="btnMotion">Pause</button>
+            <a href="../roster.html" id="btnStyleGear" class="hud-pill hud-pill--gold">Style Gear ↗</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <script src="../js/common.js"></script>
-  <script src="../js/player.js"></script>
+  <script type="module" src="../js/player.js"></script>
 </body>
 </html>
