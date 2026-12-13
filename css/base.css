@@ -255,6 +255,11 @@
   }
 
   .brand-lockup__title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.08;
+    text-transform: uppercase;
     font-size: clamp(1.3rem, 1rem + 0.9vw, 1.68rem);
     letter-spacing: 0.05em;
     color: #ffffff;
