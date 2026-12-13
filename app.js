@@ -115,6 +115,7 @@ const FALLBACK_SCHEDULE = {
 };
 
 const CALENDAR_MONTHS = [
+  { year: 2026, month: 11, label: "December 2026" },
   { year: 2027, month: 0, label: "January 2027" },
   { year: 2027, month: 1, label: "February 2027" },
   { year: 2027, month: 2, label: "March 2027" }
@@ -160,9 +161,24 @@ function formatCountdown(iso) {
   return `IN ${days} DAYS`;
 }
 
-// Generate weekly Tuesday (4:15 PM CT) & Friday (3:00 PM CT) practices for Jan 5 – Mar 5, 2027
+// Generate weekly Tuesday (4:15 PM CT) & Friday (3:00 PM CT) practices:
+// Pre-break week (Dec 15 & Dec 18, 2026) + regular season (Jan 5 – Mar 5, 2027)
 function buildSeasonPractices() {
   const practices = [];
+  const makePractice = (ymd, isTue) => ({
+    id: `practice-${ymd}`,
+    eventType: "practice",
+    start: `${ymd}T${isTue ? "16:15:00" : "15:00:00"}-06:00`,
+    end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
+    title: "Practice",
+    shortTime: isTue ? "4:15p" : "3:00p",
+    location: "Alcott Elementary Gym",
+    mapsUrl: ALCOTT_GYM_MAPS
+  });
+
+  practices.push(makePractice("2026-12-15", true));
+  practices.push(makePractice("2026-12-18", false));
+
   const start = new Date("2027-01-05T12:00:00Z");
   const end = new Date("2027-03-05T12:00:00Z");
 
@@ -173,21 +189,7 @@ function buildSeasonPractices() {
     const yyyy = d.getUTCFullYear();
     const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
     const dd = String(d.getUTCDate()).padStart(2, "0");
-
-    // Central Standard Time (-06:00) applies throughout Jan 5 – Mar 5, 2027
-    const startTimeLocal = dow === 2 ? "16:15:00-06:00" : "15:00:00-06:00";
-    const endTimeLocal = dow === 2 ? "17:30:00-06:00" : "16:15:00-06:00";
-
-    practices.push({
-      id: `practice-${yyyy}-${mm}-${dd}`,
-      eventType: "practice",
-      start: `${yyyy}-${mm}-${dd}T${startTimeLocal}`,
-      end: `${yyyy}-${mm}-${dd}T${endTimeLocal}`,
-      title: "Practice",
-      shortTime: dow === 2 ? "4:15p" : "3:00p",
-      location: "Alcott Elementary Gym",
-      mapsUrl: ALCOTT_GYM_MAPS
-    });
+    practices.push(makePractice(`${yyyy}-${mm}-${dd}`, dow === 2));
   }
   return practices;
 }
