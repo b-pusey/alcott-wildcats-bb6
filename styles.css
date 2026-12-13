@@ -213,14 +213,16 @@
 
   .season-pill {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding-block: 0.12rem;
-    padding-inline: 0.52rem;
-    border-radius: 999px;
-    background: var(--alcott-royal);
-    color: #ffffff;
-    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+  }
+
+  .season-pill::after {
+    content: "·";
+    margin-inline-start: 0.5rem;
+    color: var(--text-muted);
   }
 
   .team-tag {
@@ -232,6 +234,11 @@
   }
 
   .brand-lockup__title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.08;
+    text-transform: uppercase;
     font-size: clamp(1.3rem, 1rem + 0.9vw, 1.68rem);
     letter-spacing: 0.05em;
     color: #ffffff;
