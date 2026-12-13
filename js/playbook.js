@@ -102,20 +102,27 @@ const PLAYS = [
     ]
   },
   {
-    id: "blob",
-    name: "Box BLOB",
-    tag: "BASELINE OUT",
+    id: "five-out-backcut",
+    name: "5-Out Backcut",
+    tag: "5-OUT VARIATION",
     court: "half",
-    summary: "Line up in a box under our hoop, screen for the corner shooter, screener rolls to the rim.",
+    summary: "Swing 2 passes around the perimeter. When the wing defender overplays the 3rd pass, cut backdoor for a layup.",
     steps: [
-      { title: "Line Up in a Box", cue: "Two on the blocks, two on the elbows. 1 slaps the ball to start.",
-        pos: { 1: [425, 38], 2: H.lblock, 3: H.rblock, 4: H.lelbow, 5: H.relbow }, ball: "1" },
-      { title: "Screen Down & Pop", cue: "4 screens down for 2 popping to the corner. 5 steps to the top as safety.",
-        pos: { 4: [365, 300], 2: [105, 150], 5: [500, 600] }, moves: { 4: "screen", 5: "fill" } },
-      { title: "Pick the Picker", cue: "Defense chases 2 — screener (4) seals and rolls to the rim for a bounce pass layup!",
-        pos: { 4: [455, 200] }, ball: "4" },
-      { title: "Crash the Glass", cue: "1 steps in and everybody crashes the offensive boards.",
-        pos: { 1: [300, 165], 3: [575, 190], 2: [230, 190] }, moves: { 1: "fill", 2: "fill", 3: "fill" } }
+      { title: "5-Out Spacing", cue: "Start in 5-Out with 2 in the left corner. Paint stays wide open while the defense locks onto the wings.",
+        pos: { 2: H.lc, 1: H.lw, 5: H.top, 3: H.rw, 4: H.rc }, ball: "2",
+        def: [[175, 195], [248, 392], [500, 505], [752, 392], [825, 195]] },
+      { title: "Pass 1: Corner to Wing", cue: "First perimeter pass: 2 hits 1 on the left wing. The defense shifts toward the ball.",
+        ball: "1",
+        def: [[185, 225], [242, 412], [472, 512], [728, 412], [810, 215]] },
+      { title: "Pass 2: Swing to Top", cue: "Second perimeter pass: 1 swings to 5 up top. 3 steps up to sell the catch — and the wing defender jumps high to deny!",
+        pos: { 3: [842, 470] }, ball: "5", moves: { 3: "fill" },
+        def: [[210, 220], [268, 405], [500, 520], [742, 488], [805, 220]] },
+      { title: "Backcut to the Rim!", cue: "Defender overplayed? Plant hard and slash backdoor behind them! 5 threads the bounce pass to 3 for a layup.",
+        pos: { 3: H.hoop }, ball: "3",
+        def: [[245, 235], [300, 385], [500, 495], [685, 360], [775, 240]] },
+      { title: "Fill & Crash the Glass", cue: "4 fills up to the open wing to hold spacing while 1 and 2 crash the boards for any putback.",
+        pos: { 4: H.rw, 1: [335, 275], 2: [310, 175] }, moves: { 4: "fill", 1: "fill", 2: "fill" },
+        def: [[340, 215], [375, 290], [515, 345], [610, 245], [760, 360]] }
     ]
   }
 ];
