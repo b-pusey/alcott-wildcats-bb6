@@ -1,5 +1,5 @@
 // ============================================================================
-// SCHEDULE PAGE
+// SEASON SCHEDULE — ZERO-SCROLL GAME-DAY DECK + CALENDAR VIEW
 // ============================================================================
 
 const CALENDAR_MONTHS = [
@@ -16,13 +16,12 @@ const state = {
   games: [],
   practices: [],
   allEvents: [],
-  filter: "all",
+  filter: "all", // "all" | "game" | "practice"
   view: "list",
   calMonthIndex: 0,
   selectedCalDateKey: null
 };
 
-// Weekly Tuesday 4:15 PM + Friday 3:00 PM practices:
 // Pre-break week (Dec 15 & Dec 18, 2026) + regular season (Jan 5 – Mar 5, 2027, CST)
 function buildSeasonPractices() {
   const practices = [];
@@ -60,15 +59,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("countGames").textContent = state.games.length;
   document.getElementById("countPractices").textContent = state.practices.length;
   updateHeaderCount();
-  renderUpcomingGame();
-  renderScheduleList();
+  renderGamesPanel();
+  renderPracticesPanel();
   renderCalendar();
   bindControls();
 });
 
-function getNextUpcomingGame() {
+function getNextUpcoming(list) {
   const now = new Date();
-  return state.games.find((g) => new Date(g.end) > now) || state.games[0];
+  return list.find((ev) => new Date(ev.end) > now) || list[0];
 }
 
 function updateHeaderCount() {
@@ -78,110 +77,87 @@ function updateHeaderCount() {
   else el.textContent = `All ${state.allEvents.length}`;
 }
 
-function renderUpcomingGame() {
-  const heading = document.getElementById("nextGameHeading");
-  const next = getNextUpcomingGame();
-  if (!heading || !next) return;
-  document.getElementById("nextGameCountdown").textContent = formatCountdown(next.start);
-  heading.innerHTML =
-    `ALCOTT <span class="vs-word">VS.</span> <span class="opp-name">${escapeHTML(next.opponent)}</span>`;
-  document.getElementById("nextGameDate").textContent = fmtDate(next.start, {
-    weekday: "short", month: "short", day: "numeric", year: "numeric"
-  });
-  document.getElementById("nextGameTime").textContent = fmtTime(next.start);
-  document.getElementById("nextGameArrival").textContent = `Arrive ${fmtTime(next.arrival)}`;
-  document.getElementById("nextGameLocation").textContent = next.location;
-  document.getElementById("nextGameLocationLink").href = next.mapsUrl;
-  document.getElementById("nextGameDetailsLink").href = `game.html?id=${next.id}`;
-}
-
-function renderScheduleList() {
-  const container = document.getElementById("scheduleListView");
+function renderGamesPanel() {
+  const container = document.getElementById("gamesList");
   container.innerHTML = "";
-  const now = new Date();
-  const nextGame = getNextUpcomingGame();
-  const items = state.allEvents.filter((ev) => state.filter === "all" || ev.eventType === state.filter);
-  let currentMonth = "";
+  const nextGame = getNextUpcoming(state.games);
 
-  const addDivider = (label) => {
-    const divider = document.createElement("div");
-    divider.className = "month-divider";
-    divider.textContent = label;
-    container.appendChild(divider);
-  };
+  state.games.forEach((g) => {
+    const opp = getOpponentMeta(g.opponent);
+    const isNext = nextGame && g.id === nextGame.id;
+    const href = `game.html?id=${g.id}`;
+    const dayStr = fmtDate(g.start, { weekday: "short" }).toUpperCase();
+    const mdStr = fmtDate(g.start, { month: "short", day: "2-digit" }).toUpperCase();
 
-  items.forEach((ev) => {
-    const monthLabel = fmtDate(ev.start, { month: "long", year: "numeric" });
-    if (monthLabel !== currentMonth) {
-      currentMonth = monthLabel;
-      addDivider(monthLabel);
-    }
-
-    const isPast = new Date(ev.end) < now;
-    const dayStr = fmtDate(ev.start, { weekday: "short" }).toUpperCase();
-    const mdStr = fmtDate(ev.start, { month: "short", day: "2-digit" }).toUpperCase();
     const row = document.createElement("div");
+    row.className = `game-item ${isNext ? "is-next" : ""}`;
+    row.style.setProperty("--opp", opp.primary);
     row.setAttribute("role", "listitem");
 
-    if (ev.eventType === "game") {
-      const isNext = nextGame && ev.id === nextGame.id;
-      const href = `game.html?id=${ev.id}`;
-      row.className = `event-row event-row--game ${isNext ? "is-next" : ""} ${isPast ? "is-past" : ""}`;
-      row.innerHTML = `
-        <div class="event-row__date">
-          <span class="event-row__day">${dayStr}</span>
-          <span class="event-row__md">${mdStr}</span>
-        </div>
-        <div class="event-row__title">
-          <span class="event-row__prefix">vs.</span>
-          <a class="event-row__name" href="${href}">${escapeHTML(ev.opponent)}</a>
-          ${isNext ? `<span class="next-tag-inline">NEXT UP</span>` : ""}
-        </div>
-        <div class="event-row__time">
-          <span class="event-row__tipoff">${fmtTime(ev.start)}</span>
-          <span class="event-row__arrive">Arrive ${fmtTime(ev.arrival)}</span>
-        </div>
-        <div class="event-row__loc">
-          <a href="${ev.mapsUrl}" target="_blank" rel="noopener"><span>${escapeHTML(ev.location)}</span><span aria-hidden="true">↗</span></a>
-        </div>
-        <span class="event-row__chev" aria-hidden="true">›</span>`;
-      // Whole row opens game details (inner links keep their own behavior)
-      row.addEventListener("click", (e) => {
-        if (!e.target.closest("a")) location.href = href;
-      });
-    } else {
-      row.className = `event-row event-row--practice ${isPast ? "is-past" : ""}`;
-      row.innerHTML = `
-        <div class="event-row__date">
-          <span class="event-row__day">${dayStr}</span>
-          <span class="event-row__md">${mdStr}</span>
-        </div>
-        <div class="event-row__title"><span class="event-row__name">Practice</span></div>
-        <div class="event-row__time"><span class="event-row__tipoff">${fmtTime(ev.start)}</span></div>
-        <div class="event-row__loc">
-          <a href="${ev.mapsUrl}" target="_blank" rel="noopener"><span>${ev.location}</span><span aria-hidden="true">↗</span></a>
-        </div>
-        <span></span>`;
-    }
+    row.innerHTML = `
+      <div class="gi-date">
+        <span>${dayStr}</span>
+        <strong>${mdStr}</strong>
+      </div>
+      <div class="gi-mascot" aria-hidden="true">${renderMascotSVG(opp)}</div>
+      <div class="gi-opp">
+        <span class="gi-vs">vs.</span>
+        <a class="gi-name" href="${href}">${escapeHTML(opp.school)}</a>
+        <span class="gi-mascot-name">${escapeHTML(opp.mascot)}</span>
+        ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
+      </div>
+      <span class="gi-time">${fmtTime(g.start)}</span>
+      <a class="gi-loc" href="${g.mapsUrl}" target="_blank" rel="noopener">${escapeHTML(g.location)} ↗</a>
+      <span class="gi-chev" aria-hidden="true">›</span>`;
+
+    row.addEventListener("click", (e) => {
+      if (!e.target.closest("a")) location.href = href;
+    });
     container.appendChild(row);
   });
 
-  if (state.filter !== "practice") {
-    if (currentMonth !== "March 2027") addDivider("March 2027");
-    const playoffRow = document.createElement("div");
-    playoffRow.className = "event-row event-row--playoffs";
-    playoffRow.setAttribute("role", "listitem");
-    playoffRow.innerHTML = `
-      <div class="event-row__date">
-        <span class="event-row__day">POSTSEASON</span>
-        <span class="event-row__md">MAR TBD</span>
+  // Playoffs TBD row right after March 1
+  const playoffs = document.createElement("div");
+  playoffs.className = "game-item game-item--playoffs";
+  playoffs.setAttribute("role", "listitem");
+  playoffs.innerHTML = `
+    <div class="gi-date">
+      <span>POSTSEASON</span>
+      <strong>MAR TBD</strong>
+    </div>
+    <div class="gi-mascot" aria-hidden="true">🏆</div>
+    <div class="gi-opp">
+      <span class="gi-name" style="color: var(--wildcat-gold);">PLAYOFFS</span>
+    </div>
+    <span class="gi-time" style="color: var(--text-muted);">TBD</span>
+    <span class="gi-loc">Matchup &amp; Gym TBD</span>
+    <span></span>`;
+  container.appendChild(playoffs);
+}
+
+function renderPracticesPanel() {
+  const container = document.getElementById("practicesList");
+  container.innerHTML = "";
+  const now = new Date();
+  const nextPractice = getNextUpcoming(state.practices);
+
+  state.practices.forEach((p) => {
+    const isNext = nextPractice && p.id === nextPractice.id;
+    const isPast = new Date(p.end) < now;
+    const dayStr = fmtDate(p.start, { weekday: "short" }).toUpperCase();
+    const mdStr = fmtDate(p.start, { month: "short", day: "2-digit" }).toUpperCase();
+
+    const item = document.createElement("div");
+    item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
+    item.setAttribute("role", "listitem");
+    item.innerHTML = `
+      <div class="pc-date">
+        <span>${dayStr}</span>
+        <strong>${mdStr}</strong>
       </div>
-      <div class="event-row__title"><span class="event-row__name">Playoffs</span></div>
-      <div class="event-row__time"><span class="event-row__tipoff">TBD</span></div>
-      <div class="event-row__loc"><span class="event-row__loc-tbd">Location &amp; Matchup TBD</span></div>
-      <span></span>`;
-    container.appendChild(playoffRow);
-  }
+      <span class="pc-time">${fmtTime(p.start)}</span>`;
+    container.appendChild(item);
+  });
 }
 
 function renderCalendar() {
@@ -224,20 +200,22 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d++) {
     const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const dayEvents = eventsByDate.get(dateKey) || [];
-    const hasGame = dayEvents.some((e) => e.eventType === "game");
+    const game = dayEvents.find((e) => e.eventType === "game");
     const cell = document.createElement("div");
-    cell.className = `cal-cell ${dayEvents.length ? "cal-cell--interactive" : ""} ${hasGame ? "cal-cell--has-game" : ""} ${state.selectedCalDateKey === dateKey ? "is-selected" : ""}`;
+    cell.className = `cal-cell ${dayEvents.length ? "cal-cell--interactive" : ""} ${game ? "cal-cell--has-game" : ""} ${state.selectedCalDateKey === dateKey ? "is-selected" : ""}`;
+    if (game) cell.style.setProperty("--opp", getOpponentMeta(game.opponent).primary);
+
     let inner = `<span class="cal-cell__num">${d}</span>`;
     dayEvents.forEach((ev) => {
-      inner += ev.eventType === "game"
-        ? `<div class="cal-event-game">vs. ${escapeHTML(ev.opponent)}<span>@ ${escapeHTML(ev.location)}</span></div>`
-        : `<div class="cal-event-practice">Practice · ${ev.shortTime}</div>`;
+      inner +=
+        ev.eventType === "game"
+          ? `<div class="cal-event-game">vs. ${escapeHTML(ev.opponent)}<span>@ ${escapeHTML(ev.location)}</span></div>`
+          : `<div class="cal-event-practice">Practice · ${ev.shortTime}</div>`;
     });
     cell.innerHTML = inner;
+
     if (dayEvents.length) {
-      const game = dayEvents.find((e) => e.eventType === "game");
       cell.addEventListener("click", () => {
-        // Game days open the full game page; practice days show the detail strip.
         if (game) {
           location.href = `game.html?id=${game.id}`;
           return;
@@ -254,35 +232,37 @@ function renderCalendar() {
 function showCalendarDetail(dayEvents) {
   const detail = document.getElementById("calendarDayDetail");
   detail.classList.remove("is-hidden");
-  detail.innerHTML = "";
-  dayEvents.forEach((ev) => {
-    const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
-    const item = document.createElement("div");
-    item.className = "cal-detail-item";
-    item.innerHTML = ev.eventType === "game"
-      ? `<div><h3><a href="game.html?id=${ev.id}">VS. ${escapeHTML(ev.opponent)} ›</a></h3>
-           <p>${dateStr} · ${fmtTime(ev.start)} (Arrive ${fmtTime(ev.arrival)})</p></div>
-         <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${escapeHTML(ev.location)} ↗</a>`
-      : `<div><h3>PRACTICE</h3><p>${dateStr} · ${fmtTime(ev.start)}</p></div>
-         <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${ev.location} ↗</a>`;
-    detail.appendChild(item);
-  });
+  const ev = dayEvents[0];
+  const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
+  detail.innerHTML = `
+    <div>
+      <h3>PRACTICE</h3>
+      <p>${dateStr} · ${fmtTime(ev.start)}</p>
+    </div>
+    <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${ev.location} ↗</a>`;
 }
 
 function bindControls() {
   const btnGames = document.getElementById("btnFilterGames");
   const btnPractices = document.getElementById("btnFilterPractices");
   const btnClear = document.getElementById("btnClearFilter");
+  const deck = document.getElementById("scheduleListView");
+  const gamesPanel = document.getElementById("gamesPanel");
+  const practicesPanel = document.getElementById("practicesPanel");
 
   function setFilter(next) {
     state.filter = state.filter === next ? "all" : next;
     btnGames.setAttribute("aria-pressed", String(state.filter === "game"));
     btnPractices.setAttribute("aria-pressed", String(state.filter === "practice"));
     btnClear.classList.toggle("is-inactive", state.filter === "all");
+
+    deck.dataset.filterState = state.filter;
+    gamesPanel.classList.toggle("is-hidden", state.filter === "practice");
+    practicesPanel.classList.toggle("is-hidden", state.filter === "game");
+
     state.selectedCalDateKey = null;
     document.getElementById("calendarDayDetail").classList.add("is-hidden");
     updateHeaderCount();
-    renderScheduleList();
     renderCalendar();
   }
 
@@ -297,7 +277,6 @@ function bindControls() {
     }
   });
 
-  const listView = document.getElementById("scheduleListView");
   const calView = document.getElementById("scheduleCalendarView");
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -306,7 +285,7 @@ function bindControls() {
         b.classList.toggle("is-active", b === btn);
         b.setAttribute("aria-selected", String(b === btn));
       });
-      listView.classList.toggle("is-hidden", state.view !== "list");
+      deck.classList.toggle("is-hidden", state.view !== "list");
       calView.classList.toggle("is-hidden", state.view !== "calendar");
     });
   });

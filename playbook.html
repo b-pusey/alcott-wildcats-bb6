@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Playbook — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Animated Alcott Wildcats playbook: 5-Out motion, transition, beating the 2-3 zone, and baseline out-of-bounds.">
+  <meta name="description" content="Animated Alcott Wildcats playbook with 4 court skins: 5-Out motion, 0–4 second break, 2-3 zone, and Box BLOB.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,11 +12,13 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/playbook.css">
 </head>
-<body>
-  <div class="arena-backdrop" aria-hidden="true">
-    <div class="arena-backdrop__glow"></div>
-    <img src="assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
-    <div class="arena-backdrop__court-arc"></div>
+<body class="pb-body" data-skin="wildcat">
+  <div class="pb-backdrop" aria-hidden="true">
+    <div class="pb-backdrop__half pb-backdrop__half--left">
+      <img src="assets/wildcat-mascot.png" alt="" class="pb-backdrop__wm">
+    </div>
+    <div class="pb-backdrop__half pb-backdrop__half--right"></div>
+    <div class="pb-backdrop__seam"></div>
   </div>
 
   <header class="site-header">
@@ -42,32 +44,54 @@
     </div>
   </header>
 
-  <main class="page-main">
-    <section class="pb-hero">
-      <h1 class="pb-hero__title">PLAYBOOK</h1>
-    </section>
+  <main class="pb-main">
+    <h1 class="visually-hidden">Alcott Wildcats Playbook</h1>
 
-    <!-- PLAY SELECT -->
-    <div class="play-select" role="tablist" aria-label="Choose a play" id="playSelect"></div>
+    <!-- TOP COMMAND BAR: 4 PLAYS (LEFT) + 4 COURT SKINS (RIGHT) -->
+    <div class="pb-topbar">
+      <div class="pb-plays" role="tablist" aria-label="Choose a play" id="playSelect"></div>
 
-    <!-- STAGE -->
+      <div class="skin-bar" role="radiogroup" aria-label="Court skin">
+        <span class="skin-bar__label">COURT SKIN</span>
+        <div class="skin-pills" id="skinSelect">
+          <button type="button" role="radio" aria-checked="true" class="skin-pill is-active" data-skin="wildcat">
+            <i class="swatch swatch--wildcat" aria-hidden="true"></i>Wildcat Gym
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="night2k">
+            <i class="swatch swatch--night2k" aria-hidden="true"></i>2K Night
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="blacktop">
+            <i class="swatch swatch--blacktop" aria-hidden="true"></i>Blacktop
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="arcade">
+            <i class="swatch swatch--arcade" aria-hidden="true"></i>Retro Arcade
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZERO-SCROLL STAGE: COURT (LEFT) + STEP DECK (RIGHT) -->
     <section class="pb-stage" aria-labelledby="playName">
-      <div class="court-wrap">
-        <svg id="court" class="court" role="img" aria-labelledby="playName stepTitle"></svg>
+      <div class="court-panel">
+        <div class="court-frame">
+          <svg id="court" class="court" role="img" aria-labelledby="playName stepTitle"></svg>
+        </div>
         <ul class="pb-legend" aria-label="Diagram legend">
-          <li><svg viewBox="0 0 40 12" aria-hidden="true"><line x1="2" y1="6" x2="38" y2="6" class="lg lg--cut"/></svg>Cut</li>
-          <li><svg viewBox="0 0 40 12" aria-hidden="true"><line x1="2" y1="6" x2="38" y2="6" class="lg lg--pass"/></svg>Pass</li>
-          <li><svg viewBox="0 0 40 12" aria-hidden="true"><polyline points="2,6 7,2 12,10 17,2 22,10 27,2 32,10 38,6" class="lg lg--dribble"/></svg>Dribble</li>
-          <li><svg viewBox="0 0 40 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--screen"/><line x1="35" y1="1" x2="35" y2="11" class="lg lg--screen"/></svg>Screen</li>
-          <li><svg viewBox="0 0 40 12" aria-hidden="true"><line x1="2" y1="6" x2="38" y2="6" class="lg lg--fill"/></svg>Fill</li>
+          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--cut"/></svg>Cut</li>
+          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--pass"/></svg>Pass</li>
+          <li><svg viewBox="0 0 36 12" aria-hidden="true"><polyline points="2,6 6,2 10,10 14,2 18,10 22,2 26,10 34,6" class="lg lg--dribble"/></svg>Dribble</li>
+          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="30" y2="6" class="lg lg--screen"/><line x1="31" y1="1" x2="31" y2="11" class="lg lg--screen"/></svg>Screen</li>
+          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--fill"/></svg>Fill</li>
           <li class="pb-legend__def"><span aria-hidden="true">✕</span>Defender</li>
         </ul>
       </div>
 
       <aside class="step-panel">
         <div class="step-panel__head">
-          <span class="play-tag" id="playTag">OFFENSE</span>
-          <h2 class="step-panel__play" id="playName">—</h2>
+          <div class="step-panel__title-row">
+            <h2 class="step-panel__play" id="playName">—</h2>
+            <span class="play-tag" id="playTag">OFFENSE</span>
+          </div>
           <p class="step-panel__summary" id="playSummary"></p>
         </div>
 
@@ -85,17 +109,9 @@
         </div>
 
         <ol class="step-list" id="stepList"></ol>
-
       </aside>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer__inner">
-      <span>ALCOTT WILDCATS · PLAYBOOK · 2026–27</span>
-      <span>PASS · CUT · FILL</span>
-    </div>
-  </footer>
 
   <script src="js/common.js"></script>
   <script src="js/playbook.js"></script>

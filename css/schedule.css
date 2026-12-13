@@ -1,179 +1,127 @@
 /* =====================================================================
-   SCHEDULE PAGE + SHARED "UPCOMING GAME" HERO (also used by game.html)
+   SEASON SCHEDULE — ZERO-SCROLL GAME-DAY ARENA + MINI MASCOTS
    ===================================================================== */
 @layer page {
-  .next-game {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-inline-start: clamp(0.85rem, 1.8vw, 1.5rem);
-    border-inline-start: 3px solid var(--alcott-cyan);
+  .sched-body {
+    block-size: 100dvh;
+    overflow: hidden;
   }
 
-  .next-game__eyebrow-row {
+  @media (max-width: 960px), (max-height: 700px) {
+    .sched-body {
+      block-size: auto;
+      min-block-size: 100dvh;
+      overflow: auto;
+    }
+  }
+
+  /* Game-Day diagonal arena backdrop */
+  .sched-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: clip;
+  }
+
+  .sched-backdrop__half {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sched-backdrop__half--left {
+    clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+    background:
+      radial-gradient(circle at 20% 35%, rgba(29, 116, 245, 0.38), transparent 60%),
+      linear-gradient(155deg var(--in-oklab), #003578 0%, #050f24 75%);
+  }
+
+  .sched-backdrop__half--right {
+    clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+    background:
+      radial-gradient(circle at 84% 35%, rgba(56, 189, 248, 0.16), transparent 55%),
+      linear-gradient(205deg var(--in-oklab), #0b1b3d 0%, #030814 78%);
+  }
+
+  .sched-backdrop__seam {
+    position: absolute;
+    inset-block: -12%;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    background: linear-gradient(180deg, transparent, var(--alcott-cyan), #ffffff, transparent);
+    transform: translateX(-50%) rotate(6deg);
+    opacity: 0.32;
+  }
+
+  .sched-backdrop__wm {
+    position: absolute;
+    inset-inline-start: -4%;
+    inset-block-start: 48%;
+    translate: 0 -50%;
+    inline-size: clamp(280px, 34vw, 520px);
+    opacity: 0.055;
+    filter: brightness(0) invert(1);
+    mix-blend-mode: screen;
+  }
+
+  /* ---------- MAIN FOLD CONTAINER ---------- */
+  .sched-main {
+    flex: 1;
+    min-block-size: 0;
+    inline-size: 100%;
+    max-inline-size: 1380px;
+    margin-inline: auto;
+    padding: 0.7rem clamp(1rem, 2.5vw, 2rem) 0.9rem;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .sched-topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.65rem 1.25rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 0.95rem;
+    background: rgba(3, 8, 20, 0.74);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
   }
 
-  .next-game__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: var(--alcott-cyan);
-  }
-
-  .pulse-dot {
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: 50%;
-    background: var(--wildcat-gold);
-    box-shadow: 0 0 12px var(--wildcat-gold);
-  }
-
-  .next-game__countdown {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--wildcat-gold);
-  }
-
-  .next-game__headline {
-    font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 0.98;
-    color: #ffffff;
-  }
-
-  .next-game__headline .vs-word {
-    color: var(--text-muted);
-    font-weight: 500;
-    font-size: 0.58em;
-    vertical-align: 0.14em;
-    margin-inline: 0.14em;
-  }
-
-  .next-game__headline .opp-name {
-    color: var(--alcott-cyan);
-  }
-
-  .next-game__meta {
+  .sched-topbar__left {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem clamp(2rem, 5vw, 4.25rem);
-    padding-block: 1.35rem;
-    border-block: 1px solid var(--hairline);
+    align-items: center;
+    gap: 0.7rem 1.4rem;
   }
 
-  .meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .meta-item dt {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-  }
-
-  .meta-item dd {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1rem + 0.7vw, 1.65rem);
-    letter-spacing: 0.03em;
-    color: #ffffff;
+  .sched-heading-group {
     display: flex;
     align-items: baseline;
     gap: 0.65rem;
-    flex-wrap: wrap;
   }
 
-  .meta-sub {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--wildcat-gold);
-  }
-
-  .location-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    transition: color 0.18s ease;
-  }
-
-  .location-link:hover {
-    color: var(--alcott-cyan);
-  }
-
-  .next-game__details-link {
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--alcott-cyan);
-    transition: color 0.16s ease;
-  }
-
-  .next-game__details-link:hover {
+  .sched-title {
+    font-size: clamp(1.5rem, 1.15rem + 1vw, 2.05rem);
     color: #ffffff;
+
+    span {
+      color: var(--alcott-cyan);
+    }
   }
 
-  /* ---------- Season schedule ---------- */
-  .season-schedule {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    scroll-margin-block-start: 5.5rem;
-  }
-
-  .schedule-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-    padding-block-end: 0.95rem;
-    border-block-end: 1px solid var(--hairline);
-  }
-
-  .schedule-bar__left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.85rem 1.75rem;
-  }
-
-  .schedule-bar__heading-group {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-
-  .schedule-bar__title {
-    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
-  }
-
-  .schedule-bar__count,
+  .sched-count,
   .btn-count {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: var(--text-muted);
   }
 
-  .pill-btn.is-active .btn-count {
+  .pill-btn[aria-pressed="true"] .btn-count {
     color: #ffffff;
     opacity: 0.85;
   }
@@ -181,39 +129,39 @@
   .filter-controls {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
   }
 
   .clear-filter-text {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--alcott-cyan);
-    margin-inline-start: 0.35rem;
+    margin-inline-start: 0.25rem;
     cursor: pointer;
     user-select: none;
-    transition: color 0.16s ease, opacity 0.16s ease;
+
+    &:hover {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &.is-inactive {
+      opacity: 0.35;
+      pointer-events: none;
+    }
   }
 
-  .clear-filter-text:hover {
-    color: #ffffff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .clear-filter-text.is-inactive {
-    opacity: 0.35;
-    pointer-events: none;
-  }
-
+  /* Tactile segmented icon toggle */
   .view-switch {
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
-    padding: 0.24rem;
+    padding: 0.22rem;
     border-radius: 999px;
-    background: rgba(11, 25, 56, 0.72);
+    background: rgba(11, 25, 56, 0.78);
     border: 1px solid var(--hairline-strong);
     box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
   }
@@ -221,276 +169,427 @@
   .view-switch__btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.42rem;
+    gap: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.42rem 0.85rem;
+    padding: 0.38rem 0.8rem;
     border-radius: 999px;
     color: var(--text-muted);
     transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-  }
 
-  .view-switch__btn:hover:not(.is-active) {
-    color: #ffffff;
-  }
+    &:hover:not(.is-active) {
+      color: #ffffff;
+    }
 
-  .view-switch__btn.is-active {
-    background: linear-gradient(135deg var(--in-oklab), var(--alcott-royal) 0%, var(--alcott-electric) 100%);
-    color: #ffffff;
-    box-shadow: 0 2px 12px rgba(29, 116, 245, 0.48);
+    &.is-active {
+      background: linear-gradient(135deg var(--in-oklab), var(--alcott-royal) 0%, var(--alcott-electric) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(29, 116, 245, 0.48);
+    }
   }
 
   .view-switch__icon {
-    inline-size: 0.9rem;
-    block-size: 0.9rem;
+    inline-size: 0.88rem;
+    block-size: 0.88rem;
     flex-shrink: 0;
   }
 
-  .schedule-list {
-    display: flex;
-    flex-direction: column;
+  /* ---------- ZERO-SCROLL SPLIT LIST DECK ---------- */
+  .sched-deck {
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.58fr) minmax(300px, 1fr);
+    gap: 1rem;
+    align-items: stretch;
   }
 
-  .month-divider {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    padding-block: 1.6rem 0.55rem;
+  .sched-deck[data-filter-state="game"],
+  .sched-deck[data-filter-state="practice"] {
+    grid-template-columns: 1fr;
+  }
 
-    &:first-child {
-      padding-block-start: 0.25rem;
+  @media (max-width: 960px) {
+    .sched-deck {
+      grid-template-columns: 1fr;
     }
   }
 
-  .event-row {
-    display: grid;
-    grid-template-columns: 7.25rem minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) 1.5rem;
-    align-items: center;
-    gap: 1rem 1.5rem;
-    padding-block: 1.05rem;
-    padding-inline: 0.9rem;
-    border-block-end: 1px solid var(--hairline);
-    border-inline-start: 2px solid transparent;
-    transition: background-color 0.18s ease;
+  .sched-panel {
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: 1rem;
+    background: rgba(5, 12, 29, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    overflow: hidden;
   }
 
-  .event-row--game {
-    background: linear-gradient(90deg var(--in-oklab), rgba(29, 116, 245, 0.13) 0%, rgba(14, 36, 77, 0.22) 60%, transparent 100%);
-    border-inline-start-color: var(--alcott-cyan);
-    cursor: pointer;
+  .sched-panel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.45rem;
+    border-block-end: 1px solid var(--hairline);
+
+    h2 {
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+  }
+
+  .sched-panel__hint {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .sched-panel__link {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--alcott-cyan);
 
     &:hover {
-      background: linear-gradient(90deg var(--in-oklab), rgba(29, 116, 245, 0.22) 0%, rgba(14, 36, 77, 0.34) 65%, transparent 100%);
+      color: #ffffff;
+    }
+  }
+
+  /* ---------- COMPACT GAME-DAY ROWS WITH OPPONENT MASCOTS ---------- */
+  .games-list {
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 0.34rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .sched-deck[data-filter-state="game"] .games-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.9rem;
+  }
+
+  @media (max-width: 780px) {
+    .sched-deck[data-filter-state="game"] .games-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .game-item {
+    --opp: var(--alcott-cyan);
+    display: grid;
+    grid-template-columns: 4.9rem 2rem minmax(0, 1.35fr) 5.5rem minmax(0, 0.95fr) 1rem;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.42rem 0.7rem;
+    border-radius: 0.65rem;
+    background: linear-gradient(90deg var(--in-oklab), color-mix(in oklab, var(--opp) 16%, rgba(11, 25, 56, 0.65)) 0%, rgba(11, 25, 56, 0.42) 65%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-inline-start: 3px solid var(--opp);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, translate 0.14s ease;
+
+    &:hover {
+      border-color: color-mix(in oklab, var(--opp) 70%, transparent);
+      translate: 2px 0;
     }
 
     &.is-next {
-      border-inline-start-width: 3px;
       border-inline-start-color: var(--wildcat-gold);
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.35);
     }
   }
 
-  .event-row--playoffs {
-    background: linear-gradient(90deg var(--in-oklab), rgba(251, 191, 36, 0.12) 0%, transparent 80%);
-    border-inline-start-color: var(--wildcat-gold);
-  }
-
-  .event-row--practice {
-    padding-block: 0.82rem;
-    color: var(--text-secondary);
+  .game-item--playoffs {
+    --opp: var(--wildcat-gold);
+    cursor: default;
 
     &:hover {
-      background: rgba(148, 163, 184, 0.04);
+      translate: none;
     }
   }
 
-  .event-row.is-past {
-    opacity: 0.52;
-  }
-
-  .event-row__date {
+  .gi-date {
     display: flex;
     flex-direction: column;
-    line-height: 1.15;
+    line-height: 1.05;
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    strong {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
   }
 
-  .event-row__day {
+  .gi-mascot {
+    inline-size: 1.95rem;
+    block-size: 1.95rem;
+    display: grid;
+    place-items: center;
+
+    svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  .gi-opp {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+
+  .gi-vs {
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-  }
-
-  .event-row__md {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-  }
-
-  .event-row--practice .event-row__md {
-    font-size: 1.12rem;
-    color: var(--text-secondary);
-  }
-
-  .event-row__title {
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-
-  .event-row__prefix {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
     color: var(--alcott-cyan);
   }
 
-  .event-row__name {
+  .gi-name {
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.1rem;
     letter-spacing: 0.03em;
     color: #ffffff;
+    text-transform: uppercase;
   }
 
-  a.event-row__name:hover {
-    color: var(--alcott-cyan);
-  }
-
-  .event-row--practice .event-row__name {
-    font-family: var(--font-sans);
-    font-size: 0.96rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--text-secondary);
-  }
-
-  .event-row--playoffs .event-row__name {
-    color: var(--wildcat-gold);
-  }
-
-  .next-tag-inline {
+  .gi-mascot-name {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .gi-next {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--wildcat-gold);
-    margin-inline-start: 0.35rem;
+    padding: 0.08rem 0.38rem;
+    border-radius: 999px;
+    background: var(--wildcat-gold);
+    color: var(--navy-950);
   }
 
-  .event-row__time {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .event-row__tipoff {
+  .gi-time {
     font-family: var(--font-mono);
-    font-size: 0.92rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: #ffffff;
+    white-space: nowrap;
   }
 
-  .event-row--practice .event-row__tipoff {
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-  }
-
-  .event-row__arrive {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-  }
-
-  .event-row__loc a {
-    font-size: 0.92rem;
+  .gi-loc {
+    font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    transition: color 0.16s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     &:hover {
       color: var(--alcott-cyan);
     }
   }
 
-  .event-row__loc-tbd {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  .event-row__chev {
-    font-size: 1.3rem;
+  .gi-chev {
+    font-size: 1.15rem;
     color: var(--alcott-cyan);
     justify-self: end;
-    transition: translate 0.18s ease;
   }
 
-  .event-row--game:hover .event-row__chev {
-    translate: 3px 0;
-  }
-
-  @media (max-width: 760px) {
-    .event-row {
-      grid-template-columns: 5.5rem 1fr 1rem;
-      gap: 0.35rem 1rem;
-      padding-inline: 0.6rem;
+  @media (max-width: 680px) {
+    .game-item {
+      grid-template-columns: 4.3rem 1.8rem 1fr auto;
+      gap: 0.25rem 0.6rem;
     }
 
-    .event-row__title,
-    .event-row__time,
-    .event-row__loc {
-      grid-column: 2;
+    .gi-time,
+    .gi-loc {
+      grid-column: 3 / 5;
     }
 
-    .event-row__time {
-      flex-direction: row;
-      gap: 0.75rem;
-      align-items: baseline;
-    }
-
-    .event-row__chev {
-      grid-column: 3;
-      grid-row: 1 / span 3;
+    .gi-chev {
+      grid-row: 1;
+      grid-column: 4;
     }
   }
 
-  /* ---------- Calendar ---------- */
-  .calendar-view {
+  /* ---------- COMPACT PRACTICES GRID ---------- */
+  .practice-cadence {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+
+    strong {
+      color: #ffffff;
+    }
+  }
+
+  .practices-grid {
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.36rem 0.5rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .sched-deck[data-filter-state="practice"] .practices-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 780px) {
+    .sched-deck[data-filter-state="practice"] .practices-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .practice-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 0.55rem;
+    background: rgba(11, 25, 56, 0.52);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+
+    &.is-next-practice {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(29, 116, 245, 0.18);
+    }
+
+    &.is-past {
+      opacity: 0.45;
+    }
+  }
+
+  .pc-date {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    strong {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+  }
+
+  .pc-time {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--alcott-cyan);
+  }
+
+  /* ---------- ZERO-SCROLL CALENDAR VIEW ---------- */
+  .cal-panel {
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 1rem;
+    background: rgba(5, 12, 29, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+  }
+
+  .cal-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .calendar-months-nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
   .cal-month-btn {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     letter-spacing: 0.05em;
     color: var(--text-muted);
-    padding-block-end: 0.25rem;
+    padding-block-end: 0.2rem;
     border-block-end: 2px solid transparent;
-    transition: color 0.16s ease, border-color 0.16s ease;
 
     &.is-active {
       color: #ffffff;
       border-block-end-color: var(--alcott-cyan);
     }
+  }
+
+  .calendar-legend {
+    display: flex;
+    gap: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cal-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+  }
+
+  .cal-dot--game { background: var(--alcott-cyan); }
+  .cal-dot--practice { background: rgba(148, 163, 184, 0.6); }
+
+  .cal-grid-shell {
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .calendar-weekdays,
@@ -501,24 +600,28 @@
 
   .calendar-weekdays {
     border-block-end: 1px solid var(--hairline);
-    padding-block-end: 0.6rem;
+    padding-block-end: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     color: var(--text-muted);
     text-align: center;
   }
 
+  .calendar-days {
+    grid-auto-rows: 1fr;
+  }
+
   .cal-cell {
-    min-block-size: 6.2rem;
-    padding: 0.5rem 0.4rem;
+    min-block-size: 4.5rem;
+    padding: 0.35rem 0.45rem;
     border-block-end: 1px solid var(--hairline);
+    border-inline-end: 1px solid rgba(148, 163, 184, 0.08);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.32rem;
-    transition: background-color 0.16s ease;
+    gap: 0.22rem;
   }
 
   .cal-cell--interactive {
@@ -530,7 +633,8 @@
   }
 
   .cal-cell--has-game {
-    background: rgba(29, 116, 245, 0.1);
+    background: color-mix(in oklab, var(--opp, #1d74f5) 20%, rgba(11, 25, 56, 0.45));
+    border-inline-start: 2px solid var(--opp, var(--alcott-cyan));
   }
 
   .cal-cell.is-selected {
@@ -539,7 +643,7 @@
 
   .cal-cell__num {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -552,103 +656,36 @@
     font-size: 0.72rem;
     font-weight: 700;
     color: #ffffff;
-    line-height: 1.25;
+    line-height: 1.2;
 
     span {
       display: block;
       font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 600;
+      font-size: 0.62rem;
       color: var(--alcott-cyan);
-      margin-block-start: 0.1rem;
     }
   }
 
   .cal-event-practice {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 600;
     color: var(--text-secondary);
-    line-height: 1.2;
-  }
-
-  @media (max-width: 720px) {
-    .cal-cell {
-      min-block-size: 4.8rem;
-      padding: 0.35rem 0.2rem;
-    }
-
-    .cal-event-game {
-      font-size: 0.62rem;
-    }
-
-    .cal-event-game span,
-    .cal-event-practice {
-      font-size: 0.56rem;
-    }
-  }
-
-  .calendar-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-  }
-
-  .cal-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .cal-dot {
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: 50%;
-  }
-
-  .cal-dot--game {
-    background: var(--alcott-cyan);
-  }
-
-  .cal-dot--practice {
-    background: rgba(148, 163, 184, 0.6);
   }
 
   .calendar-day-detail {
-    padding-block: 1rem;
-    padding-inline-start: 1rem;
-    border-inline-start: 2px solid var(--alcott-cyan);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .cal-detail-item {
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.6rem;
+    background: rgba(11, 25, 56, 0.65);
+    border-inline-start: 3px solid var(--alcott-cyan);
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.25rem;
 
-    h3 {
-      font-size: 1.2rem;
-    }
-
-    p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    a {
-      color: var(--alcott-cyan);
-      font-weight: 600;
-
-      &:hover {
-        color: #ffffff;
-      }
-    }
+    h3 { font-size: 1.05rem; }
+    p { font-size: 0.84rem; color: var(--text-secondary); }
+    a { color: var(--alcott-cyan); font-weight: 600; font-size: 0.84rem; }
   }
 }
