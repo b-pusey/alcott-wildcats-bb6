@@ -234,14 +234,16 @@
 
   .season-pill {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding-block: 0.12rem;
-    padding-inline: 0.52rem;
-    border-radius: 999px;
-    background: var(--alcott-royal);
-    color: #ffffff;
-    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+  }
+
+  .season-pill::after {
+    content: "·";
+    margin-inline-start: 0.5rem;
+    color: var(--text-muted);
   }
 
   .team-tag {
