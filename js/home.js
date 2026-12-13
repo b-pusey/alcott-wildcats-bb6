@@ -1,0 +1,57 @@
+// ============================================================================
+// HOME — ZERO-SCROLL MATCHUP LAUNCHPAD
+// ============================================================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const [schedule, stats] = await Promise.all([
+    loadJSON("data/schedule.json"),
+    loadJSON("data/sample-stats.json").catch(() => null)
+  ]);
+
+  const games = schedule.games
+    .filter((g) => !g.canceled)
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+  const now = new Date();
+  const next = games.find((g) => new Date(g.end) > now) || games[0];
+  if (next) renderNextMatchup(next);
+
+  if (stats && stats.games && stats.games.length) {
+    const totals = teamGameTotals(stats);
+    const rebAvg = totals.reduce((s, g) => s + g.reb, 0) / totals.length;
+    const tovAvg = totals.reduce((s, g) => s + g.tov, 0) / totals.length;
+    document.getElementById("dockStatsMeta").textContent =
+      `Avg ${rebAvg.toFixed(1)} REB (Goal 20+) · ${tovAvg.toFixed(1)} TO (Goal <10)`;
+  }
+
+  document.getElementById("dockScheduleMeta").textContent =
+    `${games.length} Games · Next practice Tue Dec 15, 4:15 PM`;
+});
+
+function renderNextMatchup(game) {
+  const opp = getOpponentMeta(game.opponent);
+  const stage = document.getElementById("homeMatchup");
+  stage.style.setProperty("--opp-primary", opp.primary);
+  stage.style.setProperty("--opp-dark", opp.dark);
+  stage.style.setProperty("--opp-accent", opp.accent);
+  stage.style.setProperty("--opp-glow", opp.glow);
+
+  document.getElementById("homeNextTitle").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
+  document.getElementById("homeCountdown").textContent = formatCountdown(game.start);
+  document.getElementById("homeDate").textContent = fmtDate(game.start, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+  document.getElementById("homeTime").textContent = fmtTime(game.start);
+  document.getElementById("homeArrive").textContent = `Arrive ${fmtTime(game.arrival)}`;
+  document.getElementById("homeLocation").textContent = game.location;
+  document.getElementById("homeLocationLink").href = game.mapsUrl;
+  document.getElementById("homeGameBtn").href = `game.html?id=${game.id}`;
+
+  document.getElementById("homeOppSchool").textContent = opp.school.toUpperCase();
+  document.getElementById("homeOppMascotName").textContent = opp.mascot.toUpperCase();
+  document.getElementById("homeOppMascot").innerHTML = renderMascotSVG(opp);
+  document.getElementById("homeOppWatermark").innerHTML = renderMascotSVG(opp);
+}

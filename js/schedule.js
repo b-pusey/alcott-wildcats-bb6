@@ -79,10 +79,11 @@ function updateHeaderCount() {
 }
 
 function renderUpcomingGame() {
+  const heading = document.getElementById("nextGameHeading");
   const next = getNextUpcomingGame();
-  if (!next) return;
+  if (!heading || !next) return;
   document.getElementById("nextGameCountdown").textContent = formatCountdown(next.start);
-  document.getElementById("nextGameHeading").innerHTML =
+  heading.innerHTML =
     `ALCOTT <span class="vs-word">VS.</span> <span class="opp-name">${escapeHTML(next.opponent)}</span>`;
   document.getElementById("nextGameDate").textContent = fmtDate(next.start, {
     weekday: "short", month: "short", day: "numeric", year: "numeric"

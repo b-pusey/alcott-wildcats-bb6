@@ -1,5 +1,5 @@
 // ============================================================================
-// GAME DETAIL — main info + team box score + roster RSVP
+// GAME DAY ARENA — Split-screen Alcott vs Opponent + Roster RSVP + Team Box Score
 // ============================================================================
 
 const RSVP_ORDER = { in: 0, none: 1, out: 2 };
@@ -13,48 +13,63 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadJSON("data/sample-stats.json")
   ]);
 
-  const games = schedule.games.filter((g) => !g.canceled).sort((a, b) => new Date(a.start) - new Date(b.start));
+  const games = schedule.games
+    .filter((g) => !g.canceled)
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
   const id = new URLSearchParams(location.search).get("id");
   const idx = Math.max(0, games.findIndex((g) => g.id === id));
   const game = games[idx];
+  const gameStats = stats.games.find((g) => g.gameId === game.id);
 
-  renderHeader(game, idx, games.length);
-  renderBoxScore(stats.games.find((g) => g.gameId === game.id));
+  renderMatchup(game, idx, games.length, gameStats);
   renderRsvp(roster.players, rsvp.games[game.id] || {});
+  renderBoxScore(gameStats, game);
   renderPager(games, idx);
+  wireMotionToggle();
 });
 
-function renderHeader(game, idx, total) {
-  document.title = `vs. ${game.opponent} — Alcott Wildcats`;
-  document.getElementById("gameEyebrow").textContent = `GAME ${idx + 1} OF ${total}`;
-  document.getElementById("gameCountdown").textContent = new Date(game.end) < new Date() ? "FINAL" : formatCountdown(game.start);
-  document.getElementById("gameHeading").innerHTML =
-    `ALCOTT <span class="vs-word">VS.</span> <span class="opp-name">${escapeHTML(game.opponent)}</span>`;
-  document.getElementById("gameDate").textContent = fmtDate(game.start, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+function renderMatchup(game, idx, total, gameStats) {
+  const opp = getOpponentMeta(game.opponent);
+  const body = document.getElementById("gameBody");
+  body.style.setProperty("--opp-primary", opp.primary);
+  body.style.setProperty("--opp-dark", opp.dark);
+  body.style.setProperty("--opp-accent", opp.accent);
+  body.style.setProperty("--opp-glow", opp.glow);
+
+  document.title = `Alcott vs. ${opp.school} ${opp.mascot} — Game ${idx + 1}`;
+  document.getElementById("gameHeading").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
+  document.getElementById("gameEyebrow").textContent = `GAME ${idx + 1} / ${total}`;
+  document.getElementById("gameDate").textContent = fmtDate(game.start, {
+    weekday: "short",
+    month: "short",
+    day: "numeric"
+  });
   document.getElementById("gameTime").textContent = fmtTime(game.start);
-  document.getElementById("gameArrival").textContent = `Arrive ${fmtTime(game.arrival)}`;
+  document.getElementById("gameArrival").textContent = `(Arrive ${fmtTime(game.arrival)})`;
   document.getElementById("gameLocation").textContent = game.location;
   document.getElementById("gameLocationLink").href = game.mapsUrl;
-}
 
-function renderBoxScore(gameStats) {
-  if (!gameStats) return;
-  const t = sumLines(gameStats.players);
-  const rebHit = t.reb >= 20;
-  const tovHit = t.tov < 10;
-  const items = [
-    { label: "REBOUNDS", value: t.reb, note: rebHit ? "✓ GOAL 20+" : "GOAL 20+", cls: rebHit ? "hit" : "miss" },
-    { label: "TURNOVERS", value: t.tov, note: tovHit ? "✓ UNDER 10" : "GOAL UNDER 10", cls: tovHit ? "hit" : "miss" },
-    { label: "ASSISTS", value: t.ast, note: "TEAM" },
-    { label: "STEALS", value: t.stl, note: "TEAM" },
-    { label: "PUTBACKS", value: t.putbacks, note: "TEAM" },
-    { label: "SCORE", value: `${t.pts}–${gameStats.oppPts}`, note: t.pts > gameStats.oppPts ? "WIN" : "LOSS" }
-  ];
-  document.getElementById("boxGrid").innerHTML = items.map((i) => `
-    <div class="box-stat ${i.cls ? `box-stat--${i.cls}` : ""}">
-      <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
-    </div>`).join("");
-  document.getElementById("boxStrip").classList.remove("is-hidden");
+  document.getElementById("oppSchool").textContent = opp.school.toUpperCase();
+  document.getElementById("oppMascotName").textContent = opp.mascot.toUpperCase();
+  document.getElementById("oppMascotArt").innerHTML = renderMascotSVG(opp);
+  document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
+
+  const statusEl = document.getElementById("gameCountdown");
+  if (gameStats) {
+    const t = sumLines(gameStats.players);
+    const won = t.pts > gameStats.oppPts;
+    statusEl.textContent = won ? "FINAL · WIN" : "FINAL";
+    const aScore = document.getElementById("alcottScore");
+    const oScore = document.getElementById("oppScore");
+    aScore.textContent = t.pts;
+    oScore.textContent = gameStats.oppPts;
+    aScore.classList.remove("is-hidden");
+    oScore.classList.remove("is-hidden");
+    aScore.classList.toggle("is-winner", won);
+    oScore.classList.toggle("is-winner", !won);
+  } else {
+    statusEl.textContent = formatCountdown(game.start);
+  }
 }
 
 function renderRsvp(players, statusMap) {
@@ -71,25 +86,95 @@ function renderRsvp(players, statusMap) {
     document.getElementById(`bar${k[0].toUpperCase()}${k.slice(1)}`).style.flex = `${counts[k]} 0 0`;
   });
 
-  document.getElementById("rsvpList").innerHTML = rows.map((r) => `
+  document.getElementById("rsvpList").innerHTML = rows
+    .map(
+      (r) => `
     <li class="rsvp-row rsvp-row--${r.status}">
       <span class="rsvp-row__num">#${r.number}</span>
       <span class="rsvp-row__name">${escapeHTML(publicName(r))}</span>
       <span class="rsvp-pill rsvp-pill--${r.status}">${RSVP_LABEL[r.status]}</span>
-    </li>`).join("");
+    </li>`
+    )
+    .join("");
+}
+
+function renderBoxScore(gameStats, game) {
+  const titleEl = document.getElementById("boxTitle");
+  const grid = document.getElementById("boxGrid");
+
+  if (!gameStats) {
+    titleEl.textContent = "TEAM GOALS";
+    grid.innerHTML = `
+      <div class="goal-list">
+        <div class="goal-card goal-card--gold">
+          <strong>REBOUNDS</strong>
+          <span>GOAL: 20+</span>
+        </div>
+        <div class="goal-card goal-card--gold">
+          <strong>TURNOVERS</strong>
+          <span>GOAL: UNDER 10</span>
+        </div>
+        <div class="goal-card">
+          <strong>ARRIVAL</strong>
+          <span>${fmtTime(game.arrival)} · ${escapeHTML(game.location)}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  titleEl.textContent = "TEAM BOX SCORE";
+  const t = sumLines(gameStats.players);
+  const rebHit = t.reb >= 20;
+  const tovHit = t.tov < 10;
+  const items = [
+    { label: "REBOUNDS", value: t.reb, note: rebHit ? "✓ GOAL 20+" : "GOAL 20+", cls: rebHit ? "hit" : "miss" },
+    { label: "TURNOVERS", value: t.tov, note: tovHit ? "✓ UNDER 10" : "GOAL <10", cls: tovHit ? "hit" : "miss" },
+    { label: "ASSISTS", value: t.ast, note: "TEAM" },
+    { label: "STEALS", value: t.stl, note: "TEAM" },
+    { label: "PUTBACKS", value: t.putbacks, note: "TEAM" },
+    { label: "FG%", value: `${pct(t.fgm, t.fga).toFixed(0)}%`, note: `${t.fgm}-${t.fga}` }
+  ];
+
+  grid.innerHTML = items
+    .map(
+      (i) => `
+    <div class="box-stat ${i.cls ? `box-stat--${i.cls}` : ""}">
+      <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
+    </div>`
+    )
+    .join("");
 }
 
 function renderPager(games, idx) {
   const prev = document.getElementById("prevGame");
   const next = document.getElementById("nextGame");
   if (idx > 0) {
-    const g = games[idx - 1];
-    prev.href = `game.html?id=${g.id}`;
-    prev.innerHTML = `<small>‹ PREVIOUS GAME</small>vs. ${escapeHTML(g.opponent)}`;
-  } else prev.remove();
+    prev.href = `game.html?id=${games[idx - 1].id}`;
+    prev.title = `vs. ${games[idx - 1].opponent}`;
+  } else {
+    prev.classList.add("is-disabled");
+    prev.removeAttribute("href");
+  }
   if (idx < games.length - 1) {
-    const g = games[idx + 1];
-    next.href = `game.html?id=${g.id}`;
-    next.innerHTML = `<small>NEXT GAME ›</small>vs. ${escapeHTML(g.opponent)}`;
-  } else next.remove();
+    next.href = `game.html?id=${games[idx + 1].id}`;
+    next.title = `vs. ${games[idx + 1].opponent}`;
+  } else {
+    next.classList.add("is-disabled");
+    next.removeAttribute("href");
+  }
+}
+
+function wireMotionToggle() {
+  const btn = document.getElementById("btnPauseMascots");
+  const stage = document.getElementById("gameStage");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    btn.hidden = true;
+    return;
+  }
+  let paused = false;
+  btn.addEventListener("click", () => {
+    paused = !paused;
+    stage.classList.toggle("is-paused", paused);
+    btn.textContent = paused ? "Play" : "Pause";
+  });
 }

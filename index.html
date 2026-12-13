@@ -3,22 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Schedule — Alcott Wildcats 6th Grade Basketball 2026–27</title>
-  <meta name="description" content="Official 2026–27 game and practice schedule for the Alcott Wildcats 6th Grade Boys Basketball team.">
+  <title>Alcott Wildcats — 6th Grade Boys Basketball (2026–27)</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball — Next Game, Schedule, Team Stats, and Playbook.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/schedule.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-  <div class="arena-backdrop" aria-hidden="true">
-    <div class="arena-backdrop__glow"></div>
-    <img src="assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
-    <div class="arena-backdrop__court-arc"></div>
-  </div>
-
+<body class="home-body">
   <header class="site-header">
     <div class="site-header__inner">
       <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
@@ -30,103 +24,115 @@
             <span class="season-pill">2026–27 SEASON</span>
             <span class="team-tag">6TH GRADE BOYS</span>
           </div>
-          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+          <h1 class="brand-lockup__title">ALCOTT <span>WILDCATS</span></h1>
         </div>
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="index.html" class="site-nav__link" aria-current="page">Schedule</a>
+        <a href="index.html" class="site-nav__link" aria-current="page">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
         <a href="stats.html" class="site-nav__link">Team Stats</a>
         <a href="playbook.html" class="site-nav__link">Playbook</a>
       </nav>
     </div>
   </header>
 
-  <main id="top" class="page-main">
-    <h1 class="visually-hidden">Alcott Wildcats Schedule</h1>
+  <main class="home-main">
+    <!-- SPLIT-ARENA NEXT GAME HERO -->
+    <section class="matchup-stage" id="homeMatchup" aria-labelledby="homeNextTitle">
+      <div class="matchup-stage__bg" aria-hidden="true">
+        <div class="matchup-stage__half matchup-stage__half--alcott">
+          <img src="assets/wildcat-mascot.png" alt="" class="stage-watermark stage-watermark--left">
+        </div>
+        <div class="matchup-stage__half matchup-stage__half--opp">
+          <div class="stage-watermark stage-watermark--right" id="homeOppWatermark"></div>
+        </div>
+        <div class="matchup-stage__slash"></div>
+      </div>
 
-    <section class="next-game" aria-labelledby="nextGameHeading">
-      <div class="next-game__eyebrow-row">
-        <span class="next-game__label">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>UPCOMING GAME DETAILS</span>
+      <div class="matchup-stage__top">
+        <span class="stage-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>NEXT GAME</span>
         </span>
-        <span class="next-game__countdown" id="nextGameCountdown">LOADING…</span>
+        <span class="stage-countdown" id="homeCountdown">LOADING…</span>
       </div>
 
-      <h2 class="next-game__headline" id="nextGameHeading">ALCOTT <span class="vs-word">VS.</span> <span class="opp-name">—</span></h2>
+      <div class="matchup-stage__duel">
+        <!-- LEFT: ALCOTT WILDCATS -->
+        <div class="duel-side duel-side--alcott">
+          <div class="duel-mascot duel-mascot--alcott">
+            <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats mascot" width="144" height="144">
+          </div>
+          <div class="duel-team">
+            <span class="duel-team__school">ALCOTT</span>
+            <span class="duel-team__mascot">WILDCATS</span>
+          </div>
+        </div>
 
-      <dl class="next-game__meta" aria-label="Upcoming game details">
-        <div class="meta-item">
-          <dt>DATE</dt>
-          <dd id="nextGameDate">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>TIP-OFF</dt>
-          <dd><span id="nextGameTime">—</span><span class="meta-sub" id="nextGameArrival"></span></dd>
-        </div>
-        <div class="meta-item">
-          <dt>GYM LOCATION</dt>
-          <dd>
-            <a id="nextGameLocationLink" href="#" target="_blank" rel="noopener" class="location-link">
-              <span id="nextGameLocation">—</span><span aria-hidden="true">↗</span>
+        <!-- CENTER: VS + QUICK DETAILS -->
+        <div class="duel-center">
+          <div class="vs-medallion" aria-hidden="true">VS</div>
+          <h2 id="homeNextTitle" class="visually-hidden">Next Game Matchup</h2>
+          <div class="duel-info">
+            <div class="duel-info__date" id="homeDate">—</div>
+            <div class="duel-info__time">
+              <strong id="homeTime">—</strong>
+              <span id="homeArrive"></span>
+            </div>
+            <a id="homeLocationLink" href="#" target="_blank" rel="noopener" class="duel-info__loc">
+              <span id="homeLocation">—</span><span aria-hidden="true">↗</span>
             </a>
-          </dd>
-        </div>
-      </dl>
-
-      <a id="nextGameDetailsLink" href="#" class="next-game__details-link">GAME DETAILS &amp; WHO'S IN ›</a>
-    </section>
-
-    <section id="schedule" class="season-schedule" aria-labelledby="seasonScheduleTitle">
-      <div class="schedule-bar">
-        <div class="schedule-bar__left">
-          <div class="schedule-bar__heading-group">
-            <h2 id="seasonScheduleTitle" class="schedule-bar__title">2026–27 SEASON SCHEDULE</h2>
-            <span class="schedule-bar__count" id="scheduleTotalCount"></span>
           </div>
-          <div class="filter-controls" role="group" aria-label="Filter schedule by type">
-            <button type="button" class="pill-btn" id="btnFilterGames" aria-pressed="false">
-              Games <span class="btn-count" id="countGames"></span>
-            </button>
-            <button type="button" class="pill-btn" id="btnFilterPractices" aria-pressed="false">
-              Practices <span class="btn-count" id="countPractices"></span>
-            </button>
-            <span role="button" tabindex="0" class="clear-filter-text is-inactive" id="btnClearFilter">Clear</span>
-          </div>
+          <a id="homeGameBtn" href="game.html" class="duel-cta">
+            <span>GAME DAY MATCHUP &amp; RSVP</span>
+            <span aria-hidden="true">›</span>
+          </a>
         </div>
-        <div class="view-switch" role="tablist" aria-label="Schedule view">
-          <button type="button" role="tab" aria-selected="true" class="view-switch__btn is-active" data-view="list">List</button>
-          <button type="button" role="tab" aria-selected="false" class="view-switch__btn" data-view="calendar">Calendar</button>
+
+        <!-- RIGHT: OPPONENT -->
+        <div class="duel-side duel-side--opp">
+          <div class="duel-mascot duel-mascot--opp" id="homeOppMascot"></div>
+          <div class="duel-team">
+            <span class="duel-team__school" id="homeOppSchool">—</span>
+            <span class="duel-team__mascot" id="homeOppMascotName">—</span>
+          </div>
         </div>
       </div>
-
-      <div id="scheduleListView" class="schedule-list" role="list"></div>
-
-      <div id="scheduleCalendarView" class="calendar-view is-hidden">
-        <div class="calendar-months-nav" id="calendarMonthTabs"></div>
-        <div>
-          <div class="calendar-weekdays" aria-hidden="true">
-            <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
-          </div>
-          <div class="calendar-days" id="calendarDaysGrid"></div>
-        </div>
-        <div class="calendar-legend">
-          <span class="cal-legend-item"><span class="cal-dot cal-dot--game"></span> Game</span>
-          <span class="cal-legend-item"><span class="cal-dot cal-dot--practice"></span> Practice</span>
-        </div>
-        <div class="calendar-day-detail is-hidden" id="calendarDayDetail" aria-live="polite"></div>
-      </div>
     </section>
+
+    <!-- BOTTOM DOCK: DIRECT LINKS TO THE 3 CORE PAGES -->
+    <nav class="home-dock" aria-label="Team sections">
+      <a href="schedule.html" class="dock-tile dock-tile--schedule">
+        <div class="dock-tile__head">
+          <span class="dock-tile__kicker">01 · CALENDAR</span>
+          <span class="dock-tile__arrow" aria-hidden="true">↗</span>
+        </div>
+        <strong class="dock-tile__title">SCHEDULE</strong>
+        <p class="dock-tile__meta" id="dockScheduleMeta">10 Games · Next practice Tue Dec 15, 4:15 PM</p>
+      </a>
+
+      <a href="stats.html" class="dock-tile dock-tile--stats">
+        <div class="dock-tile__head">
+          <span class="dock-tile__kicker">02 · TEAM MODE</span>
+          <span class="dock-tile__arrow" aria-hidden="true">↗</span>
+        </div>
+        <strong class="dock-tile__title">TEAM STATS</strong>
+        <p class="dock-tile__meta" id="dockStatsMeta">Goal: 20+ Rebounds · Under 10 Turnovers</p>
+      </a>
+
+      <a href="playbook.html" class="dock-tile dock-tile--playbook">
+        <div class="dock-tile__head">
+          <span class="dock-tile__kicker">03 · ANIMATED PLAYS</span>
+          <span class="dock-tile__arrow" aria-hidden="true">↗</span>
+        </div>
+        <strong class="dock-tile__title">PLAYBOOK</strong>
+        <p class="dock-tile__meta">5-Out Motion · 0–4s Break · 2-3 Zone · Box BLOB</p>
+      </a>
+    </nav>
   </main>
 
-  <footer class="site-footer">
-    <div class="site-footer__inner">
-      <span>ALCOTT WILDCATS · 6TH GRADE BOYS BASKETBALL · 2026–27</span>
-      <span>CHICAGO, IL</span>
-    </div>
-  </footer>
-
   <script src="js/common.js"></script>
-  <script src="js/schedule.js"></script>
+  <script src="js/opponents.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>
