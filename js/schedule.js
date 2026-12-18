@@ -68,6 +68,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("countGames").textContent = state.games.length;
   document.getElementById("countPractices").textContent = state.practices.length;
+
+  // Default calendar month to the next upcoming game's month
+  const upcoming = getNextUpcoming(state.games);
+  if (upcoming) {
+    const key = getChicagoDateKey(upcoming.start);
+    const [y, m] = key.split("-").map(Number);
+    const mIdx = CALENDAR_MONTHS.findIndex((cm) => cm.year === y && cm.month === m - 1);
+    if (mIdx >= 0) state.calMonthIndex = mIdx;
+  }
+
   updateHeaderCount();
   renderGamesPanel();
   renderPracticesPanel();
@@ -114,7 +124,9 @@ function renderGamesPanel() {
       <div class="gi-opp">
         <span class="gi-vs">vs.</span>
         <a class="gi-name" href="${href}">${escapeHTML(opp.school)}</a>
-        <span class="gi-record">(${escapeHTML(rec)})</span>
+        ${g.isScrimmage
+          ? `<span class="gi-record">SCRIMMAGE</span>`
+          : `<span class="gi-record">(${escapeHTML(rec)})</span>`}
         <span class="gi-mascot-name">${escapeHTML(opp.mascot)}</span>
         ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
       </div>
@@ -238,8 +250,8 @@ function renderCalendar() {
     inner += `</div>`;
 
     if (game && opp) {
-      const rec = teamRecord(opp.school);
-      inner += `<div class="cal-event-game">vs. ${escapeHTML(opp.school)}<em>(${escapeHTML(rec)})</em><span>${fmtTime(game.start)} · @ ${escapeHTML(game.location)}</span></div>`;
+      const tag = game.isScrimmage ? "SCRIMMAGE" : `(${teamRecord(opp.school)})`;
+      inner += `<div class="cal-event-game">vs. ${escapeHTML(opp.school)}<em>${escapeHTML(tag)}</em><span>${fmtTime(game.start)} · @ ${escapeHTML(game.location)}</span></div>`;
     }
     if (practice) {
       inner += `<div class="cal-event-practice">🏀 Practice · ${practice.shortTime}</div>`;

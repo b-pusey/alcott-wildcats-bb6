@@ -75,6 +75,15 @@ const OPPONENTS = {
     glow: "rgba(245, 158, 11, 0.52)",
     img: "assets/mascots/burley-tigers.webp"
   },
+  "Oscar Mayer": {
+    school: "Oscar Mayer",
+    mascot: "Bulldogs",
+    primary: "#991b1b",
+    dark: "#290c10",
+    accent: "#facc15",
+    glow: "rgba(239, 68, 68, 0.52)",
+    img: "assets/mascots/oscar-mayer-bulldogs.webp"
+  },
   Waters: {
     school: "Waters",
     mascot: "Wildcats",

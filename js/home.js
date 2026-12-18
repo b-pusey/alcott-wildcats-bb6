@@ -39,6 +39,7 @@ function renderNextMatchup(game, standings) {
   stage.style.setProperty("--opp-accent", opp.accent);
   stage.style.setProperty("--opp-glow", opp.glow);
 
+  document.querySelector(".stage-pill span:last-child").textContent = game.isScrimmage ? "NEXT · SCRIMMAGE" : "NEXT GAME";
   document.getElementById("homeNextTitle").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
   document.getElementById("homeCountdown").textContent = formatCountdown(game.start);
   document.getElementById("homeDate").textContent = fmtDate(game.start, {
@@ -55,7 +56,9 @@ function renderNextMatchup(game, standings) {
 
   document.querySelector(".duel-side--alcott .duel-team__mascot").textContent = `WILDCATS (${alcottRec})`;
   document.getElementById("homeOppSchool").textContent = opp.school.toUpperCase();
-  document.getElementById("homeOppMascotName").textContent = `${opp.mascot.toUpperCase()} (${oppRec})`;
+  document.getElementById("homeOppMascotName").textContent = game.isScrimmage
+    ? `${opp.mascot.toUpperCase()} · SCRIMMAGE`
+    : `${opp.mascot.toUpperCase()} (${oppRec})`;
   document.getElementById("homeOppMascot").innerHTML = renderMascotSVG(opp);
   document.getElementById("homeOppWatermark").innerHTML = renderMascotSVG(opp);
 }

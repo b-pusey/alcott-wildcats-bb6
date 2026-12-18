@@ -39,9 +39,9 @@ function renderMatchup(game, idx, total, gameStats, standings) {
   body.style.setProperty("--opp-accent", opp.accent);
   body.style.setProperty("--opp-glow", opp.glow);
 
-  document.title = `Alcott vs. ${opp.school} ${opp.mascot} — Game ${idx + 1}`;
+  document.title = `Alcott vs. ${opp.school} ${opp.mascot} — ${game.isScrimmage ? "Scrimmage" : `Game ${idx + 1}`}`;
   document.getElementById("gameHeading").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
-  document.getElementById("gameEyebrow").textContent = `GAME ${idx + 1} / ${total}`;
+  document.getElementById("gameEyebrow").textContent = game.isScrimmage ? "SCRIMMAGE" : `GAME ${idx + 1} / ${total}`;
   document.getElementById("gameDate").textContent = fmtDate(game.start, {
     weekday: "short",
     month: "short",
@@ -54,7 +54,9 @@ function renderMatchup(game, idx, total, gameStats, standings) {
 
   document.querySelector(".faceoff-team--alcott .team-title-block__mascot").textContent = `WILDCATS (${alcottRec})`;
   document.getElementById("oppSchool").textContent = opp.school.toUpperCase();
-  document.getElementById("oppMascotName").textContent = `${opp.mascot.toUpperCase()} (${oppRec})`;
+  document.getElementById("oppMascotName").textContent = game.isScrimmage
+    ? `${opp.mascot.toUpperCase()} · SCRIMMAGE`
+    : `${opp.mascot.toUpperCase()} (${oppRec})`;
   document.getElementById("oppMascotArt").innerHTML = renderMascotSVG(opp);
   document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
 
