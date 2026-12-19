@@ -110,7 +110,7 @@ function renderBoxScore(gameStats, game) {
   const titleEl = document.getElementById("boxTitle");
   const grid = document.getElementById("boxGrid");
 
-  titleEl.textContent = "TEAM BOX SCORE";
+  titleEl.textContent = "TEAM STATS";
 
   if (!gameStats) {
     const items = [

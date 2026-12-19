@@ -421,7 +421,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 1.15rem;
-    align-items: start;
+    align-items: stretch;
   }
 
   @media (max-width: 920px) {
@@ -571,13 +571,14 @@
     color: var(--text-muted);
   }
 
-  /* TEAM BOX SCORE / GAME GOALS */
+  /* TEAM STATS / BOX SCORE */
   .box-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 1fr);
     gap: 0.65rem;
     flex: 1;
-    align-content: start;
+    align-content: stretch;
   }
 
   @media (max-width: 520px) {
