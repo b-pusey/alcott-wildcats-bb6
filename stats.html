@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team Stats — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball per-game team averages tracked against game goals.">
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball per-game team averages shaded by goal progress.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,6 @@
   </header>
 
   <main class="stats-main">
-    <!-- TOP BAR -->
     <section class="stats-topbar" aria-labelledby="teamStatsTitle">
       <div class="stats-topbar__left">
         <h1 id="teamStatsTitle" class="stats-topbar__title">TEAM <span>STATS</span></h1>
@@ -61,11 +60,8 @@
       </div>
     </section>
 
-    <!-- 6 GOAL TILES (3 COLS x 2 ROWS — UNIFIED BROADCAST DESIGN) -->
-    <section class="goal-tiles-grid" id="goalTilesGrid" aria-label="Team Per-Game Averages vs Goals"></section>
-
-    <!-- 4 TRACKED AVERAGES (4 COLS — BIG STAT NAMES + FOOTER) -->
-    <section class="tracked-grid" id="trackedGrid" aria-label="Additional Team Averages"></section>
+    <!-- ALL 10 TILES: UNIFORM HEIGHT, 2 COLS x 5 ROWS, ZERO WASTED SPACE -->
+    <section class="all-stats-grid" id="allStatsGrid" aria-label="Team Per-Game Averages"></section>
   </main>
 
   <script src="js/common.js"></script>

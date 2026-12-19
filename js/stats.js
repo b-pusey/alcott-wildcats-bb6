@@ -1,22 +1,24 @@
 // ============================================================================
-// TEAM STATS — PER-GAME AVERAGES VS. GOALS (UNIFIED BROADCAST TILES)
+// TEAM STATS — UNIFORM-HEIGHT HEAT-SHADED AVERAGES (GREEN → YELLOW → ORANGE → RED)
 // ============================================================================
 
 function avgOf(games, getter) {
   return games.length ? games.reduce((s, g) => s + getter(g), 0) / games.length : 0;
 }
 
-function buildLedSegments(ratio, met) {
-  const total = 12;
-  const lit = Math.min(total, Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * total)));
-  const isClose = !met && ratio >= 0.8;
-  let html = "";
-  for (let i = 0; i < total; i++) {
-    const cls = ["led-seg"];
-    if (i < lit) cls.push(met ? "is-lit-met" : isClose ? "is-lit-gold" : "is-lit");
-    html += `<span class="${cls.join(" ")}"></span>`;
+// Smoothly map progress (0 = far from goal, 1 = goal met) to Red (4°) -> Orange (28°) -> Yellow (50°) -> Green (148°)
+function goalHue(progress) {
+  const p = Math.max(0, Math.min(1, progress));
+  if (p < 0.5) {
+    // 0.0 -> 0.5 : Red (4) -> Orange (30)
+    return Math.round(4 + (p / 0.5) * 26);
   }
-  return html;
+  if (p < 0.85) {
+    // 0.5 -> 0.85 : Orange (30) -> Yellow-Gold (54)
+    return Math.round(30 + ((p - 0.5) / 0.35) * 24);
+  }
+  // 0.85 -> 1.0 : Yellow-Gold (54) -> Emerald Green (148)
+  return Math.round(54 + ((p - 0.85) / 0.15) * 94);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -33,146 +35,97 @@ document.addEventListener("DOMContentLoaded", async () => {
   const stlAvg = avgOf(games, (g) => g.stl);
   const putAvg = avgOf(games, (g) => g.putbacks);
 
-  const tiles = [
+  // Turnovers: lower is better (<10 is goal; 7 or less = full green, 16+ = full red)
+  const tovProgress = tovAvg < 10
+    ? 0.92 + Math.min(0.08, ((10 - tovAvg) / 4) * 0.08)
+    : Math.max(0, 0.72 - ((tovAvg - 10) / 8) * 0.72);
+
+  const goalTiles = [
     {
       label: "REBOUNDS",
-      val: rebAvg,
-      goal: 20,
-      goalText: "GOAL 20+",
+      val: rebAvg.toFixed(1),
+      unit: "/G",
       met: rebAvg >= 20,
-      ratio: Math.min(1, rebAvg / 20),
-      delta: rebAvg >= 20 ? `✓ +${(rebAvg - 20).toFixed(1)} ABOVE` : `${(20 - rebAvg).toFixed(1)} TO GOAL`,
-      subLeft: `OFF <strong>${orebAvg.toFixed(1)}</strong> · DEF <strong>${drebAvg.toFixed(1)}</strong>`,
-      subRight: `${Math.min(100, Math.round((rebAvg / 20) * 100))}%`
+      hue: goalHue(rebAvg / 20),
+      footLeft: `GOAL 20+  ·  OFF ${orebAvg.toFixed(1)} / DEF ${drebAvg.toFixed(1)}`,
+      footRight: rebAvg >= 20 ? `✓ +${(rebAvg - 20).toFixed(1)} ABOVE` : `${(20 - rebAvg).toFixed(1)} TO GOAL`
     },
     {
       label: "TURNOVERS",
-      val: tovAvg,
-      goal: 10,
-      isLowerBetter: true,
-      goalText: "GOAL <10",
+      val: tovAvg.toFixed(1),
+      unit: "/G",
       met: tovAvg < 10,
-      ratio: Math.min(1, tovAvg / 18),
-      delta: tovAvg < 10 ? `✓ ${(10 - tovAvg).toFixed(1)} UNDER` : `${(tovAvg - 9.9).toFixed(1)} TO CUT`,
-      subLeft: "SAFE ZONE (0–9)",
-      subRight: "LIMIT 10"
+      hue: goalHue(tovProgress),
+      footLeft: "GOAL <10",
+      footRight: tovAvg < 10 ? `✓ ${(10 - tovAvg).toFixed(1)} UNDER` : `${(tovAvg - 9.9).toFixed(1)} TO CUT`
     },
     {
       label: "POINTS",
-      val: ptsAvg,
-      goal: 40,
-      goalText: "GOAL 40+",
+      val: ptsAvg.toFixed(1),
+      unit: "/G",
       met: ptsAvg >= 40,
-      ratio: Math.min(1, ptsAvg / 40),
-      delta: ptsAvg >= 40 ? `✓ +${(ptsAvg - 40).toFixed(1)} ABOVE` : `${(40 - ptsAvg).toFixed(1)} TO GOAL`,
-      subLeft: "PER GAME AVG",
-      subRight: `${Math.min(100, Math.round((ptsAvg / 40) * 100))}%`
+      hue: goalHue(ptsAvg / 40),
+      footLeft: "GOAL 40+",
+      footRight: ptsAvg >= 40 ? `✓ +${(ptsAvg - 40).toFixed(1)} ABOVE` : `${(40 - ptsAvg).toFixed(1)} TO GOAL`
     },
     {
       label: "ASSISTS",
-      val: astAvg,
-      goal: 16,
-      goalText: "GOAL 16+",
+      val: astAvg.toFixed(1),
+      unit: "/G",
       met: astAvg >= 16,
-      ratio: Math.min(1, astAvg / 16),
-      delta: astAvg >= 16 ? `✓ +${(astAvg - 16).toFixed(1)} ABOVE` : `${(16 - astAvg).toFixed(1)} TO GOAL`,
-      subLeft: "PER GAME AVG",
-      subRight: `${Math.min(100, Math.round((astAvg / 16) * 100))}%`
+      hue: goalHue(astAvg / 16),
+      footLeft: "GOAL 16+",
+      footRight: astAvg >= 16 ? `✓ +${(astAvg - 16).toFixed(1)} ABOVE` : `${(16 - astAvg).toFixed(1)} TO GOAL`
     },
     {
       label: "STEALS",
-      val: stlAvg,
-      goal: 10,
-      goalText: "GOAL 10+",
+      val: stlAvg.toFixed(1),
+      unit: "/G",
       met: stlAvg >= 10,
-      ratio: Math.min(1, stlAvg / 10),
-      delta: stlAvg >= 10 ? `✓ +${(stlAvg - 10).toFixed(1)} ABOVE` : `${(10 - stlAvg).toFixed(1)} TO GOAL`,
-      subLeft: "PER GAME AVG",
-      subRight: `${Math.min(100, Math.round((stlAvg / 10) * 100))}%`
+      hue: goalHue(stlAvg / 10),
+      footLeft: "GOAL 10+",
+      footRight: stlAvg >= 10 ? `✓ +${(stlAvg - 10).toFixed(1)} ABOVE` : `${(10 - stlAvg).toFixed(1)} TO GOAL`
     },
     {
       label: "PUTBACKS",
-      val: putAvg,
-      goal: 8,
-      goalText: "GOAL 8+",
+      val: putAvg.toFixed(1),
+      unit: "/G",
       met: putAvg >= 8,
-      ratio: Math.min(1, putAvg / 8),
-      delta: putAvg >= 8 ? `✓ +${(putAvg - 8).toFixed(1)} ABOVE` : `${(8 - putAvg).toFixed(1)} TO GOAL`,
-      subLeft: "PER GAME AVG",
-      subRight: `${Math.min(100, Math.round((putAvg / 8) * 100))}%`
+      hue: goalHue(putAvg / 8),
+      footLeft: "GOAL 8+",
+      footRight: putAvg >= 8 ? `✓ +${(putAvg - 8).toFixed(1)} ABOVE` : `${(8 - putAvg).toFixed(1)} TO GOAL`
     }
+  ];
+
+  const trackedTiles = [
+    { label: "POINTS IN PAINT", val: avgOf(games, (g) => g.pip).toFixed(1), unit: "/G", footLeft: "PER GAME AVG", footRight: "" },
+    { label: "FIELD GOAL %", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, unit: "", footLeft: `${season.fgm}–${season.fga} FG`, footRight: "SEASON" },
+    { label: "FREE THROW %", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, unit: "", footLeft: `${season.ftm}–${season.fta} FT`, footRight: "SEASON" },
+    { label: "FOULS", val: avgOf(games, (g) => g.fouls).toFixed(1), unit: "/G", footLeft: "PER GAME AVG", footRight: "" }
   ];
 
   // Top bar
   const wins = games.filter((g) => g.pts > g.oppPts).length;
   document.getElementById("chipRecord").textContent = `${wins}–${games.length - wins}`;
-  const hitCount = tiles.filter((t) => t.met).length;
-  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${tiles.length}`;
-  document.getElementById("goalsPips").innerHTML = tiles
+  const hitCount = goalTiles.filter((t) => t.met).length;
+  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${goalTiles.length}`;
+  document.getElementById("goalsPips").innerHTML = goalTiles
     .map((t) => `<span class="goal-pip ${t.met ? "is-hit" : ""}" title="${t.label}"></span>`)
     .join("");
 
-  // Render 6 unified goal tiles
-  document.getElementById("goalTilesGrid").innerHTML = tiles
-    .map((t) => {
-      const stateCls = t.met
-        ? "is-met"
-        : t.isLowerBetter
-          ? "is-over"
-          : t.ratio >= 0.8
-            ? "is-close"
-            : "";
+  const renderTile = (t, isGoal) => `
+    <article class="stat-tile ${isGoal ? "stat-tile--goal" : ""}"${isGoal ? ` style="--tile-h:${t.hue}"` : ""}>
+      <h2 class="stat-tile__name">${t.label}</h2>
+      <div class="stat-tile__val-wrap">
+        <strong class="stat-tile__val">${t.val}</strong>${t.unit ? `<span class="stat-tile__unit">${t.unit}</span>` : ""}
+      </div>
+      <footer class="stat-tile__foot">
+        <span>${t.footLeft}</span>
+        ${t.footRight ? `<span class="stat-tile__delta">${t.footRight}</span>` : ""}
+      </footer>
+    </article>`;
 
-      const barHtml = t.isLowerBetter
-        ? `<div class="tov-track" aria-hidden="true">
-             <div class="tov-track__safe"></div>
-             <div class="tov-track__fill" style="inline-size:${Math.round(t.ratio * 100)}%"></div>
-             <div class="tov-track__limit"></div>
-           </div>`
-        : `<div class="led-meter" aria-hidden="true">${buildLedSegments(t.ratio, t.met)}</div>`;
-
-      return `
-        <article class="stat-tile ${stateCls}">
-          <div class="stat-tile__top">
-            <h2 class="stat-tile__name">${t.label}</h2>
-            <div class="stat-tile__val-wrap">
-              <strong class="stat-tile__val">${t.val.toFixed(1)}</strong>
-              <span class="stat-tile__unit">/G</span>
-            </div>
-          </div>
-
-          <div class="stat-tile__bar-wrap">
-            ${barHtml}
-            <div class="stat-tile__subrow">
-              <span>${t.subLeft}</span>
-              <span>${t.subRight}</span>
-            </div>
-          </div>
-
-          <footer class="stat-tile__foot">
-            <span>${t.goalText}</span>
-            <span class="stat-tile__delta ${stateCls}">${t.delta}</span>
-          </footer>
-        </article>`;
-    })
-    .join("");
-
-  // Render 4 secondary tracked averages
-  const tracked = [
-    { label: "POINTS IN PAINT", val: avgOf(games, (g) => g.pip).toFixed(1), foot: "PER GAME AVG" },
-    { label: "FIELD GOAL %", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, foot: `${season.fgm}–${season.fga} FG` },
-    { label: "FREE THROW %", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, foot: `${season.ftm}–${season.fta} FT` },
-    { label: "FOULS", val: avgOf(games, (g) => g.fouls).toFixed(1), foot: "PER GAME AVG" }
-  ];
-
-  document.getElementById("trackedGrid").innerHTML = tracked
-    .map(
-      (t) => `
-      <article class="tracked-tile">
-        <h2>${t.label}</h2>
-        <strong>${t.val}</strong>
-        <em>${t.foot}</em>
-      </article>`
-    )
-    .join("");
+  document.getElementById("allStatsGrid").innerHTML =
+    goalTiles.map((t) => renderTile(t, true)).join("") +
+    trackedTiles.map((t) => renderTile(t, false)).join("");
 });
