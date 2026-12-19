@@ -449,18 +449,37 @@ function animateNodeAlongCurve(node, p1, ctrl, p2, duration = 680) {
   pb.curveRafs.push(requestAnimationFrame(step));
 }
 
+function mapPlayPoint(pt, playCourt, activeCourt) {
+  if (!pt || playCourt === activeCourt) return pt;
+  const [x, y] = pt;
+  if (playCourt === "half" && activeCourt === "full") {
+    // Map half-court (baseline y=40, FT y=412, width 920) -> full-court right offensive half (baseline x=1364, FT x=1092, width 708)
+    const fx = 1364 - (y - 40) * (272 / 372);
+    const fy = 390 + (x - 500) * (708 / 920);
+    return [Math.round(fx), Math.round(fy)];
+  }
+  // Map full-court (x: 36..1364, y: 36..744) -> half-court (y: 800..40, x: 40..960)
+  const hx = 500 + (y - 390) * (920 / 708);
+  const hy = 40 + ((1364 - x) / 1328) * 760;
+  return [Math.round(hx), Math.round(hy)];
+}
+
 function drawTrails(prev, cur, stepObj) {
   pb.trailsG.innerHTML = "";
   if (!prev) return;
+  const playCourt = pb.mode.court;
+  const map = (pt) => mapPlayPoint(pt, playCourt, pb.court);
   const moves = stepObj.moves || {};
   const curves = stepObj.curves || {};
 
-  Object.entries(cur.pos).forEach(([id, [x2, y2]]) => {
-    const p1 = prev.pos[id];
-    if (!p1 || (p1[0] === x2 && p1[1] === y2)) return;
+  Object.entries(cur.pos).forEach(([id, rawP2]) => {
+    const rawP1 = prev.pos[id];
+    if (!rawP1 || (rawP1[0] === rawP2[0] && rawP1[1] === rawP2[1])) return;
+    const p1 = map(rawP1);
+    const [x2, y2] = map(rawP2);
     const kind = moves[id] || "cut";
     if (curves[id]) {
-      const [cx, cy] = curves[id];
+      const [cx, cy] = map(curves[id]);
       el("path", {
         d: `M ${p1[0]} ${p1[1]} Q ${cx} ${cy} ${x2} ${y2}`,
         class: `tr-${kind}`,
@@ -476,8 +495,8 @@ function drawTrails(prev, cur, stepObj) {
   });
 
   if (prev.ball && cur.ball && prev.ball !== cur.ball) {
-    const a = prev.pos[prev.ball];
-    const b = cur.pos[cur.ball];
+    const a = map(prev.pos[prev.ball]);
+    const b = map(cur.pos[cur.ball]);
     if (a && b) {
       el("line", {
         x1: a[0], y1: a[1], x2: b[0], y2: b[1],
@@ -497,27 +516,32 @@ function applyStep(idx) {
   const prev = pb.step > 0 ? pb.mode.resolved[pb.step - 1] : null;
   const stepObj = pb.mode.steps[pb.step];
   const curves = stepObj.curves || {};
+  const playCourt = pb.mode.court;
+  const map = (pt) => mapPlayPoint(pt, playCourt, pb.court);
 
   drawTrails(prev, cur, stepObj);
 
-  Object.entries(cur.pos).forEach(([k, pt]) => {
+  Object.entries(cur.pos).forEach(([k, rawPt]) => {
     const node = pb.tokens[k];
     if (!node) return;
+    const pt = map(rawPt);
     if (prev && curves[k] && prev.pos[k]) {
-      animateNodeAlongCurve(node, prev.pos[k], curves[k], pt);
+      animateNodeAlongCurve(node, map(prev.pos[k]), map(curves[k]), pt);
     } else {
       node.classList.remove("is-dragging");
       setNodePos(node, pt);
     }
   });
 
-  const defs = cur.def || (pb.court === "full" ? FULL_DEF_DEFAULT : HALF_DEF_DEFAULT);
+  const defs = cur.def
+    ? cur.def.map(map)
+    : (pb.court === "full" ? FULL_DEF_DEFAULT : HALF_DEF_DEFAULT);
   pb.defNodes.forEach((node, i) => {
     if (defs[i]) setNodePos(node, defs[i]);
   });
 
   if (cur.ball && cur.pos[cur.ball]) {
-    const [bx, by] = cur.pos[cur.ball];
+    const [bx, by] = map(cur.pos[cur.ball]);
     setNodePos(pb.ballNode, [bx + 26, by - 24], false);
   }
 }
@@ -560,7 +584,6 @@ function selectMode(id) {
   pb.mode = found;
   pb.step = 0;
   if (!found.manual) {
-    pb.court = found.court;
     if (typeof found.defaultDef === "boolean") pb.showDef = found.defaultDef;
     pb.playing = true;
   }
@@ -582,13 +605,12 @@ document.addEventListener("DOMContentLoaded", () => {
     sel.appendChild(btn);
   });
 
-  // 1. Half / Full Court toggle
+  // 1. Half / Full Court toggle (keeps current play running on the newly selected court)
   document.getElementById("btnCourtToggle").addEventListener("click", () => {
     pb.court = pb.court === "half" ? "full" : "half";
-    if (!pb.mode.manual) pb.mode = PLAYS[0]; // switch to MANUAL if user manually flips court
     syncToolbar();
     renderCourt();
-    stopTimer();
+    if (!pb.mode.manual && pb.playing) startTimer();
   });
 
   // 2. Rotate 90° Right
