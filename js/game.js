@@ -69,14 +69,15 @@ function renderMatchup(game, idx, total, gameStats, standings) {
   document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
 
   const statusEl = document.getElementById("gameCountdown");
+  const aScore = document.getElementById("alcottScore");
+  const oScore = document.getElementById("oppScore");
   const hasRealScore = game.scoreFor !== null && game.scoreAgainst !== null;
+
   if (gameStats || hasRealScore) {
     const aPts = hasRealScore ? game.scoreFor : sumLines(gameStats.players).pts;
     const oPts = hasRealScore ? game.scoreAgainst : gameStats.oppPts;
     const won = aPts > oPts;
     statusEl.textContent = won ? "FINAL · WIN" : "FINAL";
-    const aScore = document.getElementById("alcottScore");
-    const oScore = document.getElementById("oppScore");
     aScore.textContent = aPts;
     oScore.textContent = oPts;
     aScore.classList.remove("is-hidden");
@@ -85,6 +86,10 @@ function renderMatchup(game, idx, total, gameStats, standings) {
     oScore.classList.toggle("is-winner", !won && oPts > aPts);
   } else {
     statusEl.textContent = formatCountdown(game.start);
+    aScore.textContent = "0";
+    oScore.textContent = "0";
+    aScore.classList.remove("is-hidden", "is-winner");
+    oScore.classList.remove("is-hidden", "is-winner");
   }
 }
 
