@@ -67,7 +67,6 @@
       </div>
 
       <div class="game-nav-pills">
-        <button type="button" class="mini-btn" id="btnPauseMascots" title="Pause mascot animation">Pause</button>
         <a id="prevGame" class="mini-btn" href="#" aria-label="Previous game">‹ Prev</a>
         <a id="nextGame" class="mini-btn" href="#" aria-label="Next game">Next ›</a>
       </div>
@@ -108,6 +107,21 @@
           <div id="oppMascotArt" class="mascot-art-wrap"></div>
         </div>
       </div>
+    </section>
+
+    <!-- MINIMAL NCAA-STYLE LINE SCORE (1ST HALF · 2ND HALF · FINAL) -->
+    <section class="linescore-wrap" aria-label="Score by half">
+      <table class="linescore">
+        <thead>
+          <tr>
+            <th scope="col" class="ls-team">TEAM</th>
+            <th scope="col" class="ls-num">1ST HALF</th>
+            <th scope="col" class="ls-num">2ND HALF</th>
+            <th scope="col" class="ls-final">FINAL</th>
+          </tr>
+        </thead>
+        <tbody id="lineScoreBody"></tbody>
+      </table>
     </section>
 
     <!-- BOTTOM 2-COLUMN DATA DECK (KEPT WITHIN THE FOLD) -->

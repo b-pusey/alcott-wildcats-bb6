@@ -92,8 +92,8 @@
     margin-inline: auto;
     padding: clamp(0.75rem, 1.5dvh, 1.15rem) clamp(1rem, 2.5vw, 2rem) 1.5rem;
     display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: clamp(0.85rem, 1.8dvh, 1.35rem);
+    grid-template-rows: auto auto auto 1fr;
+    gap: clamp(0.7rem, 1.5dvh, 1.1rem);
   }
 
   /* ---------- TOP META BAR ---------- */
@@ -354,6 +354,7 @@
     letter-spacing: 0.22em;
     text-transform: uppercase;
     margin-block-start: 0.25rem;
+    white-space: nowrap;
   }
 
   .faceoff-team--alcott .team-title-block__mascot {
@@ -569,6 +570,74 @@
   .rsvp-pill--none {
     background: rgba(148, 163, 184, 0.14);
     color: var(--text-muted);
+  }
+
+  /* ---------- MINIMAL NCAA LINE SCORE TABLE ---------- */
+  .linescore-wrap {
+    inline-size: min(100%, 540px);
+    margin-inline: auto;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.8rem;
+    background: rgba(5, 12, 29, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .linescore {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .linescore thead th {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding: 0.18rem 0.5rem 0.32rem;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .linescore tbody td {
+    padding: 0.36rem 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .linescore tbody tr + tr td {
+    border-block-start: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  .linescore .ls-team {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+  }
+
+  .linescore thead .ls-team {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+  }
+
+  .linescore .ls-num {
+    text-align: center;
+    inline-size: 5.2rem;
+  }
+
+  .linescore .ls-final {
+    text-align: right;
+    inline-size: 4.5rem;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .linescore .ls-final.is-winner {
+    color: var(--wildcat-gold);
   }
 
   /* TEAM STATS / BOX SCORE — 2 COLS x 3 ROWS BROADCAST TILES */

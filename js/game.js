@@ -20,8 +20,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const id = new URLSearchParams(location.search).get("id");
   const idx = Math.max(0, games.findIndex((g) => g.id === id));
   const game = games[idx];
-  const useSample = window.FEATURES ? window.FEATURES.sampleData : true;
-  const gameStats = useSample ? stats.games.find((g) => g.gameId === game.id) : null;
+  // Dev Game Day matches Live (real schedule/score data only — no mock sample stats)
+  const gameStats = null;
   const rsvpMap = (rsvp.games && rsvp.games[game.id]) || {};
 
   // Link directly to this exact TeamSnap event so parents can RSVP in 1 tap
@@ -31,10 +31,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
+  renderLineScore(game);
   renderRsvp(roster.players, rsvpMap);
   renderBoxScore(gameStats, game);
   renderPager(games, idx);
-  wireMotionToggle();
 });
 
 function renderMatchup(game, idx, total, gameStats, standings) {
@@ -69,21 +69,52 @@ function renderMatchup(game, idx, total, gameStats, standings) {
   document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
 
   const statusEl = document.getElementById("gameCountdown");
-  if (gameStats) {
-    const t = sumLines(gameStats.players);
-    const won = t.pts > gameStats.oppPts;
+  const hasRealScore = game.scoreFor !== null && game.scoreAgainst !== null;
+  if (gameStats || hasRealScore) {
+    const aPts = hasRealScore ? game.scoreFor : sumLines(gameStats.players).pts;
+    const oPts = hasRealScore ? game.scoreAgainst : gameStats.oppPts;
+    const won = aPts > oPts;
     statusEl.textContent = won ? "FINAL · WIN" : "FINAL";
     const aScore = document.getElementById("alcottScore");
     const oScore = document.getElementById("oppScore");
-    aScore.textContent = t.pts;
-    oScore.textContent = gameStats.oppPts;
+    aScore.textContent = aPts;
+    oScore.textContent = oPts;
     aScore.classList.remove("is-hidden");
     oScore.classList.remove("is-hidden");
     aScore.classList.toggle("is-winner", won);
-    oScore.classList.toggle("is-winner", !won);
+    oScore.classList.toggle("is-winner", !won && oPts > aPts);
   } else {
     statusEl.textContent = formatCountdown(game.start);
   }
+}
+
+function renderLineScore(game) {
+  const tbody = document.getElementById("lineScoreBody");
+  if (!tbody) return;
+  const opp = getOpponentMeta(game.opponent);
+  const hasScore = game.scoreFor !== null && game.scoreAgainst !== null;
+  const aH1 = game.halves?.alcott?.[0] ?? "—";
+  const aH2 = game.halves?.alcott?.[1] ?? "—";
+  const oH1 = game.halves?.opp?.[0] ?? "—";
+  const oH2 = game.halves?.opp?.[1] ?? "—";
+  const aFinal = hasScore ? game.scoreFor : "—";
+  const oFinal = hasScore ? game.scoreAgainst : "—";
+  const aWon = hasScore && game.scoreFor > game.scoreAgainst;
+  const oWon = hasScore && game.scoreAgainst > game.scoreFor;
+
+  tbody.innerHTML = `
+    <tr>
+      <td class="ls-team">ALCOTT</td>
+      <td class="ls-num">${aH1}</td>
+      <td class="ls-num">${aH2}</td>
+      <td class="ls-final ${aWon ? "is-winner" : ""}">${aFinal}</td>
+    </tr>
+    <tr>
+      <td class="ls-team">${escapeHTML(opp.school.toUpperCase())}</td>
+      <td class="ls-num">${oH1}</td>
+      <td class="ls-num">${oH2}</td>
+      <td class="ls-final ${oWon ? "is-winner" : ""}">${oFinal}</td>
+    </tr>`;
 }
 
 function renderRsvp(players, statusMap) {
