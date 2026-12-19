@@ -14,12 +14,34 @@
   <script src="js/features.js"></script>
 </head>
 <body class="pb-body">
-  <!-- COMPACT SINGLE-ROW TOP BAR -->
-  <header class="pb-bar">
-    <a href="index.html" class="pb-home" aria-label="Back to Home">
-      <img src="assets/wildcat-mascot.png" alt="" width="28" height="28">
-    </a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="standings.html" class="site-nav__link">Standings</a>
+        <a href="rules.html" class="site-nav__link">NBL Rules</a>
+        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook" aria-current="page">Playbook</a>
+      </nav>
+    </div>
+  </header>
 
+  <!-- COMPACT SINGLE-ROW PLAYBOOK CONTROLS BELOW HEADER -->
+  <div class="pb-bar" role="toolbar" aria-label="Playbook controls">
     <!-- PLAY / MODE SELECTOR -->
     <div class="pb-modes" role="tablist" aria-label="Playbook mode" id="playSelect"></div>
 
@@ -49,7 +71,7 @@
         <span class="ball-swatch ball-swatch--normal" id="ballSwatch" aria-hidden="true"></span>
       </button>
     </div>
-  </header>
+  </div>
 
   <!-- FULL-SCREEN COURT (~90% OF VIEWPORT) -->
   <main class="pb-canvas-wrap">

@@ -18,34 +18,17 @@
     -webkit-user-select: none;
   }
 
-  /* ---------- ULTRA-MINIMAL TOP BAR ---------- */
+  /* ---------- COMPACT TOOLBAR BELOW SITE HEADER ---------- */
   .pb-bar {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.42rem 0.65rem;
-    background: rgba(5, 12, 29, 0.94);
-    border-block-end: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.42rem clamp(0.65rem, 2vw, 1.5rem);
+    background: rgba(5, 12, 29, 0.88);
+    border-block-end: 1px solid rgba(255, 255, 255, 0.1);
     z-index: 20;
-  }
-
-  .pb-home {
-    display: grid;
-    place-items: center;
-    inline-size: 2.15rem;
-    block-size: 2.15rem;
-    border-radius: 0.55rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    flex-shrink: 0;
-  }
-
-  .pb-home img {
-    inline-size: 1.55rem;
-    block-size: 1.55rem;
-    object-fit: contain;
   }
 
   .pb-modes {

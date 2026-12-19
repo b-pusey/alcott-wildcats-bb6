@@ -166,6 +166,15 @@ function buildDefs(svg) {
   const hcClip = el("clipPath", { id: "halfCircleClip" }, defs);
   el("circle", { cx: 500, cy: 800, r: 104 }, hcClip);
 
+  const pHalf = el("clipPath", { id: "paintHalfClip" }, defs);
+  el("rect", { x: 394, y: 42, width: 212, height: 368 }, pHalf);
+
+  const pFullL = el("clipPath", { id: "paintFullLeftClip" }, defs);
+  el("rect", { x: 38, y: 308, width: 268, height: 164 }, pFullL);
+
+  const pFullR = el("clipPath", { id: "paintFullRightClip" }, defs);
+  el("rect", { x: 1094, y: 308, width: 268, height: 164 }, pFullR);
+
   const arrows = { cut: "#e11d48", fill: "#0284c7", pass: "#facc15" };
   Object.entries(arrows).forEach(([k, c]) => {
     const m = el("marker", {
@@ -187,6 +196,13 @@ function drawHalfCourt(g) {
 
   el("rect", { x: 40, y: 40, width: 920, height: 760, class: "c-line" }, g);
   el("rect", { x: 392, y: 40, width: 216, height: 372, class: "c-paint" }, g);
+  const paintWm = el("g", { "clip-path": "url(#paintHalfClip)" }, g);
+  el("image", {
+    href: "assets/wildcat-wm.png",
+    x: 345, y: 120, width: 310, height: 310,
+    opacity: 0.13,
+    transform: "rotate(-6 500 260)"
+  }, paintWm);
   el("path", { d: "M 392 412 A 108 108 0 0 0 608 412", class: "c-line c-line--thin" }, g);
   el("path", { d: "M 392 412 A 108 108 0 0 1 608 412", class: "c-line c-line--dash" }, g);
   el("path", { d: "M 135 40 L 135 195 A 365 365 0 0 0 865 195 L 865 40", class: "c-line" }, g);
@@ -212,12 +228,26 @@ function drawFullCourt(g) {
 
   // Left end
   el("rect", { x: 36, y: 306, width: 272, height: 168, class: "c-paint" }, g);
+  const paintWmL = el("g", { "clip-path": "url(#paintFullLeftClip)" }, g);
+  el("image", {
+    href: "assets/wildcat-wm.png",
+    x: 56, y: 270, width: 240, height: 240,
+    opacity: 0.13,
+    transform: "rotate(90 176 390)"
+  }, paintWmL);
   el("circle", { cx: 308, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
   el("path", { d: "M 36 120 L 140 120 A 270 270 0 0 1 140 660 L 36 660", class: "c-line" }, g);
   el("line", { x1: 98, y1: 350, x2: 98, y2: 430, class: "c-board" }, g);
   el("circle", { cx: 116, cy: 390, r: 12, class: "c-rim" }, g);
   // Right end
   el("rect", { x: 1092, y: 306, width: 272, height: 168, class: "c-paint" }, g);
+  const paintWmR = el("g", { "clip-path": "url(#paintFullRightClip)" }, g);
+  el("image", {
+    href: "assets/wildcat-wm.png",
+    x: 1104, y: 270, width: 240, height: 240,
+    opacity: 0.13,
+    transform: "rotate(-90 1224 390)"
+  }, paintWmR);
   el("circle", { cx: 1092, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
   el("path", { d: "M 1364 120 L 1260 120 A 270 270 0 0 0 1260 660 L 1364 660", class: "c-line" }, g);
   el("line", { x1: 1302, y1: 350, x2: 1302, y2: 430, class: "c-board" }, g);
