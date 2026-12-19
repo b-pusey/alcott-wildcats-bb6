@@ -11,6 +11,10 @@ const CALENDAR_MONTHS = [
 
 const ALCOTT_GYM_MAPS =
   "https://www.google.com/maps/search/?api=1&query=Alcott+Elementary+School+2625+N+Orchard+St+Chicago+IL";
+const RAY_DEPAUL_MAPS =
+  "https://www.google.com/maps/search/?api=1&query=Ray+Meyer+Fitness+and+Recreation+Center+2235+N+Sheffield+Ave+Chicago+IL";
+const BRIANS_CHURCH_MAPS =
+  "https://www.google.com/maps/search/?api=1&query=822+N+Clark+St+Chicago+IL";
 
 const state = {
   games: [],
@@ -38,6 +42,30 @@ function buildSeasonPractices() {
 
   practices.push(makePractice("2026-12-15", true));
   practices.push(makePractice("2026-12-18", false));
+
+  // Winter break special practices
+  practices.push({
+    id: "377590825",
+    eventType: "practice",
+    start: "2026-12-31T08:00:00-06:00",
+    end: "2026-12-31T11:00:00-06:00",
+    shortTime: "TBD (8–11a)",
+    timeLabel: "TBD (likely 8–11 AM)",
+    location: "The Ray (DePaul Center)",
+    shortLocation: "The Ray (DePaul)",
+    mapsUrl: RAY_DEPAUL_MAPS
+  });
+  practices.push({
+    id: "377590826",
+    eventType: "practice",
+    start: "2027-01-02T09:00:00-06:00",
+    end: "2027-01-02T10:30:00-06:00",
+    shortTime: "TBD",
+    timeLabel: "Time TBD",
+    location: "Brian's Church · 822 N Clark St",
+    shortLocation: "Brian's Church · 822 N Clark",
+    mapsUrl: BRIANS_CHURCH_MAPS
+  });
 
   const end = new Date("2027-03-05T12:00:00Z");
   for (let d = new Date("2027-01-05T12:00:00Z"); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
@@ -174,12 +202,20 @@ function renderPracticesPanel() {
     const item = document.createElement("div");
     item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
     item.setAttribute("role", "listitem");
+    const timeText = p.shortLocation
+      ? `${p.timeLabel || fmtTime(p.start)} · ${p.shortLocation}`
+      : fmtTime(p.start);
     item.innerHTML = `
       <div class="pc-date">
         <span>${dayStr}</span>
         <strong>${mdStr}</strong>
       </div>
-      <span class="pc-time">${fmtTime(p.start)}</span>`;
+      <span class="pc-time">${escapeHTML(timeText)}</span>`;
+    if (p.shortLocation && p.mapsUrl) {
+      item.style.cursor = "pointer";
+      item.title = `${p.location} — open in Google Maps`;
+      item.addEventListener("click", () => window.open(p.mapsUrl, "_blank", "noopener"));
+    }
     container.appendChild(item);
   });
 }
@@ -292,12 +328,13 @@ function showCalendarDetail(dayEvents) {
   detail.classList.remove("is-hidden");
   const ev = dayEvents[0];
   const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
+  const timeStr = ev.timeLabel || fmtTime(ev.start);
   detail.innerHTML = `
     <div>
       <h3>🏀 PRACTICE</h3>
-      <p>${dateStr} · ${fmtTime(ev.start)}</p>
+      <p>${dateStr} · ${escapeHTML(timeStr)}</p>
     </div>
-    <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${ev.location} ↗</a>`;
+    <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${escapeHTML(ev.location)} ↗</a>`;
 }
 
 function bindControls() {
