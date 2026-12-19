@@ -185,6 +185,7 @@
   .stat-tile {
     --tile-accent: var(--alcott-cyan);
     position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -203,7 +204,29 @@
       translate: 0 -2px;
       border-color: color-mix(in oklab, var(--tile-accent) 60%, transparent);
       box-shadow: 0 14px 32px -16px color-mix(in oklab, var(--tile-accent) 55%, transparent);
+
+      .stat-tile__wm {
+        opacity: 0.14;
+        transform: translateY(-50%) rotate(-5deg) scale(1.04);
+      }
     }
+  }
+
+  /* Oversized ghostly outline watermark of the tile's own icon (Homepage mascot DNA) */
+  .stat-tile__wm {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: clamp(-1.2rem, -1.5vw, -0.4rem);
+    block-size: 165%;
+    inline-size: auto;
+    max-inline-size: none;
+    object-fit: contain;
+    opacity: 0.085;
+    pointer-events: none;
+    user-select: none;
+    transform: translateY(-50%) rotate(-8deg);
+    transition: opacity 0.22s ease, transform 0.28s ease;
+    z-index: 0;
   }
 
   /* Goal-shaded tiles swap --tile-accent to the exact Green -> Yellow -> Orange -> Red hue */
@@ -215,6 +238,8 @@
   }
 
   .stat-tile__head {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: clamp(0.75rem, 1.3vw, 1.1rem);
@@ -240,6 +265,8 @@
   }
 
   .stat-tile__nums {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: stretch;
     gap: clamp(0.7rem, 1.3vw, 1.15rem);

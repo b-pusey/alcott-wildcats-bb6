@@ -118,6 +118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const renderTile = (t) => `
     <article class="stat-tile stat-tile--goal" style="--tile-h:${t.hue}">
+      <img src="${t.icon.replace(".png", "-wm.png")}" alt="" class="stat-tile__wm" aria-hidden="true" loading="lazy">
       <div class="stat-tile__head">
         <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">
         <h2 class="stat-tile__name">${t.label}</h2>
