@@ -40,7 +40,6 @@
         <a href="index.html" class="site-nav__link">Home</a>
         <a href="schedule.html" class="site-nav__link" aria-current="page">Schedule</a>
         <a href="standings.html" class="site-nav__link">Standings</a>
-        <a href="rules.html" class="site-nav__link">NBL Rules</a>
         <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
         <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
         <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
@@ -98,15 +97,20 @@
       <section class="sched-panel sched-panel--practices" id="practicesPanel" aria-labelledby="practicesPanelTitle">
         <header class="sched-panel__head">
           <h2 id="practicesPanelTitle">PRACTICES</h2>
-          <span class="sched-panel__hint">Tap any practice for RSVP &amp; directions ›</span>
+          <a href="https://www.google.com/maps/search/?api=1&query=Alcott+Elementary+School+2625+N+Orchard+St+Chicago+IL"
+             target="_blank" rel="noopener" class="sched-panel__link">Alcott Elementary Gym ↗</a>
         </header>
         <div class="practice-cadence">
           <span>TUE <strong>4:15 PM</strong></span>
           <span>·</span>
           <span>FRI <strong>3:00 PM</strong></span>
+          <span class="cadence-note">· Holiday venues in gold</span>
         </div>
         <div class="practices-grid" id="practicesList" role="list"></div>
       </section>
+
+      <!-- LIVE PRACTICE SPOTLIGHT & RSVP (shown when Practices filter is active) -->
+      <section class="sched-panel sched-panel--practice-detail is-hidden" id="practiceDetailPanel" aria-label="Selected practice details and RSVP"></section>
     </div>
 
     <!-- ZERO-SCROLL CALENDAR VIEW -->

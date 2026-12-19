@@ -26,7 +26,8 @@ const state = {
   filter: "all", // "all" | "game" | "practice"
   view: "list",
   calMonthIndex: 1, // Default Calendar to January 2027 (tip-off month!)
-  selectedCalDateKey: null
+  selectedCalDateKey: null,
+  selectedPracticeId: null
 };
 
 const CPS_SKIP_DATES = new Set(["2027-01-29", "2027-02-23"]);
@@ -206,38 +207,151 @@ function renderPracticesPanel() {
   container.innerHTML = "";
   const now = new Date();
   const nextPractice = getNextUpcoming(state.practices);
+  if (!state.selectedPracticeId && nextPractice) {
+    state.selectedPracticeId = nextPractice.id;
+  }
+
+  let lastMonthGroup = "";
 
   state.practices.forEach((p) => {
     const isNext = nextPractice && p.id === nextPractice.id;
     const isPast = new Date(p.end) < now;
+    const isSelected = state.filter === "practice" && state.selectedPracticeId === p.id;
     const dayStr = fmtDate(p.start, { weekday: "short" }).toUpperCase();
     const mdStr = fmtDate(p.start, { month: "short", day: "2-digit" }).toUpperCase();
 
+    // Month group headers (only visible in full Practices Command Center mode)
+    const monthKey = fmtDate(p.start, { month: "long", year: "numeric" }).toUpperCase();
+    const groupLabel = monthKey.startsWith("DECEMBER") ? "DECEMBER · WINTER BREAK" : monthKey;
+    if (groupLabel !== lastMonthGroup) {
+      lastMonthGroup = groupLabel;
+      const divider = document.createElement("div");
+      divider.className = "prac-month-head";
+      divider.textContent = groupLabel;
+      container.appendChild(divider);
+    }
+
     const item = document.createElement("button");
     item.type = "button";
-    item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
+    item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""} ${isSelected ? "is-selected" : ""} ${p.isAltLocation ? "is-alt-chip" : ""}`;
     item.setAttribute("role", "listitem");
-    item.style.cursor = "pointer";
-    item.style.inlineSize = "100%";
+
     const rsvpMap = state.practiceRsvp[p.id] || {};
     const c = summarizeRsvp(state.roster, rsvpMap);
-    const rsvpBadge = c.responded
-      ? `<span class="rsvp-mini">${c.in} IN${c.out ? ` · ${c.out} OUT` : ""}</span>`
-      : `<span class="rsvp-mini rsvp-mini--empty">RSVP</span>`;
     const timeText = p.timeLabel || fmtTime(p.start);
-    const locText = p.shortLocation || p.location;
+
+    // Clean, non-repetitive metadata: only show venue when it's a special/holiday gym,
+    // and only show RSVP pill when responses exist or on the next upcoming practice.
+    let badgeHtml = "";
+    if (isNext) {
+      badgeHtml = `<span class="pc-badge pc-badge--next">NEXT</span>`;
+    } else if (c.responded) {
+      badgeHtml = `<span class="rsvp-mini">${c.in} IN${c.out ? ` · ${c.out} OUT` : ""}</span>`;
+    }
+
+    const altLocHtml = p.isAltLocation
+      ? `<span class="pc-loc is-alt-loc">★ ${escapeHTML(p.shortLocation || p.location)}</span>`
+      : "";
+
     item.innerHTML = `
       <div class="pc-date">
         <span>${dayStr}</span>
         <strong>${mdStr}</strong>
       </div>
       <div class="pc-meta">
-        <span class="pc-time">${escapeHTML(timeText)} ${rsvpBadge}</span>
-        <span class="pc-loc ${p.isAltLocation ? "is-alt-loc" : ""}">${escapeHTML(locText)}</span>
+        <span class="pc-time">${escapeHTML(timeText)} ${badgeHtml}</span>
+        ${altLocHtml}
       </div>`;
-    item.addEventListener("click", () => openPracticeRsvpModal(p, state.roster, rsvpMap));
+
+    item.addEventListener("click", () => {
+      if (state.filter === "practice") {
+        state.selectedPracticeId = p.id;
+        renderPracticesPanel();
+        renderPracticeDetailPanel();
+      } else {
+        openPracticeRsvpModal(p, state.roster, rsvpMap);
+      }
+    });
     container.appendChild(item);
   });
+
+  if (state.filter === "practice") {
+    renderPracticeDetailPanel();
+  }
+}
+
+function renderPracticeDetailPanel() {
+  const panel = document.getElementById("practiceDetailPanel");
+  if (!panel) return;
+  const p = state.practices.find((x) => x.id === state.selectedPracticeId) || getNextUpcoming(state.practices);
+  if (!p) return;
+
+  const now = new Date();
+  const nextPractice = getNextUpcoming(state.practices);
+  const isNext = nextPractice && p.id === nextPractice.id;
+  const isPast = new Date(p.end) < now;
+
+  const dateLong = fmtDate(p.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+  const timeText = p.timeLabel || fmtTime(p.start);
+  const countdown = isPast ? "COMPLETED" : formatCountdown(p.start);
+  const statusPill = isNext ? "NEXT PRACTICE" : isPast ? "PAST PRACTICE" : "UPCOMING PRACTICE";
+
+  const rsvpMap = state.practiceRsvp[p.id] || {};
+  const c = summarizeRsvp(state.roster, rsvpMap);
+  const total = Math.max(1, state.roster.length);
+  const tsUrl = /^\d+$/.test(String(p.id))
+    ? `https://go.teamsnap.com/10827998/schedule/view_event/${p.id}`
+    : "https://go.teamsnap.com/10827998/schedule";
+
+  const order = { in: 0, maybe: 1, none: 2, out: 3 };
+  const label = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
+  const rows = [...state.roster]
+    .map((pl) => ({ ...pl, status: rsvpMap[pl.id] || "none" }))
+    .sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || a.number - b.number);
+
+  panel.innerHTML = `
+    <div class="pdet-hero ${p.isAltLocation ? "is-alt" : ""}">
+      <div class="pdet-hero__top">
+        <span class="pdet-pill ${isNext ? "pdet-pill--gold" : ""}">${statusPill}</span>
+        <span class="pdet-countdown">${countdown}</span>
+      </div>
+      <div class="pdet-hero__main">
+        <h2 class="pdet-date">${dateLong}</h2>
+        <span class="pdet-time">${escapeHTML(timeText)}</span>
+      </div>
+      <a href="${p.mapsUrl}" target="_blank" rel="noopener" class="pdet-loc-card">
+        <span>${p.isAltLocation ? "★ SPECIAL GYM · " : "GYM · "}<strong>${escapeHTML(p.location)}</strong></span>
+        <span aria-hidden="true">Directions ↗</span>
+      </a>
+    </div>
+
+    <div class="pdet-rsvp">
+      <div class="pdet-rsvp__head">
+        <h3>ROSTER RSVP</h3>
+        <div class="pdet-counts">
+          <span class="rc-in"><strong>${c.in}</strong> IN</span>
+          <span class="rc-out"><strong>${c.out}</strong> OUT</span>
+          <span class="rc-none"><strong>${c.none}</strong> ?</span>
+        </div>
+      </div>
+      <div class="pdet-bar" aria-hidden="true">
+        <span class="pdet-bar__in" style="flex:${c.in} 0 0"></span>
+        <span class="pdet-bar__out" style="flex:${c.out} 0 0"></span>
+        <span class="pdet-bar__none" style="flex:${c.none || (c.in + c.out ? 0 : total)} 0 0"></span>
+      </div>
+      <ul class="pdet-roster">
+        ${rows.map((r) => `
+          <li class="pdet-row pdet-row--${r.status}">
+            <span class="pdet-row__num">#${r.number}</span>
+            <span class="pdet-row__name">${escapeHTML(publicName(r))}</span>
+            <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
+          </li>`).join("")}
+      </ul>
+      <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">
+        UPDATE RSVP ON TEAMSNAP ↗
+      </a>
+    </div>
+  `;
 }
 
 function renderCalendar() {
@@ -373,6 +487,7 @@ function bindControls() {
   const deck = document.getElementById("scheduleListView");
   const gamesPanel = document.getElementById("gamesPanel");
   const practicesPanel = document.getElementById("practicesPanel");
+  const practiceDetailPanel = document.getElementById("practiceDetailPanel");
 
   function setFilter(next) {
     state.filter = state.filter === next ? "all" : next;
@@ -383,9 +498,11 @@ function bindControls() {
     deck.dataset.filterState = state.filter;
     gamesPanel.classList.toggle("is-hidden", state.filter === "practice");
     practicesPanel.classList.toggle("is-hidden", state.filter === "game");
+    practiceDetailPanel?.classList.toggle("is-hidden", state.filter !== "practice");
 
     state.selectedCalDateKey = null;
     updateHeaderCount();
+    renderPracticesPanel();
     renderCalendar();
   }
 
