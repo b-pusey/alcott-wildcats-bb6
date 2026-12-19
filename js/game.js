@@ -20,10 +20,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const id = new URLSearchParams(location.search).get("id");
   const idx = Math.max(0, games.findIndex((g) => g.id === id));
   const game = games[idx];
-  const gameStats = stats.games.find((g) => g.gameId === game.id);
+  const useSample = window.FEATURES ? window.FEATURES.sampleData : true;
+  const gameStats = useSample ? stats.games.find((g) => g.gameId === game.id) : null;
+  const rsvpMap = useSample ? (rsvp.games[game.id] || {}) : {};
 
   renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
-  renderRsvp(roster.players, rsvp.games[game.id] || {});
+  renderRsvp(roster.players, rsvpMap);
   renderBoxScore(gameStats, game);
   renderPager(games, idx);
   wireMotionToggle();
@@ -108,27 +110,28 @@ function renderBoxScore(gameStats, game) {
   const titleEl = document.getElementById("boxTitle");
   const grid = document.getElementById("boxGrid");
 
+  titleEl.textContent = "TEAM BOX SCORE";
+
   if (!gameStats) {
-    titleEl.textContent = "TEAM GOALS";
-    grid.innerHTML = `
-      <div class="goal-list">
-        <div class="goal-card goal-card--gold">
-          <strong>REBOUNDS</strong>
-          <span>GOAL: 20+</span>
-        </div>
-        <div class="goal-card goal-card--gold">
-          <strong>TURNOVERS</strong>
-          <span>GOAL: UNDER 10</span>
-        </div>
-        <div class="goal-card">
-          <strong>ARRIVAL</strong>
-          <span>${fmtTime(game.arrival)} · ${escapeHTML(game.location)}</span>
-        </div>
-      </div>`;
+    const items = [
+      { label: "REBOUNDS", value: 0, note: "GOAL 20+" },
+      { label: "TURNOVERS", value: 0, note: "GOAL <10" },
+      { label: "ASSISTS", value: 0, note: "GOAL 16+" },
+      { label: "STEALS", value: 0, note: "GOAL 10+" },
+      { label: "PUTBACKS", value: 0, note: "GOAL 8+" },
+      { label: "FG%", value: "0%", note: "0-0" }
+    ];
+    grid.innerHTML = items
+      .map(
+        (i) => `
+      <div class="box-stat">
+        <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
+      </div>`
+      )
+      .join("");
     return;
   }
 
-  titleEl.textContent = "TEAM BOX SCORE";
   const t = sumLines(gameStats.players);
   const rebHit = t.reb >= 20;
   const tovHit = t.tov < 10;

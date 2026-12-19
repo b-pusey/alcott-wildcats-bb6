@@ -17,16 +17,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   const next = games.find((g) => new Date(g.end) > now) || games[0];
   if (next) renderNextMatchup(next, standings.teams || {});
 
-  if (stats && stats.games && stats.games.length) {
+  const statsMeta = document.getElementById("dockStatsMeta");
+  if (statsMeta && stats && stats.games && stats.games.length) {
     const totals = teamGameTotals(stats);
     const rebAvg = totals.reduce((s, g) => s + g.reb, 0) / totals.length;
     const tovAvg = totals.reduce((s, g) => s + g.tov, 0) / totals.length;
-    document.getElementById("dockStatsMeta").textContent =
+    statsMeta.textContent =
       `Avg ${rebAvg.toFixed(1)} REB (Goal 20+) · ${tovAvg.toFixed(1)} TO (Goal <10)`;
   }
 
+  const leagueCount = games.filter((g) => !g.isScrimmage).length;
+  const scrimmageCount = games.filter((g) => g.isScrimmage).length;
+  const countLabel = scrimmageCount
+    ? `${leagueCount} Games · ${scrimmageCount} Scrimmage`
+    : `${leagueCount} Games`;
   document.getElementById("dockScheduleMeta").textContent =
-    `${games.length} Games · Next practice Tue Dec 15, 4:15 PM`;
+    `${countLabel} · Full List & Mascot Calendar`;
 });
 
 function renderNextMatchup(game, standings) {
