@@ -32,6 +32,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const astAvg = avgOf(games, (g) => g.ast);
   const stlAvg = avgOf(games, (g) => g.stl);
   const putAvg = avgOf(games, (g) => g.putbacks);
+  const fgPct = pct(season.fgm, season.fga);
+  const ftPct = pct(season.ftm, season.fta);
 
   // Turnovers: lower is better (<10 is goal; 7 or less = full green, 16+ = full red)
   const tovProgress = tovAvg < 10
@@ -59,9 +61,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       label: "POINTS",
       icon: "assets/stat-icons/points.png",
       val: ptsAvg.toFixed(1),
-      goal: "40+",
-      met: ptsAvg >= 40,
-      hue: goalHue(ptsAvg / 40)
+      goal: "30+",
+      met: ptsAvg >= 30,
+      hue: goalHue(ptsAvg / 30)
     },
     {
       label: "ASSISTS",
@@ -86,14 +88,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       goal: "8+",
       met: putAvg >= 8,
       hue: goalHue(putAvg / 8)
+    },
+    {
+      label: "FIELD GOAL %",
+      icon: "assets/stat-icons/fg.png",
+      val: `${fgPct.toFixed(0)}%`,
+      goal: "25%+",
+      met: fgPct >= 25,
+      hue: goalHue(fgPct / 25)
+    },
+    {
+      label: "FREE THROW %",
+      icon: "assets/stat-icons/ft.png",
+      val: `${ftPct.toFixed(0)}%`,
+      goal: "45%+",
+      met: ftPct >= 45,
+      hue: goalHue(ftPct / 45)
     }
   ];
 
   const trackedTiles = [
-    { label: "POINTS IN PAINT", icon: "assets/stat-icons/paint.png", val: avgOf(games, (g) => g.pip).toFixed(1), valLabel: "AVG" },
-    { label: "FIELD GOAL %", icon: "assets/stat-icons/fg.png", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, valLabel: `${season.fgm}–${season.fga} FG` },
-    { label: "FREE THROW %", icon: "assets/stat-icons/ft.png", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, valLabel: `${season.ftm}–${season.fta} FT` },
-    { label: "FOULS", icon: "assets/stat-icons/fouls.png", val: avgOf(games, (g) => g.fouls).toFixed(1), valLabel: "AVG" }
+    { label: "POINTS IN PAINT", icon: "assets/stat-icons/paint.png", val: avgOf(games, (g) => g.pip).toFixed(1), valLabel: "AVG", wide: true }
   ];
 
   // Top bar
@@ -106,7 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     .join("");
 
   const renderTile = (t, isGoal) => `
-    <article class="stat-tile ${isGoal ? "stat-tile--goal" : ""}"${isGoal ? ` style="--tile-h:${t.hue}"` : ""}>
+    <article class="stat-tile ${isGoal ? "stat-tile--goal" : ""} ${t.wide ? "stat-tile--wide" : ""}"${isGoal ? ` style="--tile-h:${t.hue}"` : ""}>
       <div class="stat-tile__head">
         <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">
         <h2 class="stat-tile__name">${t.label}</h2>

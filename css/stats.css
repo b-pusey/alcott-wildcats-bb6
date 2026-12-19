@@ -214,6 +214,10 @@
       rgba(11, 25, 56, 0.74);
   }
 
+  .stat-tile--wide {
+    grid-column: 1 / -1;
+  }
+
   .stat-tile__head {
     display: flex;
     align-items: center;
