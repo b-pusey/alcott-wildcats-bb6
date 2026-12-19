@@ -37,6 +37,8 @@ function buildSeasonPractices() {
     end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
     shortTime: isTue ? "4:15p" : "3:00p",
     location: "Alcott Elementary Gym",
+    shortLocation: "Alcott Gym",
+    isAltLocation: false,
     mapsUrl: ALCOTT_GYM_MAPS
   });
 
@@ -50,9 +52,10 @@ function buildSeasonPractices() {
     start: "2026-12-31T08:00:00-06:00",
     end: "2026-12-31T11:00:00-06:00",
     shortTime: "TBD (8–11a)",
-    timeLabel: "TBD (likely 8–11 AM)",
+    timeLabel: "TBD (8–11 AM)",
     location: "The Ray (DePaul Center)",
     shortLocation: "The Ray (DePaul)",
+    isAltLocation: true,
     mapsUrl: RAY_DEPAUL_MAPS
   });
   practices.push({
@@ -64,6 +67,7 @@ function buildSeasonPractices() {
     timeLabel: "Time TBD",
     location: "Brian's Church · 822 N Clark St",
     shortLocation: "Brian's Church · 822 N Clark",
+    isAltLocation: true,
     mapsUrl: BRIANS_CHURCH_MAPS
   });
 
@@ -199,23 +203,24 @@ function renderPracticesPanel() {
     const dayStr = fmtDate(p.start, { weekday: "short" }).toUpperCase();
     const mdStr = fmtDate(p.start, { month: "short", day: "2-digit" }).toUpperCase();
 
-    const item = document.createElement("div");
+    const item = document.createElement("a");
+    item.href = p.mapsUrl;
+    item.target = "_blank";
+    item.rel = "noopener";
     item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
     item.setAttribute("role", "listitem");
-    const timeText = p.shortLocation
-      ? `${p.timeLabel || fmtTime(p.start)} · ${p.shortLocation}`
-      : fmtTime(p.start);
+    item.title = `${p.location} — open in Google Maps`;
+    const timeText = p.timeLabel || fmtTime(p.start);
+    const locText = p.shortLocation || p.location;
     item.innerHTML = `
       <div class="pc-date">
         <span>${dayStr}</span>
         <strong>${mdStr}</strong>
       </div>
-      <span class="pc-time">${escapeHTML(timeText)}</span>`;
-    if (p.shortLocation && p.mapsUrl) {
-      item.style.cursor = "pointer";
-      item.title = `${p.location} — open in Google Maps`;
-      item.addEventListener("click", () => window.open(p.mapsUrl, "_blank", "noopener"));
-    }
+      <div class="pc-meta">
+        <span class="pc-time">${escapeHTML(timeText)}</span>
+        <span class="pc-loc ${p.isAltLocation ? "is-alt-loc" : ""}">${escapeHTML(locText)} ↗</span>
+      </div>`;
     container.appendChild(item);
   });
 }
@@ -290,7 +295,8 @@ function renderCalendar() {
       inner += `<div class="cal-event-game">vs. ${escapeHTML(opp.school)}<em>${escapeHTML(tag)}</em><span>${fmtTime(game.start)} · @ ${escapeHTML(game.location)}</span></div>`;
     }
     if (practice) {
-      inner += `<div class="cal-event-practice">🏀 Practice · ${practice.shortTime}</div>`;
+      const pLoc = practice.isAltLocation ? ` · ${practice.shortLocation}` : "";
+      inner += `<div class="cal-event-practice">🏀 Practice · ${escapeHTML(practice.shortTime)}${escapeHTML(pLoc)}</div>`;
     }
 
     cell.innerHTML = inner;
