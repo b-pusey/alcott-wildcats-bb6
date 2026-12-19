@@ -107,10 +107,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   ];
 
-  const trackedTiles = [
-    { label: "POINTS IN PAINT", icon: "assets/stat-icons/paint.png", val: avgOf(games, (g) => g.pip).toFixed(1), valLabel: "AVG", wide: true }
-  ];
-
   // Top bar
   const wins = games.filter((g) => g.pts > g.oppPts).length;
   document.getElementById("chipRecord").textContent = `${wins}–${games.length - wins}`;
@@ -120,35 +116,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     .map((t) => `<span class="goal-pip ${t.met ? "is-hit" : ""}" title="${t.label}"></span>`)
     .join("");
 
-  const renderTile = (t, isGoal) => `
-    <article class="stat-tile ${isGoal ? "stat-tile--goal" : ""} ${t.wide ? "stat-tile--wide" : ""}"${isGoal ? ` style="--tile-h:${t.hue}"` : ""}>
+  const renderTile = (t) => `
+    <article class="stat-tile stat-tile--goal" style="--tile-h:${t.hue}">
       <div class="stat-tile__head">
         <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">
         <h2 class="stat-tile__name">${t.label}</h2>
       </div>
-      ${isGoal ? `
-        <div class="stat-tile__nums">
-          <div class="stat-metric">
-            <span class="stat-metric__label">AVG</span>
-            <strong class="stat-metric__val">${t.val}</strong>
-          </div>
-          <span class="stat-divider" aria-hidden="true"></span>
-          <div class="stat-metric stat-metric--goal">
-            <span class="stat-metric__label">GOAL</span>
-            <strong class="stat-metric__val">${t.goal}</strong>
-          </div>
+      <div class="stat-tile__nums">
+        <div class="stat-metric">
+          <span class="stat-metric__label">AVG</span>
+          <strong class="stat-metric__val">${t.val}</strong>
         </div>
-      ` : `
-        <div class="stat-tile__nums stat-tile__nums--single">
-          <div class="stat-metric">
-            <span class="stat-metric__label">${t.valLabel}</span>
-            <strong class="stat-metric__val">${t.val}</strong>
-          </div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div class="stat-metric stat-metric--goal">
+          <span class="stat-metric__label">GOAL</span>
+          <strong class="stat-metric__val">${t.goal}</strong>
         </div>
-      `}
+      </div>
     </article>`;
 
-  document.getElementById("allStatsGrid").innerHTML =
-    goalTiles.map((t) => renderTile(t, true)).join("") +
-    trackedTiles.map((t) => renderTile(t, false)).join("");
+  document.getElementById("allStatsGrid").innerHTML = goalTiles.map(renderTile).join("");
 });

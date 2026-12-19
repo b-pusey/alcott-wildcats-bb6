@@ -165,12 +165,12 @@
     }
   }
 
-  /* ---------- UNIFORM 2 COLS x 5 ROWS GRID (EXACT .dock-tile DNA) ---------- */
+  /* ---------- UNIFORM 2 COLS x 4 ROWS GRID (EXACT .dock-tile DNA) ---------- */
   .all-stats-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(5, minmax(0, 1fr));
-    gap: clamp(0.6rem, 1.3dvh, 0.9rem) clamp(0.75rem, 1.5vw, 1.1rem);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.65rem, 1.4dvh, 0.95rem) clamp(0.75rem, 1.5vw, 1.1rem);
     min-block-size: 0;
   }
 
@@ -212,10 +212,6 @@
     background:
       radial-gradient(circle at 100% 0%, hsla(var(--tile-h), 90%, 56%, 0.24), transparent 62%),
       rgba(11, 25, 56, 0.74);
-  }
-
-  .stat-tile--wide {
-    grid-column: 1 / -1;
   }
 
   .stat-tile__head {
