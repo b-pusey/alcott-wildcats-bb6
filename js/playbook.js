@@ -17,7 +17,7 @@ const HALF_DEF_DEFAULT = [
 ];
 
 const FULL_OFF_DEFAULT = {
-  1: [1050, 170], 2: [1295, 82], 3: [1050, 610], 4: [1295, 698], 5: [945, 390]
+  1: [945, 390], 2: [1295, 82], 3: [1050, 610], 4: [1295, 698], 5: [1050, 170]
 };
 
 const FULL_DEF_DEFAULT = [
@@ -139,14 +139,14 @@ const pb = {
   curveRafs: [],
   // Manual state (persisted per court mode during session)
   manualHalf: {
-    off: { 1: [...H.lw], 2: [...H.lc], 3: [...H.rw], 4: [...H.rc], 5: [...H.top] },
+    off: { 1: [...H.top], 2: [...H.lc], 3: [...H.rw], 4: [...H.rc], 5: [...H.lw] },
     def: HALF_DEF_DEFAULT.map((p) => [...p]),
     ball: [H.top[0] + 34, H.top[1] - 28]
   },
   manualFull: {
     off: Object.fromEntries(Object.entries(FULL_OFF_DEFAULT).map(([k, v]) => [k, [...v]])),
     def: FULL_DEF_DEFAULT.map((p) => [...p]),
-    ball: [FULL_OFF_DEFAULT[5][0] + 34, FULL_OFF_DEFAULT[5][1] - 28]
+    ball: [FULL_OFF_DEFAULT[1][0] + 34, FULL_OFF_DEFAULT[1][1] - 28]
   },
   // Live SVG refs
   stageG: null,
