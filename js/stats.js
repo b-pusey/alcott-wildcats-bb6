@@ -43,8 +43,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const goalTiles = [
     {
       label: "REBOUNDS",
+      icon: "assets/stat-icons/rebounds.png",
       val: rebAvg.toFixed(1),
-      unit: "/G",
       met: rebAvg >= 20,
       hue: goalHue(rebAvg / 20),
       footLeft: `GOAL 20+  ·  OFF ${orebAvg.toFixed(1)} / DEF ${drebAvg.toFixed(1)}`,
@@ -52,8 +52,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     {
       label: "TURNOVERS",
+      icon: "assets/stat-icons/turnovers.png",
       val: tovAvg.toFixed(1),
-      unit: "/G",
       met: tovAvg < 10,
       hue: goalHue(tovProgress),
       footLeft: "GOAL <10",
@@ -61,8 +61,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     {
       label: "POINTS",
+      icon: "assets/stat-icons/points.png",
       val: ptsAvg.toFixed(1),
-      unit: "/G",
       met: ptsAvg >= 40,
       hue: goalHue(ptsAvg / 40),
       footLeft: "GOAL 40+",
@@ -70,8 +70,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     {
       label: "ASSISTS",
+      icon: "assets/stat-icons/assists.png",
       val: astAvg.toFixed(1),
-      unit: "/G",
       met: astAvg >= 16,
       hue: goalHue(astAvg / 16),
       footLeft: "GOAL 16+",
@@ -79,8 +79,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     {
       label: "STEALS",
+      icon: "assets/stat-icons/steals.png",
       val: stlAvg.toFixed(1),
-      unit: "/G",
       met: stlAvg >= 10,
       hue: goalHue(stlAvg / 10),
       footLeft: "GOAL 10+",
@@ -88,8 +88,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     {
       label: "PUTBACKS",
+      icon: "assets/stat-icons/putbacks.png",
       val: putAvg.toFixed(1),
-      unit: "/G",
       met: putAvg >= 8,
       hue: goalHue(putAvg / 8),
       footLeft: "GOAL 8+",
@@ -98,10 +98,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   ];
 
   const trackedTiles = [
-    { label: "POINTS IN PAINT", val: avgOf(games, (g) => g.pip).toFixed(1), unit: "/G", footLeft: "PER GAME AVG", footRight: "" },
-    { label: "FIELD GOAL %", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, unit: "", footLeft: `${season.fgm}–${season.fga} FG`, footRight: "SEASON" },
-    { label: "FREE THROW %", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, unit: "", footLeft: `${season.ftm}–${season.fta} FT`, footRight: "SEASON" },
-    { label: "FOULS", val: avgOf(games, (g) => g.fouls).toFixed(1), unit: "/G", footLeft: "PER GAME AVG", footRight: "" }
+    { label: "POINTS IN PAINT", icon: "assets/stat-icons/paint.png", val: avgOf(games, (g) => g.pip).toFixed(1), footLeft: "AVERAGE PER GAME", footRight: "" },
+    { label: "FIELD GOAL %", icon: "assets/stat-icons/fg.png", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, footLeft: `${season.fgm}–${season.fga} FG`, footRight: "SEASON" },
+    { label: "FREE THROW %", icon: "assets/stat-icons/ft.png", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, footLeft: `${season.ftm}–${season.fta} FT`, footRight: "SEASON" },
+    { label: "FOULS", icon: "assets/stat-icons/fouls.png", val: avgOf(games, (g) => g.fouls).toFixed(1), footLeft: "AVERAGE PER GAME", footRight: "" }
   ];
 
   // Top bar
@@ -115,10 +115,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const renderTile = (t, isGoal) => `
     <article class="stat-tile ${isGoal ? "stat-tile--goal" : ""}"${isGoal ? ` style="--tile-h:${t.hue}"` : ""}>
-      <h2 class="stat-tile__name">${t.label}</h2>
-      <div class="stat-tile__val-wrap">
-        <strong class="stat-tile__val">${t.val}</strong>${t.unit ? `<span class="stat-tile__unit">${t.unit}</span>` : ""}
+      <div class="stat-tile__head">
+        <img src="${t.icon}" alt="" class="stat-tile__icon" width="44" height="44" loading="lazy">
+        <h2 class="stat-tile__name">${t.label}</h2>
       </div>
+      <strong class="stat-tile__val">${t.val}</strong>
       <footer class="stat-tile__foot">
         <span>${t.footLeft}</span>
         ${t.footRight ? `<span class="stat-tile__delta">${t.footRight}</span>` : ""}

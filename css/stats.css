@@ -194,6 +194,21 @@
     border-block-start: 2.5px solid hsla(var(--tile-h), 92%, 62%, 0.88);
   }
 
+  .stat-tile__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .stat-tile__icon {
+    inline-size: clamp(2.35rem, 2rem + 1vw, 2.95rem);
+    block-size: clamp(2.35rem, 2rem + 1vw, 2.95rem);
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+  }
+
   .stat-tile__name {
     font-family: var(--font-display);
     font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
@@ -204,13 +219,6 @@
     margin: 0;
   }
 
-  .stat-tile__val-wrap {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    justify-self: end;
-  }
-
   .stat-tile__val {
     font-family: var(--font-display);
     font-size: clamp(2.4rem, 1.95rem + 1.35vw, 3.1rem);
@@ -218,13 +226,7 @@
     line-height: 0.9;
     font-variant-numeric: tabular-nums;
     color: #ffffff;
-  }
-
-  .stat-tile__unit {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: rgba(226, 232, 240, 0.65);
+    justify-self: end;
   }
 
   .stat-tile__foot {
