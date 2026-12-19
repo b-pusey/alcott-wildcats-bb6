@@ -23,6 +23,7 @@
   const FEATURES = {
     home: true,
     schedule: true,
+    standings: true,
     gameday: true,
     roster: isDevMode,
     stats: isDevMode,

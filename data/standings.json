@@ -1,60 +1,86 @@
 {
   "source": "TeamSnap",
   "division": "NBL \u00b7 B6B",
-  "updatedAt": "2026-12-19T00:36:11Z",
+  "updatedAt": "2026-12-19T06:10:28Z",
   "teams": {
+    "Alcott": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "pf": 0,
+      "pa": 0,
+      "record": "0-0"
+    },
     "Burley": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Coonley": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Daystar Academy": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Hamilton": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Hawthorne": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "NPES": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "RPMS": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Sacred Heart": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     },
     "Waters": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
+      "pf": 0,
+      "pa": 0,
       "record": "0-0"
     }
   }

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standings — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="NBL 6th Grade Boys (B6B) division standings synced from TeamSnap, with school-by-school game history.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/standings.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="st-body">
+  <div class="st-backdrop" aria-hidden="true">
+    <div class="st-backdrop__half st-backdrop__half--left">
+      <img src="assets/wildcat-mascot.png" alt="" class="st-backdrop__wm">
+    </div>
+    <div class="st-backdrop__half st-backdrop__half--right"></div>
+    <div class="st-backdrop__seam"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="standings.html" class="site-nav__link" aria-current="page">Standings</a>
+        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="st-main">
+    <section class="st-panel" aria-labelledby="standingsTitle">
+      <header class="st-panel__head">
+        <div class="st-panel__title-group">
+          <h1 id="standingsTitle">DIVISION STANDINGS</h1>
+          <span class="st-div-pill" id="divisionLabel">NBL · B6B</span>
+        </div>
+        <div class="st-panel__meta">
+          <span class="st-hint">Tap any team for game history ›</span>
+          <span class="st-synced" id="standingsUpdated">Synced from TeamSnap</span>
+        </div>
+      </header>
+
+      <div class="st-table-wrap">
+        <table class="st-table" aria-label="NBL B6B Division Standings">
+          <thead>
+            <tr>
+              <th class="col-rk" scope="col">RK</th>
+              <th class="col-team" scope="col">TEAM</th>
+              <th class="col-num" scope="col">W</th>
+              <th class="col-num" scope="col">L</th>
+              <th class="col-num" scope="col">T</th>
+              <th class="col-pct" scope="col">WIN %</th>
+              <th class="col-chev" scope="col"><span class="visually-hidden">History</span></th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- SIDECAR CANVAS (TEAM GAME HISTORY) -->
+  <div class="drawer-scrim is-hidden" id="drawerScrim" aria-hidden="true"></div>
+  <aside class="team-drawer" id="teamDrawer" aria-hidden="true" aria-labelledby="drawerTeamName">
+    <header class="team-drawer__head">
+      <div class="team-drawer__identity">
+        <div class="team-drawer__mascot" id="drawerMascot" aria-hidden="true"></div>
+        <div>
+          <span class="team-drawer__eyebrow" id="drawerRank">RANK #1 · NBL B6B</span>
+          <h2 class="team-drawer__name" id="drawerTeamName">—</h2>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="Close game history">✕</button>
+    </header>
+
+    <div class="team-drawer__stats" id="drawerStats"></div>
+
+    <div class="team-drawer__body">
+      <h3 class="team-drawer__section">GAME HISTORY</h3>
+      <div class="team-drawer__list" id="drawerGamesList"></div>
+    </div>
+  </aside>
+
+  <script src="js/common.js"></script>
+  <script src="js/opponents.js"></script>
+  <script src="js/standings.js"></script>
+</body>
+</html>

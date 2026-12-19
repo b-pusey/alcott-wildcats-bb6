@@ -102,24 +102,6 @@
           "pip": 0
         },
         {
-          "playerId": "charlie-omalley",
-          "pts": 4,
-          "oreb": 1,
-          "dreb": 3,
-          "ast": 1,
-          "stl": 1,
-          "tov": 1,
-          "fouls": 2,
-          "fgm": 2,
-          "fga": 4,
-          "tpm": 0,
-          "tpa": 0,
-          "ftm": 0,
-          "fta": 0,
-          "putbacks": 0,
-          "pip": 0
-        },
-        {
           "playerId": "guy-van-swearingen",
           "pts": 1,
           "oreb": 2,
@@ -305,24 +287,6 @@
           "fta": 0,
           "putbacks": 1,
           "pip": 2
-        },
-        {
-          "playerId": "charlie-omalley",
-          "pts": 6,
-          "oreb": 1,
-          "dreb": 0,
-          "ast": 1,
-          "stl": 0,
-          "tov": 0,
-          "fouls": 3,
-          "fgm": 3,
-          "fga": 6,
-          "tpm": 0,
-          "tpa": 1,
-          "ftm": 0,
-          "fta": 0,
-          "putbacks": 1,
-          "pip": 6
         },
         {
           "playerId": "guy-van-swearingen",
@@ -512,24 +476,6 @@
           "pip": 0
         },
         {
-          "playerId": "charlie-omalley",
-          "pts": 3,
-          "oreb": 1,
-          "dreb": 1,
-          "ast": 1,
-          "stl": 1,
-          "tov": 2,
-          "fouls": 3,
-          "fgm": 1,
-          "fga": 4,
-          "tpm": 0,
-          "tpa": 0,
-          "ftm": 1,
-          "fta": 1,
-          "putbacks": 1,
-          "pip": 2
-        },
-        {
           "playerId": "guy-van-swearingen",
           "pts": 1,
           "oreb": 3,
@@ -717,24 +663,6 @@
           "pip": 2
         },
         {
-          "playerId": "charlie-omalley",
-          "pts": 0,
-          "oreb": 3,
-          "dreb": 4,
-          "ast": 0,
-          "stl": 0,
-          "tov": 0,
-          "fouls": 0,
-          "fgm": 0,
-          "fga": 1,
-          "tpm": 0,
-          "tpa": 0,
-          "ftm": 0,
-          "fta": 1,
-          "putbacks": 0,
-          "pip": 0
-        },
-        {
           "playerId": "guy-van-swearingen",
           "pts": 3,
           "oreb": 0,
@@ -919,24 +847,6 @@
           "ftm": 0,
           "fta": 0,
           "putbacks": 1,
-          "pip": 2
-        },
-        {
-          "playerId": "charlie-omalley",
-          "pts": 2,
-          "oreb": 2,
-          "dreb": 5,
-          "ast": 0,
-          "stl": 2,
-          "tov": 1,
-          "fouls": 1,
-          "fgm": 1,
-          "fga": 4,
-          "tpm": 0,
-          "tpa": 0,
-          "ftm": 0,
-          "fta": 0,
-          "putbacks": 0,
           "pip": 2
         },
         {
