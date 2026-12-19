@@ -2,72 +2,79 @@
   "placeholderNumbers": true,
   "players": [
     {
-      "id": "adrian-broderick",
+      "id": "p01",
       "first": "Adrian",
-      "last": "Broderick",
+      "lastInitial": "B",
       "number": 1,
       "role": "Wing"
     },
     {
-      "id": "aiden-rachitsky",
+      "id": "p02",
       "first": "Aiden",
-      "last": "Rachitsky",
+      "lastInitial": "R",
       "number": 2,
       "role": "Shooter"
     },
     {
-      "id": "andrey-bozhilov",
+      "id": "p03",
       "first": "Andrey",
-      "last": "Bozhilov",
+      "lastInitial": "B",
       "number": 3,
       "role": "Wing"
     },
     {
-      "id": "athan-toulis",
+      "id": "p04",
       "first": "Athan",
-      "last": "Toulis",
+      "lastInitial": "T",
       "number": 4,
       "role": "Guard"
     },
     {
-      "id": "charles-mickelsen",
+      "id": "p05",
       "first": "Charles",
-      "last": "Mickelsen",
+      "lastInitial": "M",
       "number": 5,
       "role": "Forward"
     },
     {
-      "id": "guy-van-swearingen",
+      "id": "p06",
+      "first": "Charlie",
+      "lastInitial": "O",
+      "number": 6,
+      "role": "Big"
+    },
+    {
+      "id": "p07",
       "first": "Guy",
-      "last": "Van Swearingen",
+      "lastInitial": "V",
       "number": 7,
       "role": "Wing"
     },
     {
-      "id": "mason-thessin",
+      "id": "p08",
       "first": "Mason",
-      "last": "Thessin",
+      "lastInitial": "T",
       "number": 8,
       "role": "Guard"
     },
     {
-      "id": "miles-weinstock",
+      "id": "p09",
       "first": "Miles",
-      "last": "Weinstock",
+      "lastInitial": "W",
       "number": 9,
       "role": "Forward"
     },
     {
-      "id": "theo-schroeder",
+      "id": "p10",
       "first": "Theo",
-      "last": "Schroeder",
+      "lastInitial": "S",
       "number": 10,
       "role": "Guard"
     },
     {
-      "id": "thomas-pusey",
+      "id": "p11",
       "first": "Thomas",
-      "last": "Pusey",
+      "lastInitial": "P",
       "number": 11,
       "role": "Wing"
     }

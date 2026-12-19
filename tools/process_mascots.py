@@ -2,12 +2,13 @@
 """Cut out Nano Banana mascot stickers using exterior flood-fill + despill,
 and optimize the arena hero background to WebP.
 """
+import os
 from collections import deque
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-BRAIN = Path("/Users/brandonpusey/.gemini/antigravity/brain/868e51dd-9ef5-4dfb-bf2b-97c7c67b1eb5")
+BRAIN = Path(os.environ.get("AGY_BRAIN_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain")))
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "assets" / "mascots"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

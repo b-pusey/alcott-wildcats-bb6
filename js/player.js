@@ -104,7 +104,7 @@ function render(animateAvatar) {
   renderTable(lines);
 
   const fit = getPlayerFit(p.id, pState.index);
-  pState.stage?.setPlayer({ number: p.number, backName: p.last }, fit, { swoosh: animateAvatar });
+  pState.stage?.setPlayer({ number: p.number, backName: publicName(p) }, fit, { swoosh: animateAvatar });
 }
 
 function renderCatPills() {

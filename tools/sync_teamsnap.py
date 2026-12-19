@@ -79,28 +79,30 @@ def items_to_dicts(payload: dict) -> list:
     return out
 
 
-def slugify(first: str, last: str) -> str:
-    raw = f"{first} {last}".strip().lower()
-    raw = raw.replace("'", "")
-    return re.sub(r"[^a-z0-9]+", "-", raw).strip("-")
+def player_key(first: str, last_initial: str) -> tuple:
+    return (first.strip().lower(), (last_initial or "").strip()[:1].lower())
 
 
 def sync_rsvps(token: str, now_iso: str) -> None:
     roster = json.loads(ROSTER_PATH.read_text(encoding="utf-8"))
-    roster_ids = {p["id"] for p in roster.get("players", [])}
+    key_to_id = {
+        player_key(p["first"], p.get("lastInitial", "")): p["id"]
+        for p in roster.get("players", [])
+    }
 
     schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
     game_ids = [str(g["id"]) for g in schedule.get("games", []) if not g.get("canceled")]
 
-    # Map TeamSnap member_id -> roster player slug
+    # Map TeamSnap member_id -> opaque roster ID (p01..p11) in memory only; never write full names
     members = items_to_dicts(ts_get(f"/members/search?team_id={TEAM_ID}", token))
-    member_to_slug = {}
+    member_to_id = {}
     for m in members:
         if m.get("is_non_player"):
             continue
-        slug = slugify(m.get("first_name") or "", m.get("last_name") or "")
-        if slug in roster_ids:
-            member_to_slug[m["id"]] = slug
+        k = player_key(m.get("first_name") or "", m.get("last_name") or "")
+        pid = key_to_id.get(k)
+        if pid:
+            member_to_id[m["id"]] = pid
 
     # Pull availabilities for all scheduled games in one query per event (clean & exact)
     game_id_set = set(game_ids)
@@ -109,13 +111,13 @@ def sync_rsvps(token: str, now_iso: str) -> None:
         if not gid.isdigit():
             continue
         avails = items_to_dicts(ts_get(f"/availabilities/search?event_id={gid}", token))
-        status_by_slug = {}
+        status_by_id = {}
         for a in avails:
-            slug = member_to_slug.get(a.get("member_id"))
-            if not slug:
+            pid = member_to_id.get(a.get("member_id"))
+            if not pid:
                 continue
-            status_by_slug[slug] = STATUS_MAP.get(a.get("status_code"), "none")
-        games_rsvp[gid] = dict(sorted(status_by_slug.items()))
+            status_by_id[pid] = STATUS_MAP.get(a.get("status_code"), "none")
+        games_rsvp[gid] = dict(sorted(status_by_id.items()))
 
     # Pull availabilities for all TeamSnap practices (non-game events not in games list)
     all_events = items_to_dicts(ts_get(f"/events/search?team_id={TEAM_ID}", token))
@@ -129,13 +131,13 @@ def sync_rsvps(token: str, now_iso: str) -> None:
         if not pid.isdigit():
             continue
         avails = items_to_dicts(ts_get(f"/availabilities/search?event_id={pid}", token))
-        status_by_slug = {}
+        status_by_id = {}
         for a in avails:
-            slug = member_to_slug.get(a.get("member_id"))
-            if not slug:
+            player_id = member_to_id.get(a.get("member_id"))
+            if not player_id:
                 continue
-            status_by_slug[slug] = STATUS_MAP.get(a.get("status_code"), "none")
-        practices_rsvp[pid] = dict(sorted(status_by_slug.items()))
+            status_by_id[player_id] = STATUS_MAP.get(a.get("status_code"), "none")
+        practices_rsvp[pid] = dict(sorted(status_by_id.items()))
 
     # Preserve existing updatedAt if RSVP statuses didn't change (prevents noisy commits)
     prev = {}
