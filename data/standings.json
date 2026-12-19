@@ -1,14 +1,33 @@
 {
-  "source": "TeamSnap Northside Basketball League (B6B)",
-  "syncedAt": "2026-12-13T06:10:47.590573Z",
+  "source": "TeamSnap",
+  "division": "NBL \u00b7 B6B",
+  "updatedAt": "2026-12-19T00:36:11Z",
   "teams": {
-    "Daystar Academy": {
+    "Burley": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
       "record": "0-0"
     },
     "Coonley": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "record": "0-0"
+    },
+    "Daystar Academy": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "record": "0-0"
+    },
+    "Hamilton": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "record": "0-0"
+    },
+    "Hawthorne": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
@@ -26,37 +45,13 @@
       "ties": 0,
       "record": "0-0"
     },
-    "Hawthorne": {
-      "wins": 0,
-      "losses": 0,
-      "ties": 0,
-      "record": "0-0"
-    },
-    "Hamilton": {
+    "Sacred Heart": {
       "wins": 0,
       "losses": 0,
       "ties": 0,
       "record": "0-0"
     },
     "Waters": {
-      "wins": 0,
-      "losses": 0,
-      "ties": 0,
-      "record": "0-0"
-    },
-    "Burley": {
-      "wins": 0,
-      "losses": 0,
-      "ties": 0,
-      "record": "0-0"
-    },
-    "Alcott": {
-      "wins": 0,
-      "losses": 0,
-      "ties": 0,
-      "record": "0-0"
-    },
-    "Sacred Heart": {
       "wins": 0,
       "losses": 0,
       "ties": 0,

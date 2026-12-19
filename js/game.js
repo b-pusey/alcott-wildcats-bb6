@@ -2,15 +2,15 @@
 // GAME DAY ARENA — Split-screen Alcott vs Opponent + Roster RSVP + Team Box Score
 // ============================================================================
 
-const RSVP_ORDER = { in: 0, none: 1, out: 2 };
-const RSVP_LABEL = { in: "IN", out: "OUT", none: "NO REPLY" };
+const RSVP_ORDER = { in: 0, maybe: 1, none: 2, out: 3 };
+const RSVP_LABEL = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
 
 document.addEventListener("DOMContentLoaded", async () => {
   const [schedule, roster, rsvp, stats, standings] = await Promise.all([
     loadJSON("data/schedule.json"),
     loadJSON("data/roster.json"),
-    loadJSON("data/rsvp-sample.json"),
-    loadJSON("data/sample-stats.json"),
+    loadJSON("data/rsvp.json").catch(() => ({ games: {} })),
+    loadJSON("data/sample-stats.json").catch(() => ({ games: [] })),
     loadJSON("data/standings.json").catch(() => ({ teams: {} }))
   ]);
 
@@ -22,7 +22,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const game = games[idx];
   const useSample = window.FEATURES ? window.FEATURES.sampleData : true;
   const gameStats = useSample ? stats.games.find((g) => g.gameId === game.id) : null;
-  const rsvpMap = useSample ? (rsvp.games[game.id] || {}) : {};
+  const rsvpMap = (rsvp.games && rsvp.games[game.id]) || {};
+
+  // Link directly to this exact TeamSnap event so parents can RSVP in 1 tap
+  const tsLink = document.querySelector(".deck-panel a[href*='teamsnap.com']");
+  if (tsLink && /^\d+$/.test(game.id)) {
+    tsLink.href = `https://go.teamsnap.com/10827998/schedule/view_event/${game.id}`;
+  }
 
   renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
   renderRsvp(roster.players, rsvpMap);
@@ -86,7 +92,11 @@ function renderRsvp(players, statusMap) {
     .sort((a, b) => RSVP_ORDER[a.status] - RSVP_ORDER[b.status] || a.number - b.number);
 
   const counts = { in: 0, out: 0, none: 0 };
-  rows.forEach((r) => counts[r.status]++);
+  rows.forEach((r) => {
+    if (r.status === "in") counts.in++;
+    else if (r.status === "out") counts.out++;
+    else counts.none++;
+  });
   document.getElementById("countIn").textContent = counts.in;
   document.getElementById("countOut").textContent = counts.out;
   document.getElementById("countNone").textContent = counts.none;
