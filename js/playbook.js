@@ -45,12 +45,18 @@ const PLAYS = [
     id: "fastbreak",
     name: "Fastbreak",
     court: "full",
+    // 5 rebounds & outlets to 1 -> 1 passes ahead to 3 at halfcourt -> 3 dribbles to 3pt line ->
+    // flows right into 5-Out Pass & Cut with ball-side outer paint curl & under-rim fill!
     steps: [
-      { pos: { 5: [165, 390], 1: [300, 250], 2: [270, 560], 3: [340, 330], 4: [360, 470] }, ball: "5", def: FULL_DEF_DEFAULT },
-      { pos: { 1: [330, 125], 3: [600, 92], 2: [600, 688] }, ball: "1" },
-      { pos: { 3: [1300, 95], 2: [1300, 685], 1: [860, 190], 4: [1060, 575], 5: [760, 390] }, moves: { 5: "fill" } },
-      { pos: { 1: [1060, 205], 5: [985, 390] }, moves: { 5: "fill" } },
-      { pos: { 1: [1235, 390] }, ball: "3" }
+      { pos: { 5: [165, 390], 1: [300, 210], 3: [460, 130], 2: [390, 620], 4: [310, 470] }, ball: "5", def: FULL_DEF_DEFAULT },
+      { pos: { 1: [345, 185], 3: [700, 145], 2: [820, 660], 4: [640, 500], 5: [460, 390] }, ball: "1", moves: { 1: "fill", 3: "cut", 2: "cut", 4: "fill", 5: "fill" } },
+      { pos: { 1: [1145, 105], 2: [1295, 698], 4: [1050, 610], 5: [840, 390] }, ball: "3", moves: { 1: "cut", 2: "cut", 4: "fill", 5: "fill" } },
+      // 3 dribbles from halfcourt to the 3pt wing as all 5 snap into 5-Out spacing
+      { pos: { 3: [1050, 170], 1: [1295, 82], 5: [945, 390], 4: [1050, 610], 2: [1295, 698] }, ball: "3", moves: { 3: "cut", 1: "fill", 5: "fill" } },
+      // 5-Out trigger: 3 passes to 5 at top of key, curls toward ball-side outer paint & under the rim; 1 fills wing
+      { pos: { 3: [1275, 390], 1: [1050, 170] }, ball: "5", moves: { 3: "cut", 1: "fill" }, curves: { 3: [1055, 345] } },
+      // 3 loops under the hoop out to the open corner
+      { pos: { 3: [1295, 82] }, moves: { 3: "fill" }, curves: { 3: [1335, 235] } }
     ]
   },
   {
