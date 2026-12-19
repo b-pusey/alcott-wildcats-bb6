@@ -33,9 +33,12 @@ const PLAYS = [
     steps: [
       { pos: { 5: H.top, 1: H.lw, 2: H.lc, 3: H.rw, 4: H.rc }, ball: "5", def: HALF_DEF_DEFAULT },
       { ball: "1" },
-      { pos: { 5: H.hoop } },
-      { pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" } },
-      { pos: { 1: H.hoop, 2: H.lw }, ball: "3", moves: { 2: "fill" } }
+      // 5 curls toward the ball-side (left) outer paint edge, then dives under the hoop
+      { pos: { 5: [500, 155] }, curves: { 5: [275, 355] } },
+      // 5 loops under the rim out to the open corner while 3 & 4 fill up
+      { pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" }, curves: { 5: [690, 118] } },
+      // 1 passes to 3 at top, curls toward ball-side elbow/outer paint & under rim; 2 fills wing
+      { pos: { 1: [500, 155], 2: H.lw }, ball: "3", moves: { 2: "fill" }, curves: { 1: [375, 420] } }
     ]
   },
   {
@@ -105,6 +108,7 @@ const pb = {
   step: 0,
   playing: true,
   timer: null,
+  curveRafs: [],
   // Manual state (persisted per court mode during session)
   manualHalf: {
     off: { 1: [...H.lw], 2: [...H.lc], 3: [...H.rw], 4: [...H.rc], 5: [...H.top] },
@@ -398,20 +402,55 @@ function renderCourt() {
   }
 }
 
+function cancelCurveAnims() {
+  pb.curveRafs.forEach((id) => cancelAnimationFrame(id));
+  pb.curveRafs = [];
+}
+
+function animateNodeAlongCurve(node, p1, ctrl, p2, duration = 680) {
+  node.classList.add("is-dragging"); // temporarily disable CSS linear transform transition
+  const start = performance.now();
+  const step = (now) => {
+    const raw = Math.min(1, (now - start) / duration);
+    // Smooth cubic ease-out matching CSS transition
+    const t = 1 - Math.pow(1 - raw, 3);
+    const inv = 1 - t;
+    const x = inv * inv * p1[0] + 2 * inv * t * ctrl[0] + t * t * p2[0];
+    const y = inv * inv * p1[1] + 2 * inv * t * ctrl[1] + t * t * p2[1];
+    setNodePos(node, [x, y]);
+    if (raw < 1) {
+      pb.curveRafs.push(requestAnimationFrame(step));
+    } else {
+      node.classList.remove("is-dragging");
+    }
+  };
+  pb.curveRafs.push(requestAnimationFrame(step));
+}
+
 function drawTrails(prev, cur, stepObj) {
   pb.trailsG.innerHTML = "";
   if (!prev) return;
   const moves = stepObj.moves || {};
+  const curves = stepObj.curves || {};
 
   Object.entries(cur.pos).forEach(([id, [x2, y2]]) => {
     const p1 = prev.pos[id];
     if (!p1 || (p1[0] === x2 && p1[1] === y2)) return;
     const kind = moves[id] || "cut";
-    el("line", {
-      x1: p1[0], y1: p1[1], x2, y2,
-      class: `tr-${kind}`,
-      "marker-end": `url(#arrow-${kind})`
-    }, pb.trailsG);
+    if (curves[id]) {
+      const [cx, cy] = curves[id];
+      el("path", {
+        d: `M ${p1[0]} ${p1[1]} Q ${cx} ${cy} ${x2} ${y2}`,
+        class: `tr-${kind}`,
+        "marker-end": `url(#arrow-${kind})`
+      }, pb.trailsG);
+    } else {
+      el("line", {
+        x1: p1[0], y1: p1[1], x2, y2,
+        class: `tr-${kind}`,
+        "marker-end": `url(#arrow-${kind})`
+      }, pb.trailsG);
+    }
   });
 
   if (prev.ball && cur.ball && prev.ball !== cur.ball) {
@@ -429,15 +468,25 @@ function drawTrails(prev, cur, stepObj) {
 
 function applyStep(idx) {
   if (pb.mode.manual) return;
+  cancelCurveAnims();
   const total = pb.mode.steps.length;
   pb.step = ((idx % total) + total) % total;
   const cur = pb.mode.resolved[pb.step];
   const prev = pb.step > 0 ? pb.mode.resolved[pb.step - 1] : null;
+  const stepObj = pb.mode.steps[pb.step];
+  const curves = stepObj.curves || {};
 
-  drawTrails(prev, cur, pb.mode.steps[pb.step]);
+  drawTrails(prev, cur, stepObj);
 
   Object.entries(cur.pos).forEach(([k, pt]) => {
-    if (pb.tokens[k]) setNodePos(pb.tokens[k], pt);
+    const node = pb.tokens[k];
+    if (!node) return;
+    if (prev && curves[k] && prev.pos[k]) {
+      animateNodeAlongCurve(node, prev.pos[k], curves[k], pt);
+    } else {
+      node.classList.remove("is-dragging");
+      setNodePos(node, pt);
+    }
   });
 
   const defs = cur.def || (pb.court === "full" ? FULL_DEF_DEFAULT : HALF_DEF_DEFAULT);
@@ -452,6 +501,7 @@ function applyStep(idx) {
 }
 
 function stopTimer() {
+  cancelCurveAnims();
   if (pb.timer) {
     clearInterval(pb.timer);
     pb.timer = null;
