@@ -189,7 +189,7 @@ function drawHalfCourt(g) {
   el("rect", { x: 392, y: 40, width: 216, height: 372, class: "c-paint" }, g);
   el("path", { d: "M 392 412 A 108 108 0 0 0 608 412", class: "c-line c-line--thin" }, g);
   el("path", { d: "M 392 412 A 108 108 0 0 1 608 412", class: "c-line c-line--dash" }, g);
-  el("path", { d: "M 150 40 L 150 229 A 356 356 0 1 0 850 229 L 850 40", class: "c-line" }, g);
+  el("path", { d: "M 135 40 L 135 195 A 365 365 0 0 0 865 195 L 865 40", class: "c-line" }, g);
   el("path", { d: "M 428 164 A 72 72 0 0 0 572 164", class: "c-line c-line--thin" }, g);
   [190, 250, 310].forEach((y) => {
     el("line", { x1: 380, y1: y, x2: 392, y2: y, class: "c-line c-line--thin" }, g);
@@ -213,13 +213,13 @@ function drawFullCourt(g) {
   // Left end
   el("rect", { x: 36, y: 306, width: 272, height: 168, class: "c-paint" }, g);
   el("circle", { cx: 308, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
-  el("path", { d: "M 36 120 L 173 120 A 276 276 0 1 1 173 660 L 36 660", class: "c-line" }, g);
+  el("path", { d: "M 36 120 L 140 120 A 270 270 0 0 1 140 660 L 36 660", class: "c-line" }, g);
   el("line", { x1: 98, y1: 350, x2: 98, y2: 430, class: "c-board" }, g);
   el("circle", { cx: 116, cy: 390, r: 12, class: "c-rim" }, g);
   // Right end
   el("rect", { x: 1092, y: 306, width: 272, height: 168, class: "c-paint" }, g);
   el("circle", { cx: 1092, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
-  el("path", { d: "M 1364 120 L 1227 120 A 276 276 0 1 0 1227 660 L 1364 660", class: "c-line" }, g);
+  el("path", { d: "M 1364 120 L 1260 120 A 270 270 0 0 0 1260 660 L 1364 660", class: "c-line" }, g);
   el("line", { x1: 1302, y1: 350, x2: 1302, y2: 430, class: "c-board" }, g);
   el("circle", { cx: 1284, cy: 390, r: 12, class: "c-rim" }, g);
 }
