@@ -21,17 +21,21 @@ const state = {
   practices: [],
   allEvents: [],
   standings: {},
+  roster: [],
+  practiceRsvp: {},
   filter: "all", // "all" | "game" | "practice"
   view: "list",
   calMonthIndex: 1, // Default Calendar to January 2027 (tip-off month!)
   selectedCalDateKey: null
 };
 
-// Pre-break week (Dec 15 & Dec 18, 2026) + regular season (Jan 5 – Mar 5, 2027, CST)
+const CPS_SKIP_DATES = new Set(["2027-01-29", "2027-02-23"]);
+
+// Pre-break week (Dec 15 & Dec 18, 2026) + winter break + regular season (Jan 5 – Feb 26, 2027, CST)
 function buildSeasonPractices() {
   const practices = [];
   const makePractice = (ymd, isTue) => ({
-    id: `practice-${ymd}`,
+    id: TEAMSNAP_PRACTICE_IDS[ymd] || `practice-${ymd}`,
     eventType: "practice",
     start: `${ymd}T${isTue ? "16:15:00" : "15:00:00"}-06:00`,
     end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
@@ -71,11 +75,13 @@ function buildSeasonPractices() {
     mapsUrl: BRIANS_CHURCH_MAPS
   });
 
-  const end = new Date("2027-03-05T12:00:00Z");
+  const end = new Date("2027-02-26T12:00:00Z");
   for (let d = new Date("2027-01-05T12:00:00Z"); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const dow = d.getUTCDay();
     if (dow !== 2 && dow !== 5) continue;
-    practices.push(makePractice(d.toISOString().slice(0, 10), dow === 2));
+    const ymd = d.toISOString().slice(0, 10);
+    if (CPS_SKIP_DATES.has(ymd)) continue;
+    practices.push(makePractice(ymd, dow === 2));
   }
   return practices;
 }
@@ -85,12 +91,16 @@ function teamRecord(school) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const [schedule, standings] = await Promise.all([
+  const [schedule, standings, roster, rsvp] = await Promise.all([
     loadJSON("data/schedule.json"),
-    loadJSON("data/standings.json").catch(() => ({ teams: {} }))
+    loadJSON("data/standings.json").catch(() => ({ teams: {} })),
+    loadJSON("data/roster.json").catch(() => ({ players: [] })),
+    loadJSON("data/rsvp.json").catch(() => ({ games: {}, practices: {} }))
   ]);
 
   state.standings = standings.teams || {};
+  state.roster = roster.players || [];
+  state.practiceRsvp = rsvp.practices || {};
   state.games = schedule.games
     .filter((g) => !g.canceled)
     .map((g) => ({ ...g, eventType: "game" }))
@@ -203,13 +213,17 @@ function renderPracticesPanel() {
     const dayStr = fmtDate(p.start, { weekday: "short" }).toUpperCase();
     const mdStr = fmtDate(p.start, { month: "short", day: "2-digit" }).toUpperCase();
 
-    const item = document.createElement("a");
-    item.href = p.mapsUrl;
-    item.target = "_blank";
-    item.rel = "noopener";
+    const item = document.createElement("button");
+    item.type = "button";
     item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
     item.setAttribute("role", "listitem");
-    item.title = `${p.location} — open in Google Maps`;
+    item.style.cursor = "pointer";
+    item.style.inlineSize = "100%";
+    const rsvpMap = state.practiceRsvp[p.id] || {};
+    const c = summarizeRsvp(state.roster, rsvpMap);
+    const rsvpBadge = c.responded
+      ? `<span class="rsvp-mini">${c.in} IN${c.out ? ` · ${c.out} OUT` : ""}</span>`
+      : `<span class="rsvp-mini rsvp-mini--empty">RSVP</span>`;
     const timeText = p.timeLabel || fmtTime(p.start);
     const locText = p.shortLocation || p.location;
     item.innerHTML = `
@@ -218,9 +232,10 @@ function renderPracticesPanel() {
         <strong>${mdStr}</strong>
       </div>
       <div class="pc-meta">
-        <span class="pc-time">${escapeHTML(timeText)}</span>
-        <span class="pc-loc ${p.isAltLocation ? "is-alt-loc" : ""}">${escapeHTML(locText)} ↗</span>
+        <span class="pc-time">${escapeHTML(timeText)} ${rsvpBadge}</span>
+        <span class="pc-loc ${p.isAltLocation ? "is-alt-loc" : ""}">${escapeHTML(locText)}</span>
       </div>`;
+    item.addEventListener("click", () => openPracticeRsvpModal(p, state.roster, rsvpMap));
     container.appendChild(item);
   });
 }
@@ -335,12 +350,20 @@ function showCalendarDetail(dayEvents) {
   const ev = dayEvents[0];
   const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
   const timeStr = ev.timeLabel || fmtTime(ev.start);
+  const rsvpMap = state.practiceRsvp[ev.id] || {};
+  const c = summarizeRsvp(state.roster, rsvpMap);
   detail.innerHTML = `
     <div>
       <h3>🏀 PRACTICE</h3>
       <p>${dateStr} · ${escapeHTML(timeStr)}</p>
     </div>
-    <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${escapeHTML(ev.location)} ↗</a>`;
+    <div style="display:flex;gap:0.65rem;align-items:center;">
+      <button type="button" class="prsvp-btn" id="calOpenRsvp">Availability (${c.in} IN) ›</button>
+      <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${escapeHTML(ev.location)} ↗</a>
+    </div>`;
+  detail.querySelector("#calOpenRsvp").addEventListener("click", () => {
+    openPracticeRsvpModal(ev, state.roster, rsvpMap);
+  });
 }
 
 function bindControls() {

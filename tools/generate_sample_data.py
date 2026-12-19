@@ -23,7 +23,6 @@ ROSTER = [
     ("andrey-bozhilov", "Andrey", "Bozhilov", 3, "Wing", 1.0, 1.0, 0.9),
     ("athan-toulis", "Athan", "Toulis", 4, "Guard", 0.8, 1.2, 1.1),
     ("charles-mickelsen", "Charles", "Mickelsen", 5, "Forward", 1.3, 0.9, 0.6),
-    ("charlie-omalley", "Charlie", "O'Malley", 6, "Big", 2.4, 1.1, 0.2),
     ("guy-van-swearingen", "Guy", "Van Swearingen", 7, "Wing", 1.0, 0.9, 0.9),
     ("mason-thessin", "Mason", "Thessin", 8, "Guard", 0.8, 1.1, 1.2),
     ("miles-weinstock", "Miles", "Weinstock", 9, "Forward", 1.3, 0.9, 0.7),

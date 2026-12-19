@@ -33,6 +33,7 @@ STATUS_MAP = {
 
 TEAM_NAME_MAP = {
     "B6B Alcott": "Alcott",
+    "BB6 Alcott": "Alcott",
     "B6B Hawthorne": "Hawthorne",
     "B6B Hamilton": "Hamilton",
     "B6B Sacred Heart": "Sacred Heart",
@@ -102,6 +103,7 @@ def sync_rsvps(token: str, now_iso: str) -> None:
             member_to_slug[m["id"]] = slug
 
     # Pull availabilities for all scheduled games in one query per event (clean & exact)
+    game_id_set = set(game_ids)
     games_rsvp = {}
     for gid in game_ids:
         if not gid.isdigit():
@@ -115,6 +117,26 @@ def sync_rsvps(token: str, now_iso: str) -> None:
             status_by_slug[slug] = STATUS_MAP.get(a.get("status_code"), "none")
         games_rsvp[gid] = dict(sorted(status_by_slug.items()))
 
+    # Pull availabilities for all TeamSnap practices (non-game events not in games list)
+    all_events = items_to_dicts(ts_get(f"/events/search?team_id={TEAM_ID}", token))
+    practice_ids = [
+        str(e["id"])
+        for e in all_events
+        if not e.get("is_game") and not e.get("is_canceled") and str(e.get("id")) not in game_id_set
+    ]
+    practices_rsvp = {}
+    for pid in practice_ids:
+        if not pid.isdigit():
+            continue
+        avails = items_to_dicts(ts_get(f"/availabilities/search?event_id={pid}", token))
+        status_by_slug = {}
+        for a in avails:
+            slug = member_to_slug.get(a.get("member_id"))
+            if not slug:
+                continue
+            status_by_slug[slug] = STATUS_MAP.get(a.get("status_code"), "none")
+        practices_rsvp[pid] = dict(sorted(status_by_slug.items()))
+
     # Preserve existing updatedAt if RSVP statuses didn't change (prevents noisy commits)
     prev = {}
     if RSVP_PATH.exists():
@@ -123,7 +145,7 @@ def sync_rsvps(token: str, now_iso: str) -> None:
         except Exception:
             prev = {}
 
-    if prev.get("games") == games_rsvp:
+    if prev.get("games") == games_rsvp and prev.get("practices") == practices_rsvp:
         print("RSVPs unchanged.")
         return
 
@@ -131,9 +153,10 @@ def sync_rsvps(token: str, now_iso: str) -> None:
         "source": "TeamSnap",
         "updatedAt": now_iso,
         "games": games_rsvp,
+        "practices": practices_rsvp,
     }
     RSVP_PATH.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated {RSVP_PATH.name} ({len(games_rsvp)} events).")
+    print(f"Updated {RSVP_PATH.name} ({len(games_rsvp)} games, {len(practices_rsvp)} practices).")
 
 
 def sync_standings(token: str, now_iso: str) -> None:
@@ -147,8 +170,17 @@ def sync_standings(token: str, now_iso: str) -> None:
         w = int(r.get("wins") or 0)
         l = int(r.get("losses") or 0)
         t = int(r.get("ties") or 0)
+        pf = int(r.get("points_for_team") or 0)
+        pa = int(r.get("points_for_opponent") or 0)
         rec = f"{w}-{l}-{t}" if t else f"{w}-{l}"
-        teams[short] = {"wins": w, "losses": l, "ties": t, "record": rec}
+        teams[short] = {
+            "wins": w,
+            "losses": l,
+            "ties": t,
+            "pf": pf,
+            "pa": pa,
+            "record": rec,
+        }
 
     if not teams:
         print("Standings returned empty; keeping existing standings.json.")

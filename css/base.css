@@ -453,6 +453,159 @@
     color: #ffffff;
     font-weight: 700;
   }
+
+  /* ---------- PRACTICE RSVP MODAL (SHARED) ---------- */
+  .prsvp-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 1.1rem;
+    background: rgba(6, 14, 34, 0.96);
+    color: #ffffff;
+    inline-size: min(440px, calc(100vw - 1.5rem));
+    max-block-size: min(86dvh, 640px);
+    box-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .prsvp-dialog::backdrop {
+    background: rgba(2, 6, 20, 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  .prsvp-dialog__inner {
+    display: flex;
+    flex-direction: column;
+    max-block-size: min(86dvh, 640px);
+  }
+
+  .prsvp-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.15rem 0.75rem;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .prsvp-dialog__title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .prsvp-dialog__sub {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--alcott-cyan);
+    margin: 0.2rem 0 0;
+  }
+
+  .prsvp-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border-block-end: 1px solid var(--hairline);
+    background: rgba(11, 25, 56, 0.45);
+  }
+
+  .prsvp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: rgba(29, 116, 245, 0.16);
+    color: var(--alcott-cyan);
+    text-decoration: none;
+  }
+
+  .prsvp-btn:hover {
+    background: rgba(29, 116, 245, 0.32);
+    color: #ffffff;
+  }
+
+  .prsvp-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .prsvp-summary .s-in { color: #34d399; }
+  .prsvp-summary .s-out { color: #f87171; }
+  .prsvp-summary .s-none { color: var(--text-muted); }
+
+  .prsvp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1.15rem 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .prsvp-row {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 0.55rem;
+    background: rgba(11, 25, 56, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.85rem;
+  }
+
+  .prsvp-row__num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .prsvp-pill {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .prsvp-pill--in { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .prsvp-pill--maybe { background: rgba(251, 191, 36, 0.2); color: var(--wildcat-gold); }
+  .prsvp-pill--out { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .prsvp-pill--none { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+
+  .rsvp-mini {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    white-space: nowrap;
+  }
+
+  .rsvp-mini--empty {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-muted);
+  }
 }
 
 @layer utilities {

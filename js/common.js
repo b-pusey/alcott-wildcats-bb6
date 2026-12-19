@@ -99,3 +99,96 @@ function wireVideoDialog(dialog) {
     dialog.querySelector(".video-dialog__frame").innerHTML = "";
   });
 }
+
+// ---------------------------------------------------------------------------
+// SHARED PRACTICE RSVP MODAL & BADGE HELPER
+// ---------------------------------------------------------------------------
+const TEAMSNAP_PRACTICE_IDS = {
+  "2026-12-15": "377405415",
+  "2026-12-18": "377405420",
+  "2026-12-31": "377590825",
+  "2027-01-02": "377590826",
+  "2027-01-05": "377405421",
+  "2027-01-08": "377405422",
+  "2027-01-12": "377405423",
+  "2027-01-15": "377405424",
+  "2027-01-19": "377405425",
+  "2027-01-22": "377405426",
+  "2027-01-26": "377405427",
+  "2027-02-02": "377405428",
+  "2027-02-05": "377405429",
+  "2027-02-09": "377405430",
+  "2027-02-12": "377405432",
+  "2027-02-16": "377405433",
+  "2027-02-19": "377405434",
+  "2027-02-26": "377405435"
+};
+
+function summarizeRsvp(players, statusMap) {
+  let cIn = 0, cOut = 0, cMaybe = 0, cNone = 0;
+  players.forEach((p) => {
+    const s = (statusMap && statusMap[p.id]) || "none";
+    if (s === "in") cIn++;
+    else if (s === "out") cOut++;
+    else if (s === "maybe") cMaybe++;
+    else cNone++;
+  });
+  return { in: cIn, out: cOut, maybe: cMaybe, none: cNone, responded: cIn + cOut + cMaybe };
+}
+
+function openPracticeRsvpModal(practice, players, statusMap) {
+  let dlg = document.getElementById("practiceRsvpDialog");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "practiceRsvpDialog";
+    dlg.className = "prsvp-dialog";
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    document.body.appendChild(dlg);
+  }
+
+  const order = { in: 0, maybe: 1, none: 2, out: 3 };
+  const labels = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
+  const rows = players
+    .map((p) => ({ ...p, status: (statusMap && statusMap[p.id]) || "none" }))
+    .sort((a, b) => order[a.status] - order[b.status] || a.number - b.number);
+  const c = summarizeRsvp(players, statusMap);
+
+  const dateStr = fmtDate(practice.start, { weekday: "short", month: "short", day: "numeric" });
+  const timeStr = practice.timeLabel || fmtTime(practice.start);
+  const tsUrl = /^\d+$/.test(practice.id)
+    ? `https://go.teamsnap.com/10827998/schedule/view_event/${practice.id}`
+    : "https://go.teamsnap.com/10827998/schedule?mode=list&pageSize=30";
+
+  dlg.innerHTML = `
+    <div class="prsvp-dialog__inner">
+      <div class="prsvp-dialog__head">
+        <div>
+          <h3 class="prsvp-dialog__title">🏀 PRACTICE · ${escapeHTML(dateStr.toUpperCase())}</h3>
+          <p class="prsvp-dialog__sub">${escapeHTML(timeStr)} · ${escapeHTML(practice.location)}</p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="prsvp-dialog__actions">
+        <a href="${practice.mapsUrl}" target="_blank" rel="noopener" class="prsvp-btn">📍 Directions ↗</a>
+        <a href="${tsUrl}" target="_blank" rel="noopener" class="prsvp-btn">Update RSVP on TeamSnap ↗</a>
+      </div>
+      <div class="prsvp-summary">
+        <span class="s-in">${c.in} IN</span>
+        <span class="s-out">${c.out} OUT</span>
+        <span class="s-none">${c.none + c.maybe} NO REPLY</span>
+      </div>
+      <ul class="prsvp-list">
+        ${rows.map((r) => `
+          <li class="prsvp-row">
+            <span class="prsvp-row__num">#${r.number}</span>
+            <span>${escapeHTML(publicName(r))}</span>
+            <span class="prsvp-pill prsvp-pill--${r.status}">${labels[r.status]}</span>
+          </li>`).join("")}
+      </ul>
+    </div>`;
+
+  dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+  dlg.showModal();
+}
