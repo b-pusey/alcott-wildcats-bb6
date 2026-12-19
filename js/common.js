@@ -42,13 +42,14 @@ function formatCountdown(iso) {
   return `IN ${days} DAYS`;
 }
 
-// Public pages show first name + last initial; coach pages show full names.
+// Youth privacy: never store or render minors' full last names in the repo.
 function publicName(p) {
-  return `${p.first} ${p.last.charAt(0)}.`;
+  const init = p.lastInitial || (p.last ? p.last.charAt(0) : "");
+  return init ? `${p.first} ${init}.` : p.first;
 }
 
 function fullName(p) {
-  return `${p.first} ${p.last}`;
+  return publicName(p);
 }
 
 function escapeHTML(str) {

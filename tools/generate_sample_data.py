@@ -16,18 +16,19 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 rng = random.Random(33)
 
-# Jersey numbers are PLACEHOLDERS (jersey # column in the playbook doc is blank).
+# Youth privacy: opaque IDs + first name + last initial ONLY (never full last names).
 ROSTER = [
-    ("adrian-broderick", "Adrian", "Broderick", 1, "Wing", 1.0, 1.0, 1.0),
-    ("aiden-rachitsky", "Aiden", "Rachitsky", 2, "Shooter", 0.8, 1.1, 2.6),
-    ("andrey-bozhilov", "Andrey", "Bozhilov", 3, "Wing", 1.0, 1.0, 0.9),
-    ("athan-toulis", "Athan", "Toulis", 4, "Guard", 0.8, 1.2, 1.1),
-    ("charles-mickelsen", "Charles", "Mickelsen", 5, "Forward", 1.3, 0.9, 0.6),
-    ("guy-van-swearingen", "Guy", "Van Swearingen", 7, "Wing", 1.0, 0.9, 0.9),
-    ("mason-thessin", "Mason", "Thessin", 8, "Guard", 0.8, 1.1, 1.2),
-    ("miles-weinstock", "Miles", "Weinstock", 9, "Forward", 1.3, 0.9, 0.7),
-    ("theo-schroeder", "Theo", "Schroeder", 10, "Guard", 0.8, 1.0, 1.0),
-    ("thomas-pusey", "Thomas", "Pusey", 11, "Wing", 1.0, 1.0, 1.0),
+    ("p01", "Adrian", "B", 1, "Wing", 1.0, 1.0, 1.0),
+    ("p02", "Aiden", "R", 2, "Shooter", 0.8, 1.1, 2.6),
+    ("p03", "Andrey", "B", 3, "Wing", 1.0, 1.0, 0.9),
+    ("p04", "Athan", "T", 4, "Guard", 0.8, 1.2, 1.1),
+    ("p05", "Charles", "M", 5, "Forward", 1.3, 0.9, 0.6),
+    ("p06", "Charlie", "O", 6, "Big", 1.4, 0.8, 0.4),
+    ("p07", "Guy", "V", 7, "Wing", 1.0, 0.9, 0.9),
+    ("p08", "Mason", "T", 8, "Guard", 0.8, 1.1, 1.2),
+    ("p09", "Miles", "W", 9, "Forward", 1.3, 0.9, 0.7),
+    ("p10", "Theo", "S", 10, "Guard", 0.8, 1.0, 1.0),
+    ("p11", "Thomas", "P", 11, "Wing", 1.0, 1.0, 1.0),
 ]
 
 # First five scheduled games, used as SAMPLE "played" games for the mockup.
@@ -72,7 +73,7 @@ def binom(n, p):
 def main():
     DATA.mkdir(exist_ok=True)
     roster = [
-        {"id": pid, "first": f, "last": l, "number": n, "role": role}
+        {"id": pid, "first": f, "lastInitial": l, "number": n, "role": role}
         for pid, f, l, n, role, *_ in ROSTER
     ]
     reb_w = [r[5] for r in ROSTER]

@@ -20,7 +20,7 @@ def clean_name(raw):
 
 def main():
     raw = subprocess.check_output([
-        "/Users/brandonpusey/.config/teamsnap/teamsnap.py",
+        str(Path.home() / ".config" / "teamsnap" / "teamsnap.py"),
         "raw", "GET", "/division_team_standings/search?team_id=10827998"
     ]).decode()
     items = json.loads(raw)["collection"].get("items", [])
