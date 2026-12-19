@@ -1,44 +1,37 @@
-/* =====================================================================
-   TEAM STATS — GOAL COMPARISON SCOREBOARD UNIVERSE (ZERO SCROLL)
-   Distinct deep blueprint-hardwood universe + 6 Goal LED Meters + 4 Pure Averages
-   ===================================================================== */
-@layer page {
+/* ============================================================================
+   TEAM STATS — ZERO-WASTE BROADCAST AVERAGES TILES (CONSISTENT WITH GAME DAY)
+   ============================================================================ */
+
+@layer components {
   .stats-body {
-    block-size: 100dvh;
-    overflow: hidden;
+    position: relative;
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
   }
 
-  @media (max-width: 960px), (max-height: 700px) {
-    .stats-body {
-      block-size: auto;
-      min-block-size: 100dvh;
-      overflow: auto;
-    }
-  }
-
-  /* ---------- DEDICATED TEAM STATS UNIVERSE BACKDROP (NO MATCHUP SPLIT) ---------- */
   .stats-universe {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    overflow: clip;
-    background: #030917;
+    overflow: hidden;
+    background: var(--navy-950);
   }
 
   .stats-universe__art {
     position: absolute;
     inset: 0;
     background: url("../assets/stats-bg.webp") center / cover no-repeat;
-    opacity: 0.85;
+    opacity: 0.22;
+    filter: saturate(0.85) contrast(1.08);
   }
 
   .stats-universe__vignette {
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(ellipse 85% 65% at 50% 10%, rgba(56, 189, 248, 0.08), transparent 62%),
-      radial-gradient(ellipse 95% 85% at 50% 58%, rgba(3, 9, 23, 0.16), rgba(2, 6, 16, 0.72) 86%);
+    background: radial-gradient(ellipse at 50% 25%, rgba(11, 25, 56, 0.55) 0%, rgba(3, 8, 22, 0.94) 80%);
   }
 
   .stats-universe__grid {
@@ -47,21 +40,18 @@
     background-image:
       linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 85%);
+    background-size: 48px 48px;
   }
 
-  /* ---------- MAIN ZERO-SCROLL LAYOUT ---------- */
+  /* ---------- ZERO-SCROLL MAIN LAYOUT ---------- */
   .stats-main {
     flex: 1;
-    min-block-size: 0;
-    inline-size: 100%;
-    max-inline-size: 1350px;
+    inline-size: min(100%, 1340px);
     margin-inline: auto;
-    padding: clamp(0.65rem, 1.5dvh, 1.05rem) clamp(1rem, 2.4vw, 1.9rem) clamp(0.85rem, 1.8dvh, 1.25rem);
+    padding: clamp(0.65rem, 1.4dvh, 1rem) clamp(0.9rem, 2.2vw, 1.6rem) clamp(0.85rem, 1.8dvh, 1.3rem);
     display: grid;
-    grid-template-rows: auto minmax(0, 0.92fr) minmax(0, 1.05fr) auto;
-    gap: clamp(0.7rem, 1.5dvh, 1.05rem);
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(0.65rem, 1.4dvh, 1rem);
   }
 
   /* ---------- TOP BAR ---------- */
@@ -70,616 +60,357 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.7rem 1.4rem;
-    padding: 0.65rem 1.15rem;
-    border-radius: 1rem;
-    background: rgba(4, 12, 28, 0.78);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(56, 189, 248, 0.22);
-    box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.85);
+    gap: 0.65rem 1.2rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.85rem;
+    background: rgba(5, 12, 29, 0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
   }
 
   .stats-topbar__left {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem 0.95rem;
+    gap: 0.75rem;
   }
 
   .stats-topbar__title {
-    font-size: clamp(1.55rem, 1.15rem + 1.1vw, 2.15rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+    letter-spacing: 0.05em;
     color: #ffffff;
+    line-height: 1;
 
     span {
       color: var(--alcott-cyan);
     }
   }
 
-  .stats-pill {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    padding: 0.22rem 0.72rem;
-    border-radius: 999px;
-  }
-
   .stats-pill--gold {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.16rem 0.58rem;
+    border-radius: 999px;
     background: rgba(251, 191, 36, 0.18);
     color: var(--wildcat-gold);
-    border: 1px solid rgba(251, 191, 36, 0.48);
+    border: 1px solid rgba(251, 191, 36, 0.45);
   }
 
   .stats-note {
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     color: var(--text-muted);
   }
 
-  /* Goals Hit Scoreboard Counter (replaces XP bar) */
   .goals-scoreboard {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    padding: 0.34rem 0.85rem;
+    gap: 0.65rem;
+    padding: 0.28rem 0.75rem;
     border-radius: 999px;
-    background: rgba(2, 7, 18, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: rgba(11, 25, 56, 0.7);
+    border: 1px solid var(--hairline-strong);
   }
 
   .goals-scoreboard__label {
     font-family: var(--font-mono);
     font-size: 0.66rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     color: var(--text-muted);
   }
 
   .goals-scoreboard__count {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    letter-spacing: 0.04em;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 800;
     color: var(--wildcat-emerald);
   }
 
   .goals-pips {
     display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
+    gap: 0.28rem;
   }
 
   .goal-pip {
-    inline-size: 0.62rem;
-    block-size: 0.62rem;
-    border-radius: 0.2rem;
-    background: rgba(148, 163, 184, 0.2);
+    inline-size: 0.68rem;
+    block-size: 0.68rem;
+    border-radius: 0.22rem;
+    background: rgba(148, 163, 184, 0.18);
     border: 1px solid rgba(148, 163, 184, 0.35);
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
 
     &.is-hit {
       background: var(--wildcat-emerald);
-      border-color: #a7f3d0;
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+      border-color: var(--wildcat-emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
     }
   }
 
-  /* ---------- ROW 1: HERO GOALS (REBOUNDS & TURNOVERS) ---------- */
-  .hero-goals {
+  /* ---------- 6 GOAL TILES: 3 COLS x 2 ROWS (ZERO WASTE) ---------- */
+  .goal-tiles-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.8rem, 1.5vw, 1.15rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.65rem, 1.4dvh, 0.95rem);
     min-block-size: 0;
   }
 
-  @media (max-width: 820px) {
-    .hero-goals {
+  @media (max-width: 960px) {
+    .goal-tiles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .goal-tiles-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .hero-card {
-    --accent: var(--alcott-cyan);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    align-items: center;
-    gap: 0.75rem;
-    padding: clamp(0.9rem, 1.9dvh, 1.25rem) clamp(1.1rem, 2vw, 1.45rem);
-    border-radius: 1.05rem;
-    background:
-      radial-gradient(circle at 96% 8%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 55%),
-      rgba(5, 13, 30, 0.68);
-    backdrop-filter: blur(12px);
-    border: 1px solid color-mix(in oklab, var(--accent) 42%, transparent);
-    border-block-start: 3px solid var(--accent);
-    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.85);
-
-    &.is-met {
-      --accent: var(--wildcat-emerald);
-    }
-  }
-
-  .hero-card--tov {
-    --accent: var(--wildcat-gold);
-  }
-
-  .hero-card__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-
-    h2 {
-      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.05rem);
-      color: #ffffff;
-      letter-spacing: 0.04em;
-    }
-  }
-
-  .goal-pill {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    padding: 0.24rem 0.72rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    color: var(--accent);
-    border: 1px solid color-mix(in oklab, var(--accent) 52%, transparent);
-    white-space: nowrap;
-
-    &.is-met {
-      background: rgba(52, 211, 153, 0.2);
-      color: var(--wildcat-emerald);
-      border-color: rgba(52, 211, 153, 0.65);
-      box-shadow: 0 0 16px -4px rgba(52, 211, 153, 0.55);
-    }
-  }
-
-  .hero-card__body {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 1.35rem;
-  }
-
-  @media (max-width: 540px) {
-    .hero-card__body {
-      grid-template-columns: 1fr;
-      gap: 0.8rem;
-    }
-  }
-
-  .hero-stat {
+  .stat-tile {
     display: flex;
     flex-direction: column;
-    gap: 0.32rem;
-    min-inline-size: 8.6rem;
-  }
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: clamp(0.85rem, 1.8dvh, 1.15rem) clamp(1rem, 1.8vw, 1.25rem) 0.7rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(155deg, rgba(16, 35, 76, 0.82) 0%, rgba(6, 15, 36, 0.88) 100%);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-inline-start: 3.5px solid rgba(56, 189, 248, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 32px -18px rgba(0, 0, 0, 0.85);
 
-  .hero-stat__num-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
+    &.is-met {
+      border-color: rgba(52, 211, 153, 0.45);
+      border-inline-start-color: var(--wildcat-emerald);
+    }
 
-    strong {
-      font-family: var(--font-display);
-      font-size: clamp(3.3rem, 2.4rem + 2.5vw, 4.45rem);
-      line-height: 0.88;
-      color: #ffffff;
+    &.is-close {
+      border-inline-start-color: var(--wildcat-gold);
+    }
+
+    &.is-over {
+      border-inline-start-color: #fb923c;
     }
   }
 
-  .hero-stat__vs {
+  /* Top row: BIG STAT NAME (left) + BIG PER-GAME AVG (right) */
+  .stat-tile__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .stat-tile__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.15rem + 0.85vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: #f1f5f9;
+    margin: 0;
+  }
+
+  .stat-tile__val-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .stat-tile__val {
+    font-family: var(--font-display);
+    font-size: clamp(2.55rem, 2rem + 1.5vw, 3.35rem);
+    font-weight: 700;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    text-shadow: 0 2px 16px rgba(56, 189, 248, 0.24);
+  }
+
+  .stat-tile__unit {
     font-family: var(--font-mono);
-    font-size: 0.88rem;
-    font-weight: 800;
+    font-size: 0.68rem;
+    font-weight: 700;
     color: var(--text-muted);
   }
 
-  .delta-tag {
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 0.16rem 0.52rem;
-    border-radius: 0.4rem;
-    background: rgba(251, 191, 36, 0.16);
-    color: var(--wildcat-gold);
-    border: 1px solid rgba(251, 191, 36, 0.36);
-
-    &.is-met {
-      background: rgba(52, 211, 153, 0.18);
-      color: var(--wildcat-emerald);
-      border-color: rgba(52, 211, 153, 0.48);
-    }
-  }
-
-  .hero-visual {
+  /* Middle: Goal Progress Bar */
+  .stat-tile__bar-wrap {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    min-inline-size: 0;
-  }
-
-  /* Chunky Stadium LED Bar (Rebounds & 4 Goal Chase Cards) */
-  .led-meter-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
+    gap: 0.32rem;
   }
 
   .led-meter {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 4px;
-    block-size: 1.05rem;
-    position: relative;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0.26rem;
+    block-size: 0.68rem;
   }
 
   .led-seg {
-    border-radius: 0.24rem;
+    border-radius: 0.2rem;
     background: rgba(148, 163, 184, 0.14);
     border: 1px solid rgba(148, 163, 184, 0.12);
-    transition: background-color 0.28s ease, box-shadow 0.28s ease;
+    position: relative;
 
     &.is-lit {
       background: linear-gradient(180deg, #60a5fa, #1d74f5);
-      border-color: rgba(125, 211, 252, 0.55);
-      box-shadow: 0 0 10px -2px rgba(56, 189, 248, 0.65);
+      border-color: rgba(96, 165, 250, 0.7);
+      box-shadow: 0 0 8px rgba(29, 116, 245, 0.45);
     }
 
     &.is-lit-gold {
       background: linear-gradient(180deg, #fde047, #f59e0b);
-      border-color: rgba(254, 240, 138, 0.65);
-      box-shadow: 0 0 10px -2px rgba(251, 191, 36, 0.7);
+      border-color: rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
     }
 
     &.is-lit-met {
       background: linear-gradient(180deg, #6ee7b7, #10b981);
-      border-color: rgba(167, 243, 208, 0.7);
-      box-shadow: 0 0 12px -2px rgba(52, 211, 153, 0.8);
-    }
-
-    &.is-goal-line {
-      border-inline-end: 2px solid #ffffff;
+      border-color: rgba(110, 231, 183, 0.8);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
     }
   }
 
-  .led-meter__axis {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-
-    .axis-goal {
-      color: #ffffff;
-      font-weight: 800;
-    }
-  }
-
-  /* Rebound Off/Def mini split */
-  .reb-split {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .reb-split__nums {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-
-    strong {
-      color: #ffffff;
-      margin-inline-start: 0.2rem;
-    }
-  }
-
-  .dot {
-    display: inline-block;
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: 50%;
-    margin-inline-end: 0.3rem;
-  }
-
-  .dot--off { background: var(--alcott-cyan); }
-  .dot--def { background: var(--alcott-electric); }
-
-  .reb-split__bar {
-    display: flex;
-    block-size: 0.44rem;
-    border-radius: 999px;
-    overflow: clip;
-    background: rgba(148, 163, 184, 0.16);
-  }
-
-  .reb-split__off { background: var(--alcott-cyan); }
-  .reb-split__def { background: var(--alcott-electric); }
-
-  /* Turnovers Safe-Zone vs Danger-Zone Meter */
-  .tov-zone {
-    display: flex;
-    flex-direction: column;
-    gap: 0.38rem;
-  }
-
-  .tov-zone__labels {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-  }
-
-  .tov-zone__safe { color: var(--wildcat-emerald); }
-  .tov-zone__danger { color: var(--wildcat-gold); }
-
-  .tov-zone__track {
+  /* Turnovers safe-zone bar */
+  .tov-track {
     position: relative;
-    block-size: 1.2rem;
-    border-radius: 0.4rem;
-    background: rgba(251, 113, 133, 0.14);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    block-size: 0.68rem;
+    border-radius: 0.25rem;
+    background: rgba(148, 163, 184, 0.14);
     overflow: hidden;
   }
 
-  .tov-zone__safe-bg {
+  .tov-track__safe {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 55.5%;
-    background: rgba(52, 211, 153, 0.14);
+    background: rgba(52, 211, 153, 0.16);
   }
 
-  .tov-zone__fill {
-    position: relative;
-    block-size: 100%;
-    inline-size: 0;
-    border-radius: 0.3rem 0 0 0.3rem;
-    background: linear-gradient(90deg var(--in-oklab), var(--wildcat-emerald) 0%, var(--wildcat-gold) 78%, var(--wildcat-red) 100%);
-    transition: inline-size 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .tov-track__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    background: linear-gradient(90deg, #34d399 0%, #fbbf24 72%, #fb7185 100%);
+    border-radius: 0.25rem;
   }
 
-  .tov-zone__limit {
+  .tov-track__limit {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 55.5%;
-    inline-size: 3px;
+    inline-size: 2.5px;
     background: #ffffff;
-    box-shadow: 0 0 10px #ffffff;
+    box-shadow: 0 0 6px #ffffff;
   }
 
-  .tov-zone__marker {
-    position: absolute;
-    inset-block: 2px;
-    inline-size: 4px;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow: 0 0 12px #ffffff;
-    transition: inset-inline-start 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  /* ---------- ROW 2: 4 GOAL CHASE CARDS (POINTS, ASSISTS, STEALS, PUTBACKS) ---------- */
-  .goal-chase-section {
-    min-block-size: 0;
+  .stat-tile__subrow {
     display: flex;
-  }
-
-  .goal-chase-grid {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.7rem, 1.4vw, 1rem);
-  }
-
-  @media (max-width: 1020px) {
-    .goal-chase-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 540px) {
-    .goal-chase-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .goal-card {
-    --card-accent: var(--alcott-cyan);
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
-    gap: 0.55rem;
-    padding: clamp(0.85rem, 1.6dvh, 1.15rem) 1.1rem;
-    border-radius: 1rem;
-    background:
-      radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--card-accent) 18%, transparent), transparent 60%),
-      rgba(5, 13, 30, 0.68);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-block-start: 3px solid var(--card-accent);
-    transition: translate 0.16s ease, border-color 0.16s ease;
-
-    &:hover {
-      translate: 0 -2px;
-      border-color: color-mix(in oklab, var(--card-accent) 62%, transparent);
-    }
-
-    &.is-met {
-      --card-accent: var(--wildcat-emerald);
-    }
-
-    &.is-close {
-      --card-accent: var(--wildcat-gold);
-    }
-  }
-
-  .goal-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-  }
-
-  .goal-card__title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-  }
-
-  .goal-card__target {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 0.16rem 0.54rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid color-mix(in oklab, var(--card-accent) 45%, transparent);
-    color: var(--card-accent);
-  }
-
-  .goal-card__nums {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .goal-card__actual {
-    display: flex;
-    align-items: baseline;
-    gap: 0.32rem;
-
-    strong {
-      font-family: var(--font-display);
-      font-size: clamp(2.55rem, 1.8rem + 1.6vw, 3.35rem);
-      line-height: 0.9;
-      color: #ffffff;
-    }
-
-    span {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-  }
-
-  .goal-card__pct {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: var(--card-accent);
-  }
-
-  .goal-card .led-meter {
-    block-size: 0.78rem;
-    gap: 3px;
-  }
-
-  .goal-card__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: var(--text-muted);
 
     strong {
-      color: var(--card-accent);
+      color: #cbd5e1;
     }
   }
 
-  /* ---------- ROW 3: 4 PURE TRACKED AVERAGES (NO GOALS) ---------- */
+  /* Footer: GOAL pinned at bottom (100% consistent with Game Day Team Stats) */
+  .stat-tile__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid rgba(148, 163, 184, 0.14);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .stat-tile__delta {
+    color: var(--alcott-cyan);
+
+    &.is-met { color: var(--wildcat-emerald); }
+    &.is-close { color: var(--wildcat-gold); }
+    &.is-over { color: #fb923c; }
+  }
+
+  /* ---------- BOTTOM 4 TRACKED AVERAGES ---------- */
   .tracked-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.7rem, 1.4vw, 1rem);
+    gap: clamp(0.6rem, 1.3vw, 0.9rem);
   }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 960px) {
     .tracked-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 520px) {
     .tracked-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .tracked-card {
-    display: flex;
+  .tracked-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: clamp(0.7rem, 1.35dvh, 0.95rem) 1.1rem;
-    border-radius: 0.9rem;
-    background: rgba(4, 11, 26, 0.64);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    transition: border-color 0.16s ease;
+    column-gap: 0.65rem;
+    row-gap: 0.42rem;
+    padding: 0.72rem 1rem 0.58rem;
+    border-radius: 0.8rem;
+    background: linear-gradient(155deg, rgba(14, 30, 66, 0.78) 0%, rgba(5, 12, 29, 0.85) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-inline-start: 3px solid rgba(148, 163, 184, 0.35);
 
-    &:hover {
-      border-color: rgba(56, 189, 248, 0.42);
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.12rem, 0.95rem + 0.55vw, 1.38rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      color: #e2e8f0;
+      margin: 0;
     }
-  }
 
-  .tracked-card__meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-  }
+    strong {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 1.65rem + 1vw, 2.55rem);
+      font-weight: 700;
+      line-height: 0.92;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      justify-self: end;
+    }
 
-  .tracked-card__label {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-  }
-
-  .tracked-card__sub {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .tracked-card__val {
-    font-family: var(--font-display);
-    font-size: clamp(1.95rem, 1.4rem + 1.1vw, 2.55rem);
-    line-height: 0.95;
-    color: #ffffff;
-    white-space: nowrap;
-
-    small {
+    em {
+      grid-column: 1 / -1;
+      font-style: normal;
       font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--alcott-cyan);
-      margin-inline-start: 0.22rem;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      padding-block-start: 0.38rem;
+      border-block-start: 1px solid rgba(148, 163, 184, 0.12);
     }
   }
 }

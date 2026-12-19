@@ -1,90 +1,20 @@
 // ============================================================================
-// TEAM STATS — PERFORMANCE VS. TEAM GOALS + TRACKED AVERAGES
-// 6 Goals: Rebounds (20+), Turnovers (<10), Points (40+), Assists (16+),
-//          Steals (10+), Putbacks (8+)
-// 4 Tracked Averages (no goals): Paint Points, FG%, FT%, Fouls
+// TEAM STATS — PER-GAME AVERAGES VS. GOALS (UNIFIED BROADCAST TILES)
 // ============================================================================
-
-const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const HERO_GOALS = {
-  reb: 20,
-  tov: 10 // strictly less than 10
-};
-
-const CHASE_GOALS = [
-  { key: "pts", label: "Points", icon: "🏀", goal: 40, unit: "/ G", get: (g) => g.pts },
-  { key: "ast", label: "Assists", icon: "🤝", goal: 16, unit: "/ G", get: (g) => g.ast },
-  { key: "stl", label: "Steals", icon: "⚡", goal: 10, unit: "/ G", get: (g) => g.stl },
-  { key: "putbacks", label: "Putbacks", icon: "🔁", goal: 8, unit: "/ G", get: (g) => g.putbacks }
-];
-
-const TRACKED_ONLY = [
-  {
-    key: "pip",
-    label: "Points in Paint",
-    unit: "/ G",
-    format: (games) => avgOf(games, (g) => g.pip).toFixed(1),
-    sub: (games) => `TEAM AVERAGE`
-  },
-  {
-    key: "fgp",
-    label: "Field Goal %",
-    unit: "%",
-    format: (_, season) => pct(season.fgm, season.fga).toFixed(0),
-    sub: (_, season) => `${season.fgm}-${season.fga} FG`
-  },
-  {
-    key: "ftp",
-    label: "Free Throw %",
-    unit: "%",
-    format: (_, season) => pct(season.ftm, season.fta).toFixed(0),
-    sub: (_, season) => `${season.ftm}-${season.fta} FT`
-  },
-  {
-    key: "fouls",
-    label: "Fouls",
-    unit: "/ G",
-    format: (games) => avgOf(games, (g) => g.fouls).toFixed(1),
-    sub: () => `PER GAME AVG`
-  }
-];
 
 function avgOf(games, getter) {
   return games.length ? games.reduce((s, g) => s + getter(g), 0) / games.length : 0;
 }
 
-function countUp(el, value, decimals = 1) {
-  const final = value.toFixed(decimals);
-  if (REDUCED_MOTION) {
-    el.textContent = final;
-    return;
-  }
-  const start = performance.now();
-  const dur = 700;
-  const tick = (now) => {
-    const p = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = (value * eased).toFixed(decimals);
-    if (p < 1) requestAnimationFrame(tick);
-    else el.textContent = final;
-  };
-  requestAnimationFrame(tick);
-}
-
-// Build a 12-block stadium LED meter showing progress toward a goal
-function buildLedSegments(ratio, met, goalSegmentIdx = -1) {
+function buildLedSegments(ratio, met) {
   const total = 12;
-  const litCount = Math.min(total, Math.max(1, Math.round(ratio * total)));
+  const lit = Math.min(total, Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * total)));
   const isClose = !met && ratio >= 0.8;
   let html = "";
   for (let i = 0; i < total; i++) {
-    const classes = ["led-seg"];
-    if (i < litCount) {
-      classes.push(met ? "is-lit-met" : isClose ? "is-lit-gold" : "is-lit");
-    }
-    if (i === goalSegmentIdx) classes.push("is-goal-line");
-    html += `<span class="${classes.join(" ")}"></span>`;
+    const cls = ["led-seg"];
+    if (i < lit) cls.push(met ? "is-lit-met" : isClose ? "is-lit-gold" : "is-lit");
+    html += `<span class="${cls.join(" ")}"></span>`;
   }
   return html;
 }
@@ -94,150 +24,155 @@ document.addEventListener("DOMContentLoaded", async () => {
   const games = teamGameTotals(stats);
   const season = sumLines(stats.games.flatMap((g) => g.players));
 
-  const goalStates = [];
-
-  // 1. Hero Goals: Rebounds & Turnovers
-  const rebMet = renderRebounds(games);
-  const tovMet = renderTurnovers(games);
-  goalStates.push({ label: "Rebounds", met: rebMet }, { label: "Turnovers", met: tovMet });
-
-  // 2. 4 Goal Chase Cards
-  const chaseStates = renderChaseGoals(games);
-  goalStates.push(...chaseStates);
-
-  // 3. Top Bar (Record + Goals Hit LED Scoreboard)
-  renderTopBar(games, goalStates);
-
-  // 4. 4 Pure Tracked Averages (no goals)
-  renderTrackedOnly(games, season);
-});
-
-function renderTopBar(games, goalStates) {
-  const wins = games.filter((g) => g.pts > g.oppPts).length;
-  const losses = games.length - wins;
-  document.getElementById("chipRecord").textContent = `${wins}–${losses}`;
-
-  const hitCount = goalStates.filter((g) => g.met).length;
-  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${goalStates.length}`;
-  document.getElementById("goalsPips").innerHTML = goalStates
-    .map((g) => `<span class="goal-pip ${g.met ? "is-hit" : ""}" title="${g.label}: ${g.met ? "Goal Hit" : "Chasing"}"></span>`)
-    .join("");
-}
-
-function renderRebounds(games) {
   const rebAvg = avgOf(games, (g) => g.reb);
   const orebAvg = avgOf(games, (g) => g.oreb);
   const drebAvg = avgOf(games, (g) => g.dreb);
-  const met = rebAvg >= HERO_GOALS.reb;
-
-  countUp(document.getElementById("rebAvg"), rebAvg);
-  document.getElementById("orebAvg").textContent = orebAvg.toFixed(1);
-  document.getElementById("drebAvg").textContent = drebAvg.toFixed(1);
-  document.getElementById("rebSplitOff").style.flex = `${orebAvg} 0 0`;
-  document.getElementById("rebSplitDef").style.flex = `${drebAvg} 0 0`;
-
-  const card = document.getElementById("cardReb");
-  const badge = document.getElementById("rebGoalBadge");
-  const delta = document.getElementById("rebDelta");
-
-  card.classList.toggle("is-met", met);
-  if (met) {
-    badge.textContent = "✓ GOAL HIT · 20+";
-    badge.classList.add("is-met");
-    delta.textContent = `+${(rebAvg - HERO_GOALS.reb).toFixed(1)} ABOVE GOAL`;
-    delta.classList.add("is-met");
-  } else {
-    badge.textContent = "GOAL 20+";
-    delta.textContent = `${(HERO_GOALS.reb - rebAvg).toFixed(1)} TO GOAL`;
-  }
-
-  // Scale 0..25 where segment 9 (10th block = 83%) is the 20-rebound goal line
-  const ratio = Math.min(1, rebAvg / 25);
-  document.getElementById("rebLedMeter").innerHTML = buildLedSegments(ratio, met, 9);
-  return met;
-}
-
-function renderTurnovers(games) {
   const tovAvg = avgOf(games, (g) => g.tov);
-  const met = tovAvg < HERO_GOALS.tov;
+  const ptsAvg = avgOf(games, (g) => g.pts);
+  const astAvg = avgOf(games, (g) => g.ast);
+  const stlAvg = avgOf(games, (g) => g.stl);
+  const putAvg = avgOf(games, (g) => g.putbacks);
 
-  countUp(document.getElementById("tovAvg"), tovAvg);
+  const tiles = [
+    {
+      label: "REBOUNDS",
+      val: rebAvg,
+      goal: 20,
+      goalText: "GOAL 20+",
+      met: rebAvg >= 20,
+      ratio: Math.min(1, rebAvg / 20),
+      delta: rebAvg >= 20 ? `✓ +${(rebAvg - 20).toFixed(1)} ABOVE` : `${(20 - rebAvg).toFixed(1)} TO GOAL`,
+      subLeft: `OFF <strong>${orebAvg.toFixed(1)}</strong> · DEF <strong>${drebAvg.toFixed(1)}</strong>`,
+      subRight: `${Math.min(100, Math.round((rebAvg / 20) * 100))}%`
+    },
+    {
+      label: "TURNOVERS",
+      val: tovAvg,
+      goal: 10,
+      isLowerBetter: true,
+      goalText: "GOAL <10",
+      met: tovAvg < 10,
+      ratio: Math.min(1, tovAvg / 18),
+      delta: tovAvg < 10 ? `✓ ${(10 - tovAvg).toFixed(1)} UNDER` : `${(tovAvg - 9.9).toFixed(1)} TO CUT`,
+      subLeft: "SAFE ZONE (0–9)",
+      subRight: "LIMIT 10"
+    },
+    {
+      label: "POINTS",
+      val: ptsAvg,
+      goal: 40,
+      goalText: "GOAL 40+",
+      met: ptsAvg >= 40,
+      ratio: Math.min(1, ptsAvg / 40),
+      delta: ptsAvg >= 40 ? `✓ +${(ptsAvg - 40).toFixed(1)} ABOVE` : `${(40 - ptsAvg).toFixed(1)} TO GOAL`,
+      subLeft: "PER GAME AVG",
+      subRight: `${Math.min(100, Math.round((ptsAvg / 40) * 100))}%`
+    },
+    {
+      label: "ASSISTS",
+      val: astAvg,
+      goal: 16,
+      goalText: "GOAL 16+",
+      met: astAvg >= 16,
+      ratio: Math.min(1, astAvg / 16),
+      delta: astAvg >= 16 ? `✓ +${(astAvg - 16).toFixed(1)} ABOVE` : `${(16 - astAvg).toFixed(1)} TO GOAL`,
+      subLeft: "PER GAME AVG",
+      subRight: `${Math.min(100, Math.round((astAvg / 16) * 100))}%`
+    },
+    {
+      label: "STEALS",
+      val: stlAvg,
+      goal: 10,
+      goalText: "GOAL 10+",
+      met: stlAvg >= 10,
+      ratio: Math.min(1, stlAvg / 10),
+      delta: stlAvg >= 10 ? `✓ +${(stlAvg - 10).toFixed(1)} ABOVE` : `${(10 - stlAvg).toFixed(1)} TO GOAL`,
+      subLeft: "PER GAME AVG",
+      subRight: `${Math.min(100, Math.round((stlAvg / 10) * 100))}%`
+    },
+    {
+      label: "PUTBACKS",
+      val: putAvg,
+      goal: 8,
+      goalText: "GOAL 8+",
+      met: putAvg >= 8,
+      ratio: Math.min(1, putAvg / 8),
+      delta: putAvg >= 8 ? `✓ +${(putAvg - 8).toFixed(1)} ABOVE` : `${(8 - putAvg).toFixed(1)} TO GOAL`,
+      subLeft: "PER GAME AVG",
+      subRight: `${Math.min(100, Math.round((putAvg / 8) * 100))}%`
+    }
+  ];
 
-  const card = document.getElementById("cardTov");
-  const badge = document.getElementById("tovGoalBadge");
-  const delta = document.getElementById("tovDelta");
+  // Top bar
+  const wins = games.filter((g) => g.pts > g.oppPts).length;
+  document.getElementById("chipRecord").textContent = `${wins}–${games.length - wins}`;
+  const hitCount = tiles.filter((t) => t.met).length;
+  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${tiles.length}`;
+  document.getElementById("goalsPips").innerHTML = tiles
+    .map((t) => `<span class="goal-pip ${t.met ? "is-hit" : ""}" title="${t.label}"></span>`)
+    .join("");
 
-  card.classList.toggle("is-met", met);
-  if (met) {
-    badge.textContent = "✓ GOAL HIT · <10";
-    badge.classList.add("is-met");
-    delta.textContent = `${(HERO_GOALS.tov - tovAvg).toFixed(1)} UNDER LIMIT`;
-    delta.classList.add("is-met");
-  } else {
-    badge.textContent = "GOAL < 10";
-    delta.textContent = `${(tovAvg - 9.9).toFixed(1)} TO CUT`;
-  }
+  // Render 6 unified goal tiles
+  document.getElementById("goalTilesGrid").innerHTML = tiles
+    .map((t) => {
+      const stateCls = t.met
+        ? "is-met"
+        : t.isLowerBetter
+          ? "is-over"
+          : t.ratio >= 0.8
+            ? "is-close"
+            : "";
 
-  const posPct = Math.min(98, Math.max(4, (tovAvg / 18) * 100));
-  requestAnimationFrame(() => {
-    document.getElementById("tovGaugeFill").style.inlineSize = `${posPct}%`;
-    document.getElementById("tovMarker").style.insetInlineStart = `calc(${posPct}% - 2px)`;
-  });
-  return met;
-}
+      const barHtml = t.isLowerBetter
+        ? `<div class="tov-track" aria-hidden="true">
+             <div class="tov-track__safe"></div>
+             <div class="tov-track__fill" style="inline-size:${Math.round(t.ratio * 100)}%"></div>
+             <div class="tov-track__limit"></div>
+           </div>`
+        : `<div class="led-meter" aria-hidden="true">${buildLedSegments(t.ratio, t.met)}</div>`;
 
-function renderChaseGoals(games) {
-  const grid = document.getElementById("goalChaseGrid");
-  grid.innerHTML = "";
-  const states = [];
+      return `
+        <article class="stat-tile ${stateCls}">
+          <div class="stat-tile__top">
+            <h2 class="stat-tile__name">${t.label}</h2>
+            <div class="stat-tile__val-wrap">
+              <strong class="stat-tile__val">${t.val.toFixed(1)}</strong>
+              <span class="stat-tile__unit">/G</span>
+            </div>
+          </div>
 
-  CHASE_GOALS.forEach((item) => {
-    const val = avgOf(games, item.get);
-    const ratio = val / item.goal;
-    const met = val >= item.goal;
-    const isClose = !met && ratio >= 0.8;
-    const pctNum = Math.round(ratio * 100);
-    const statusText = met
-      ? `+${(val - item.goal).toFixed(1)} ABOVE GOAL`
-      : `${(item.goal - val).toFixed(1)} TO GOAL`;
+          <div class="stat-tile__bar-wrap">
+            ${barHtml}
+            <div class="stat-tile__subrow">
+              <span>${t.subLeft}</span>
+              <span>${t.subRight}</span>
+            </div>
+          </div>
 
-    states.push({ label: item.label, met });
+          <footer class="stat-tile__foot">
+            <span>${t.goalText}</span>
+            <span class="stat-tile__delta ${stateCls}">${t.delta}</span>
+          </footer>
+        </article>`;
+    })
+    .join("");
 
-    const card = document.createElement("article");
-    card.className = `goal-card ${met ? "is-met" : isClose ? "is-close" : ""}`;
-    card.innerHTML = `
-      <div class="goal-card__top">
-        <span class="goal-card__title"><span aria-hidden="true">${item.icon}</span>${item.label}</span>
-        <span class="goal-card__target">${met ? "✓ HIT" : `GOAL ${item.goal}+`}</span>
-      </div>
-      <div class="goal-card__nums">
-        <div class="goal-card__actual">
-          <strong>${val.toFixed(1)}</strong>
-          <span>/ ${item.goal}</span>
-        </div>
-        <span class="goal-card__pct">${pctNum}%</span>
-      </div>
-      <div class="led-meter" aria-hidden="true">${buildLedSegments(Math.min(1, ratio), met)}</div>
-      <div class="goal-card__foot">
-        <span>PER GAME AVG</span>
-        <strong>${statusText}</strong>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
+  // Render 4 secondary tracked averages
+  const tracked = [
+    { label: "POINTS IN PAINT", val: avgOf(games, (g) => g.pip).toFixed(1), foot: "PER GAME AVG" },
+    { label: "FIELD GOAL %", val: `${pct(season.fgm, season.fga).toFixed(0)}%`, foot: `${season.fgm}–${season.fga} FG` },
+    { label: "FREE THROW %", val: `${pct(season.ftm, season.fta).toFixed(0)}%`, foot: `${season.ftm}–${season.fta} FT` },
+    { label: "FOULS", val: avgOf(games, (g) => g.fouls).toFixed(1), foot: "PER GAME AVG" }
+  ];
 
-  return states;
-}
-
-function renderTrackedOnly(games, season) {
-  const grid = document.getElementById("trackedGrid");
-  grid.innerHTML = TRACKED_ONLY.map((item) => `
-    <article class="tracked-card">
-      <div class="tracked-card__meta">
-        <span class="tracked-card__label">${item.label}</span>
-        <span class="tracked-card__sub">${item.sub(games, season)}</span>
-      </div>
-      <span class="tracked-card__val">${item.format(games, season)}<small>${item.unit}</small></span>
-    </article>
-  `).join("");
-}
+  document.getElementById("trackedGrid").innerHTML = tracked
+    .map(
+      (t) => `
+      <article class="tracked-tile">
+        <h2>${t.label}</h2>
+        <strong>${t.val}</strong>
+        <em>${t.foot}</em>
+      </article>`
+    )
+    .join("");
+});
