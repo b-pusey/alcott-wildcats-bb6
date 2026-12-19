@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Matchup — Alcott Wildcats 2026–27</title>
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="game-body" id="gameBody">
+  <!-- FULL-BLEED SPLIT-COLOR MASCOT BACKDROP -->
+  <div class="split-bg" aria-hidden="true">
+    <div class="split-bg__half split-bg__half--alcott">
+      <img src="assets/wildcat-mascot.png" alt="" class="split-bg__wm split-bg__wm--left">
+    </div>
+    <div class="split-bg__half split-bg__half--opp">
+      <div class="split-bg__wm split-bg__wm--right" id="oppBgWatermark"></div>
+    </div>
+    <div class="split-bg__seam"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link" aria-current="page">Schedule</a>
+        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="game-main" id="gameStage">
+    <!-- TOP BAR: BACK + PRACTICAL GAME META + QUICK PREV/NEXT -->
+    <div class="game-topbar">
+      <a href="schedule.html" class="back-link">← SCHEDULE</a>
+
+      <div class="game-meta-bar" aria-label="Game information">
+        <span class="meta-chip meta-chip--num" id="gameEyebrow">GAME 1 / 10</span>
+        <span id="gameDate">—</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <strong id="gameTime">—</strong>
+        <span class="meta-arrive" id="gameArrival"></span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <a id="gameLocationLink" href="#" target="_blank" rel="noopener" class="meta-loc">
+          <span id="gameLocation">—</span><span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="game-nav-pills">
+        <button type="button" class="mini-btn" id="btnPauseMascots" title="Pause mascot animation">Pause</button>
+        <a id="prevGame" class="mini-btn" href="#" aria-label="Previous game">‹ Prev</a>
+        <a id="nextGame" class="mini-btn" href="#" aria-label="Next game">Next ›</a>
+      </div>
+    </div>
+
+    <!-- SPLIT-SCREEN MASCOT FACE-OFF -->
+    <section class="faceoff" aria-labelledby="gameHeading">
+      <h1 id="gameHeading" class="visually-hidden">Alcott Wildcats Matchup</h1>
+
+      <!-- LEFT SIDE: ALCOTT WILDCATS -->
+      <div class="faceoff-team faceoff-team--alcott">
+        <div class="mascot-arena mascot-arena--alcott">
+          <div class="mascot-ring" aria-hidden="true"></div>
+          <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats mascot" class="mascot-img" width="160" height="160">
+        </div>
+        <div class="team-title-block">
+          <span class="team-title-block__school">ALCOTT</span>
+          <span class="team-title-block__mascot">WILDCATS</span>
+        </div>
+        <div class="team-score is-hidden" id="alcottScore"></div>
+      </div>
+
+      <!-- CENTER: VS MEDALLION -->
+      <div class="faceoff-center">
+        <span class="faceoff-status" id="gameCountdown">UPCOMING</span>
+        <div class="faceoff-vs" aria-hidden="true">VS</div>
+      </div>
+
+      <!-- RIGHT SIDE: OPPONENT -->
+      <div class="faceoff-team faceoff-team--opp">
+        <div class="team-score is-hidden" id="oppScore"></div>
+        <div class="team-title-block team-title-block--right">
+          <span class="team-title-block__school" id="oppSchool">—</span>
+          <span class="team-title-block__mascot" id="oppMascotName">—</span>
+        </div>
+        <div class="mascot-arena mascot-arena--opp">
+          <div class="mascot-ring mascot-ring--opp" aria-hidden="true"></div>
+          <div id="oppMascotArt" class="mascot-art-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM 2-COLUMN DATA DECK (KEPT WITHIN THE FOLD) -->
+    <div class="game-deck">
+      <!-- LEFT: ROSTER RSVP -->
+      <section class="deck-panel" aria-labelledby="rsvpTitle">
+        <header class="deck-panel__head">
+          <div class="deck-panel__title-row">
+            <h2 id="rsvpTitle" class="deck-panel__title">ROSTER RSVP</h2>
+            <div class="rsvp-inline-counts">
+              <span class="rc rc--in"><strong id="countIn">0</strong> IN</span>
+              <span class="rc rc--out"><strong id="countOut">0</strong> OUT</span>
+              <span class="rc rc--none"><strong id="countNone">0</strong> ?</span>
+            </div>
+          </div>
+          <a href="https://go.teamsnap.com/" target="_blank" rel="noopener" class="panel-link">TeamSnap ↗</a>
+        </header>
+
+        <div class="rsvp-bar" aria-hidden="true">
+          <span class="rsvp-bar__in" id="barIn"></span>
+          <span class="rsvp-bar__out" id="barOut"></span>
+          <span class="rsvp-bar__none" id="barNone"></span>
+        </div>
+
+        <ul class="rsvp-grid" id="rsvpList"></ul>
+      </section>
+
+      <!-- RIGHT: TEAM BOX SCORE (or GAME GOALS if unplayed) -->
+      <section class="deck-panel" aria-labelledby="boxTitle">
+        <header class="deck-panel__head">
+          <h2 id="boxTitle" class="deck-panel__title">TEAM BOX SCORE</h2>
+          <a href="stats.html" class="panel-link" data-feature="stats">Team Stats ›</a>
+        </header>
+
+        <div class="box-grid" id="boxGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/opponents.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

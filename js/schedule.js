@@ -1,0 +1,350 @@
+// ============================================================================
+// SEASON SCHEDULE — ZERO-SCROLL GAME-DAY DECK + FUN MASCOT CALENDAR + RECORDS
+// ============================================================================
+
+const CALENDAR_MONTHS = [
+  { year: 2026, month: 11, label: "Dec 2026" },
+  { year: 2027, month: 0, label: "Jan 2027" },
+  { year: 2027, month: 1, label: "Feb 2027" },
+  { year: 2027, month: 2, label: "Mar 2027" }
+];
+
+const ALCOTT_GYM_MAPS =
+  "https://www.google.com/maps/search/?api=1&query=Alcott+Elementary+School+2625+N+Orchard+St+Chicago+IL";
+
+const state = {
+  games: [],
+  practices: [],
+  allEvents: [],
+  standings: {},
+  filter: "all", // "all" | "game" | "practice"
+  view: "list",
+  calMonthIndex: 1, // Default Calendar to January 2027 (tip-off month!)
+  selectedCalDateKey: null
+};
+
+// Pre-break week (Dec 15 & Dec 18, 2026) + regular season (Jan 5 – Mar 5, 2027, CST)
+function buildSeasonPractices() {
+  const practices = [];
+  const makePractice = (ymd, isTue) => ({
+    id: `practice-${ymd}`,
+    eventType: "practice",
+    start: `${ymd}T${isTue ? "16:15:00" : "15:00:00"}-06:00`,
+    end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
+    shortTime: isTue ? "4:15p" : "3:00p",
+    location: "Alcott Elementary Gym",
+    mapsUrl: ALCOTT_GYM_MAPS
+  });
+
+  practices.push(makePractice("2026-12-15", true));
+  practices.push(makePractice("2026-12-18", false));
+
+  const end = new Date("2027-03-05T12:00:00Z");
+  for (let d = new Date("2027-01-05T12:00:00Z"); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const dow = d.getUTCDay();
+    if (dow !== 2 && dow !== 5) continue;
+    practices.push(makePractice(d.toISOString().slice(0, 10), dow === 2));
+  }
+  return practices;
+}
+
+function teamRecord(school) {
+  return state.standings[school]?.record || "0-0";
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const [schedule, standings] = await Promise.all([
+    loadJSON("data/schedule.json"),
+    loadJSON("data/standings.json").catch(() => ({ teams: {} }))
+  ]);
+
+  state.standings = standings.teams || {};
+  state.games = schedule.games
+    .filter((g) => !g.canceled)
+    .map((g) => ({ ...g, eventType: "game" }))
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
+  state.practices = buildSeasonPractices();
+  state.allEvents = [...state.games, ...state.practices].sort((a, b) => new Date(a.start) - new Date(b.start));
+
+  document.getElementById("countGames").textContent = state.games.length;
+  document.getElementById("countPractices").textContent = state.practices.length;
+
+  // Default calendar month to the next upcoming game's month
+  const upcoming = getNextUpcoming(state.games);
+  if (upcoming) {
+    const key = getChicagoDateKey(upcoming.start);
+    const [y, m] = key.split("-").map(Number);
+    const mIdx = CALENDAR_MONTHS.findIndex((cm) => cm.year === y && cm.month === m - 1);
+    if (mIdx >= 0) state.calMonthIndex = mIdx;
+  }
+
+  updateHeaderCount();
+  renderGamesPanel();
+  renderPracticesPanel();
+  renderCalendar();
+  bindControls();
+});
+
+function getNextUpcoming(list) {
+  const now = new Date();
+  return list.find((ev) => new Date(ev.end) > now) || list[0];
+}
+
+function updateHeaderCount() {
+  const el = document.getElementById("scheduleTotalCount");
+  if (state.filter === "game") el.textContent = `Games ${state.games.length}`;
+  else if (state.filter === "practice") el.textContent = `Practices ${state.practices.length}`;
+  else el.textContent = `All ${state.allEvents.length}`;
+}
+
+function renderGamesPanel() {
+  const container = document.getElementById("gamesList");
+  container.innerHTML = "";
+  const nextGame = getNextUpcoming(state.games);
+
+  state.games.forEach((g) => {
+    const opp = getOpponentMeta(g.opponent);
+    const rec = teamRecord(opp.school);
+    const isNext = nextGame && g.id === nextGame.id;
+    const href = `game.html?id=${g.id}`;
+    const dayStr = fmtDate(g.start, { weekday: "short" }).toUpperCase();
+    const mdStr = fmtDate(g.start, { month: "short", day: "2-digit" }).toUpperCase();
+
+    const row = document.createElement("div");
+    row.className = `game-item ${isNext ? "is-next" : ""}`;
+    row.style.setProperty("--opp", opp.primary);
+    row.setAttribute("role", "listitem");
+
+    row.innerHTML = `
+      <div class="gi-date">
+        <span>${dayStr}</span>
+        <strong>${mdStr}</strong>
+      </div>
+      <div class="gi-mascot" aria-hidden="true">${renderMascotSVG(opp)}</div>
+      <div class="gi-opp">
+        <span class="gi-vs">vs.</span>
+        <a class="gi-name" href="${href}">${escapeHTML(opp.school)}</a>
+        ${g.isScrimmage
+          ? `<span class="gi-record">SCRIMMAGE</span>`
+          : `<span class="gi-record">(${escapeHTML(rec)})</span>`}
+        <span class="gi-mascot-name">${escapeHTML(opp.mascot)}</span>
+        ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
+      </div>
+      <span class="gi-time">${fmtTime(g.start)}</span>
+      <a class="gi-loc" href="${g.mapsUrl}" target="_blank" rel="noopener">${escapeHTML(g.location)} ↗</a>
+      <span class="gi-chev" aria-hidden="true">›</span>`;
+
+    row.addEventListener("click", (e) => {
+      if (!e.target.closest("a")) location.href = href;
+    });
+    container.appendChild(row);
+  });
+
+  // Playoffs TBD row after March 1
+  const playoffs = document.createElement("div");
+  playoffs.className = "game-item game-item--playoffs";
+  playoffs.setAttribute("role", "listitem");
+  playoffs.innerHTML = `
+    <div class="gi-date">
+      <span>POSTSEASON</span>
+      <strong>MAR TBD</strong>
+    </div>
+    <div class="gi-mascot" aria-hidden="true">🏆</div>
+    <div class="gi-opp">
+      <span class="gi-name" style="color: var(--wildcat-gold);">PLAYOFFS</span>
+    </div>
+    <span class="gi-time" style="color: var(--text-muted);">TBD</span>
+    <span class="gi-loc">Matchup &amp; Gym TBD</span>
+    <span></span>`;
+  container.appendChild(playoffs);
+}
+
+function renderPracticesPanel() {
+  const container = document.getElementById("practicesList");
+  container.innerHTML = "";
+  const now = new Date();
+  const nextPractice = getNextUpcoming(state.practices);
+
+  state.practices.forEach((p) => {
+    const isNext = nextPractice && p.id === nextPractice.id;
+    const isPast = new Date(p.end) < now;
+    const dayStr = fmtDate(p.start, { weekday: "short" }).toUpperCase();
+    const mdStr = fmtDate(p.start, { month: "short", day: "2-digit" }).toUpperCase();
+
+    const item = document.createElement("div");
+    item.className = `practice-chip ${isNext ? "is-next-practice" : ""} ${isPast ? "is-past" : ""}`;
+    item.setAttribute("role", "listitem");
+    item.innerHTML = `
+      <div class="pc-date">
+        <span>${dayStr}</span>
+        <strong>${mdStr}</strong>
+      </div>
+      <span class="pc-time">${fmtTime(p.start)}</span>`;
+    container.appendChild(item);
+  });
+}
+
+function renderCalendar() {
+  const tabsEl = document.getElementById("calendarMonthTabs");
+  tabsEl.innerHTML = "";
+
+  CALENDAR_MONTHS.forEach((m, idx) => {
+    const monthGames = state.games.filter((g) => {
+      const k = getChicagoDateKey(g.start);
+      return k.startsWith(`${m.year}-${String(m.month + 1).padStart(2, "0")}`);
+    }).length;
+    const badge = m.month === 2 ? `${monthGames}G + 🏆` : monthGames ? `${monthGames}G` : "2P";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `cal-month-btn ${idx === state.calMonthIndex ? "is-active" : ""}`;
+    btn.innerHTML = `<span>${m.label}</span><small>${badge}</small>`;
+    btn.addEventListener("click", () => {
+      state.calMonthIndex = idx;
+      state.selectedCalDateKey = null;
+      document.getElementById("calendarDayDetail").classList.add("is-hidden");
+      renderCalendar();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const { year, month } = CALENDAR_MONTHS[state.calMonthIndex];
+  const grid = document.getElementById("calendarDaysGrid");
+  grid.innerHTML = "";
+
+  const eventsByDate = new Map();
+  state.allEvents.forEach((ev) => {
+    if (state.filter !== "all" && ev.eventType !== state.filter) return;
+    const key = getChicagoDateKey(ev.start);
+    if (!eventsByDate.has(key)) eventsByDate.set(key, []);
+    eventsByDate.get(key).push(ev);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "cal-cell cal-cell--empty";
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const dayEvents = eventsByDate.get(dateKey) || [];
+    const game = dayEvents.find((e) => e.eventType === "game");
+    const practice = dayEvents.find((e) => e.eventType === "practice");
+    const cell = document.createElement("div");
+    cell.className = `cal-cell ${dayEvents.length ? "cal-cell--interactive" : ""} ${game ? "cal-cell--has-game" : ""} ${practice ? "cal-cell--has-practice" : ""} ${state.selectedCalDateKey === dateKey ? "is-selected" : ""}`;
+
+    let opp = null;
+    if (game) {
+      opp = getOpponentMeta(game.opponent);
+      cell.style.setProperty("--opp", opp.primary);
+      cell.style.setProperty("--opp-accent", opp.accent);
+    }
+
+    let inner = `<div class="cal-cell__head"><span class="cal-cell__num">${d}</span>`;
+    if (opp) {
+      inner += `<div class="cal-cell__mascot" aria-hidden="true">${renderMascotSVG(opp)}</div>`;
+    }
+    inner += `</div>`;
+
+    if (game && opp) {
+      const tag = game.isScrimmage ? "SCRIMMAGE" : `(${teamRecord(opp.school)})`;
+      inner += `<div class="cal-event-game">vs. ${escapeHTML(opp.school)}<em>${escapeHTML(tag)}</em><span>${fmtTime(game.start)} · @ ${escapeHTML(game.location)}</span></div>`;
+    }
+    if (practice) {
+      inner += `<div class="cal-event-practice">🏀 Practice · ${practice.shortTime}</div>`;
+    }
+
+    cell.innerHTML = inner;
+
+    if (dayEvents.length) {
+      cell.addEventListener("click", () => {
+        if (game) {
+          location.href = `game.html?id=${game.id}`;
+          return;
+        }
+        state.selectedCalDateKey = dateKey;
+        renderCalendar();
+        showCalendarDetail(dayEvents);
+      });
+    }
+    grid.appendChild(cell);
+  }
+
+  // Show Playoffs banner in March 2027 tab
+  const detail = document.getElementById("calendarDayDetail");
+  if (month === 2 && state.filter !== "practice" && !state.selectedCalDateKey) {
+    detail.classList.remove("is-hidden");
+    detail.innerHTML = `
+      <div class="cal-playoff-banner" style="inline-size:100%;">
+        <span>🏆 POSTSEASON · MARCH TBD — PLAYOFFS</span>
+        <span>MATCHUP, TIME &amp; GYM TBD</span>
+      </div>`;
+  } else if (!state.selectedCalDateKey) {
+    detail.classList.add("is-hidden");
+  }
+}
+
+function showCalendarDetail(dayEvents) {
+  const detail = document.getElementById("calendarDayDetail");
+  detail.classList.remove("is-hidden");
+  const ev = dayEvents[0];
+  const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
+  detail.innerHTML = `
+    <div>
+      <h3>🏀 PRACTICE</h3>
+      <p>${dateStr} · ${fmtTime(ev.start)}</p>
+    </div>
+    <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${ev.location} ↗</a>`;
+}
+
+function bindControls() {
+  const btnGames = document.getElementById("btnFilterGames");
+  const btnPractices = document.getElementById("btnFilterPractices");
+  const btnClear = document.getElementById("btnClearFilter");
+  const deck = document.getElementById("scheduleListView");
+  const gamesPanel = document.getElementById("gamesPanel");
+  const practicesPanel = document.getElementById("practicesPanel");
+
+  function setFilter(next) {
+    state.filter = state.filter === next ? "all" : next;
+    btnGames.setAttribute("aria-pressed", String(state.filter === "game"));
+    btnPractices.setAttribute("aria-pressed", String(state.filter === "practice"));
+    btnClear.classList.toggle("is-inactive", state.filter === "all");
+
+    deck.dataset.filterState = state.filter;
+    gamesPanel.classList.toggle("is-hidden", state.filter === "practice");
+    practicesPanel.classList.toggle("is-hidden", state.filter === "game");
+
+    state.selectedCalDateKey = null;
+    updateHeaderCount();
+    renderCalendar();
+  }
+
+  btnGames.addEventListener("click", () => setFilter("game"));
+  btnPractices.addEventListener("click", () => setFilter("practice"));
+  const clear = () => state.filter !== "all" && setFilter("all");
+  btnClear.addEventListener("click", clear);
+  btnClear.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      clear();
+    }
+  });
+
+  const calView = document.getElementById("scheduleCalendarView");
+  document.querySelectorAll("[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.view = btn.dataset.view;
+      document.querySelectorAll("[data-view]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      deck.classList.toggle("is-hidden", state.view !== "list");
+      calView.classList.toggle("is-hidden", state.view !== "calendar");
+    });
+  });
+}

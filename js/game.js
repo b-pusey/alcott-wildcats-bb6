@@ -1,0 +1,189 @@
+// ============================================================================
+// GAME DAY ARENA — Split-screen Alcott vs Opponent + Roster RSVP + Team Box Score
+// ============================================================================
+
+const RSVP_ORDER = { in: 0, none: 1, out: 2 };
+const RSVP_LABEL = { in: "IN", out: "OUT", none: "NO REPLY" };
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const [schedule, roster, rsvp, stats, standings] = await Promise.all([
+    loadJSON("data/schedule.json"),
+    loadJSON("data/roster.json"),
+    loadJSON("data/rsvp-sample.json"),
+    loadJSON("data/sample-stats.json"),
+    loadJSON("data/standings.json").catch(() => ({ teams: {} }))
+  ]);
+
+  const games = schedule.games
+    .filter((g) => !g.canceled)
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
+  const id = new URLSearchParams(location.search).get("id");
+  const idx = Math.max(0, games.findIndex((g) => g.id === id));
+  const game = games[idx];
+  const useSample = window.FEATURES ? window.FEATURES.sampleData : true;
+  const gameStats = useSample ? stats.games.find((g) => g.gameId === game.id) : null;
+  const rsvpMap = useSample ? (rsvp.games[game.id] || {}) : {};
+
+  renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
+  renderRsvp(roster.players, rsvpMap);
+  renderBoxScore(gameStats, game);
+  renderPager(games, idx);
+  wireMotionToggle();
+});
+
+function renderMatchup(game, idx, total, gameStats, standings) {
+  const opp = getOpponentMeta(game.opponent);
+  const oppRec = standings[opp.school]?.record || "0-0";
+  const alcottRec = standings.Alcott?.record || "0-0";
+  const body = document.getElementById("gameBody");
+  body.style.setProperty("--opp-primary", opp.primary);
+  body.style.setProperty("--opp-dark", opp.dark);
+  body.style.setProperty("--opp-accent", opp.accent);
+  body.style.setProperty("--opp-glow", opp.glow);
+
+  document.title = `Alcott vs. ${opp.school} ${opp.mascot} — ${game.isScrimmage ? "Scrimmage" : `Game ${idx + 1}`}`;
+  document.getElementById("gameHeading").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
+  document.getElementById("gameEyebrow").textContent = game.isScrimmage ? "SCRIMMAGE" : `GAME ${idx + 1} / ${total}`;
+  document.getElementById("gameDate").textContent = fmtDate(game.start, {
+    weekday: "short",
+    month: "short",
+    day: "numeric"
+  });
+  document.getElementById("gameTime").textContent = fmtTime(game.start);
+  document.getElementById("gameArrival").textContent = `(Arrive ${fmtTime(game.arrival)})`;
+  document.getElementById("gameLocation").textContent = game.location;
+  document.getElementById("gameLocationLink").href = game.mapsUrl;
+
+  document.querySelector(".faceoff-team--alcott .team-title-block__mascot").textContent = `WILDCATS (${alcottRec})`;
+  document.getElementById("oppSchool").textContent = opp.school.toUpperCase();
+  document.getElementById("oppMascotName").textContent = game.isScrimmage
+    ? `${opp.mascot.toUpperCase()} · SCRIMMAGE`
+    : `${opp.mascot.toUpperCase()} (${oppRec})`;
+  document.getElementById("oppMascotArt").innerHTML = renderMascotSVG(opp);
+  document.getElementById("oppBgWatermark").innerHTML = renderMascotSVG(opp);
+
+  const statusEl = document.getElementById("gameCountdown");
+  if (gameStats) {
+    const t = sumLines(gameStats.players);
+    const won = t.pts > gameStats.oppPts;
+    statusEl.textContent = won ? "FINAL · WIN" : "FINAL";
+    const aScore = document.getElementById("alcottScore");
+    const oScore = document.getElementById("oppScore");
+    aScore.textContent = t.pts;
+    oScore.textContent = gameStats.oppPts;
+    aScore.classList.remove("is-hidden");
+    oScore.classList.remove("is-hidden");
+    aScore.classList.toggle("is-winner", won);
+    oScore.classList.toggle("is-winner", !won);
+  } else {
+    statusEl.textContent = formatCountdown(game.start);
+  }
+}
+
+function renderRsvp(players, statusMap) {
+  const rows = players
+    .map((p) => ({ ...p, status: statusMap[p.id] || "none" }))
+    .sort((a, b) => RSVP_ORDER[a.status] - RSVP_ORDER[b.status] || a.number - b.number);
+
+  const counts = { in: 0, out: 0, none: 0 };
+  rows.forEach((r) => counts[r.status]++);
+  document.getElementById("countIn").textContent = counts.in;
+  document.getElementById("countOut").textContent = counts.out;
+  document.getElementById("countNone").textContent = counts.none;
+  ["in", "out", "none"].forEach((k) => {
+    document.getElementById(`bar${k[0].toUpperCase()}${k.slice(1)}`).style.flex = `${counts[k]} 0 0`;
+  });
+
+  document.getElementById("rsvpList").innerHTML = rows
+    .map(
+      (r) => `
+    <li class="rsvp-row rsvp-row--${r.status}">
+      <span class="rsvp-row__num">#${r.number}</span>
+      <span class="rsvp-row__name">${escapeHTML(publicName(r))}</span>
+      <span class="rsvp-pill rsvp-pill--${r.status}">${RSVP_LABEL[r.status]}</span>
+    </li>`
+    )
+    .join("");
+}
+
+function renderBoxScore(gameStats, game) {
+  const titleEl = document.getElementById("boxTitle");
+  const grid = document.getElementById("boxGrid");
+
+  titleEl.textContent = "TEAM BOX SCORE";
+
+  if (!gameStats) {
+    const items = [
+      { label: "REBOUNDS", value: 0, note: "GOAL 20+" },
+      { label: "TURNOVERS", value: 0, note: "GOAL <10" },
+      { label: "ASSISTS", value: 0, note: "GOAL 16+" },
+      { label: "STEALS", value: 0, note: "GOAL 10+" },
+      { label: "PUTBACKS", value: 0, note: "GOAL 8+" },
+      { label: "FG%", value: "0%", note: "0-0" }
+    ];
+    grid.innerHTML = items
+      .map(
+        (i) => `
+      <div class="box-stat">
+        <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
+      </div>`
+      )
+      .join("");
+    return;
+  }
+
+  const t = sumLines(gameStats.players);
+  const rebHit = t.reb >= 20;
+  const tovHit = t.tov < 10;
+  const items = [
+    { label: "REBOUNDS", value: t.reb, note: rebHit ? "✓ GOAL 20+" : "GOAL 20+", cls: rebHit ? "hit" : "miss" },
+    { label: "TURNOVERS", value: t.tov, note: tovHit ? "✓ UNDER 10" : "GOAL <10", cls: tovHit ? "hit" : "miss" },
+    { label: "ASSISTS", value: t.ast, note: "TEAM" },
+    { label: "STEALS", value: t.stl, note: "TEAM" },
+    { label: "PUTBACKS", value: t.putbacks, note: "TEAM" },
+    { label: "FG%", value: `${pct(t.fgm, t.fga).toFixed(0)}%`, note: `${t.fgm}-${t.fga}` }
+  ];
+
+  grid.innerHTML = items
+    .map(
+      (i) => `
+    <div class="box-stat ${i.cls ? `box-stat--${i.cls}` : ""}">
+      <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
+    </div>`
+    )
+    .join("");
+}
+
+function renderPager(games, idx) {
+  const prev = document.getElementById("prevGame");
+  const next = document.getElementById("nextGame");
+  if (idx > 0) {
+    prev.href = `game.html?id=${games[idx - 1].id}`;
+    prev.title = `vs. ${games[idx - 1].opponent}`;
+  } else {
+    prev.classList.add("is-disabled");
+    prev.removeAttribute("href");
+  }
+  if (idx < games.length - 1) {
+    next.href = `game.html?id=${games[idx + 1].id}`;
+    next.title = `vs. ${games[idx + 1].opponent}`;
+  } else {
+    next.classList.add("is-disabled");
+    next.removeAttribute("href");
+  }
+}
+
+function wireMotionToggle() {
+  const btn = document.getElementById("btnPauseMascots");
+  const stage = document.getElementById("gameStage");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    btn.hidden = true;
+    return;
+  }
+  let paused = false;
+  btn.addEventListener("click", () => {
+    paused = !paused;
+    stage.classList.toggle("is-paused", paused);
+    btn.textContent = paused ? "Play" : "Pause";
+  });
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Stats — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball team averages compared against game goals: rebounds, turnovers, points, assists, steals, and putbacks.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/stats.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="stats-body">
+  <!-- DEDICATED TEAM STATS UNIVERSE BACKDROP (Nano Banana hardwood & blueprint studio) -->
+  <div class="stats-universe" aria-hidden="true">
+    <div class="stats-universe__art"></div>
+    <div class="stats-universe__vignette"></div>
+    <div class="stats-universe__grid"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
+        <a href="stats.html" class="site-nav__link" aria-current="page" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="stats-main">
+    <!-- TOP BAR: TITLE + RECORD + TEAM AVERAGES + GOALS HIT LED SCOREBOARD -->
+    <section class="stats-topbar" aria-labelledby="teamStatsTitle">
+      <div class="stats-topbar__left">
+        <h1 id="teamStatsTitle" class="stats-topbar__title">TEAM <span>STATS</span></h1>
+        <span class="stats-pill stats-pill--gold" id="chipRecord">3–2</span>
+        <span class="stats-note">TEAM AVERAGES</span>
+      </div>
+
+      <div class="goals-scoreboard" aria-label="Team goals hit summary">
+        <span class="goals-scoreboard__label">GOALS HIT</span>
+        <strong class="goals-scoreboard__count" id="goalsHitCount">0 / 6</strong>
+        <div class="goals-pips" id="goalsPips" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- HERO GOALS: REBOUNDS (20+) & TURNOVERS (<10) -->
+    <section class="hero-goals" aria-label="Primary Team Goals">
+      <article class="hero-card hero-card--reb" id="cardReb">
+        <header class="hero-card__head">
+          <h2>REBOUNDS</h2>
+          <span class="goal-pill" id="rebGoalBadge">GOAL 20+</span>
+        </header>
+
+        <div class="hero-card__body">
+          <div class="hero-stat">
+            <div class="hero-stat__num-row">
+              <strong id="rebAvg">0.0</strong>
+              <span class="hero-stat__vs">/ 20</span>
+            </div>
+            <span class="delta-tag" id="rebDelta">—</span>
+          </div>
+
+          <div class="hero-visual">
+            <div class="led-meter-wrap">
+              <div class="led-meter" id="rebLedMeter" aria-hidden="true"></div>
+              <div class="led-meter__axis">
+                <span>0</span>
+                <span class="axis-goal">GOAL 20</span>
+                <span>25+</span>
+              </div>
+            </div>
+
+            <div class="reb-split">
+              <div class="reb-split__nums">
+                <span><i class="dot dot--off"></i>OFF <strong id="orebAvg">0.0</strong></span>
+                <span><i class="dot dot--def"></i>DEF <strong id="drebAvg">0.0</strong></span>
+              </div>
+              <div class="reb-split__bar" aria-hidden="true">
+                <span class="reb-split__off" id="rebSplitOff"></span>
+                <span class="reb-split__def" id="rebSplitDef"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="hero-card hero-card--tov" id="cardTov">
+        <header class="hero-card__head">
+          <h2>TURNOVERS</h2>
+          <span class="goal-pill" id="tovGoalBadge">GOAL &lt; 10</span>
+        </header>
+
+        <div class="hero-card__body">
+          <div class="hero-stat">
+            <div class="hero-stat__num-row">
+              <strong id="tovAvg">0.0</strong>
+              <span class="hero-stat__vs">/ &lt;10</span>
+            </div>
+            <span class="delta-tag" id="tovDelta">—</span>
+          </div>
+
+          <div class="hero-visual">
+            <div class="tov-zone">
+              <div class="tov-zone__labels">
+                <span class="tov-zone__safe">SAFE ZONE (0–9)</span>
+                <span class="tov-zone__danger">LIMIT 10</span>
+              </div>
+              <div class="tov-zone__track" aria-hidden="true">
+                <div class="tov-zone__safe-bg"></div>
+                <div class="tov-zone__fill" id="tovGaugeFill"></div>
+                <div class="tov-zone__limit" title="Goal: Under 10"></div>
+                <div class="tov-zone__marker" id="tovMarker"></div>
+              </div>
+              <div class="led-meter__axis">
+                <span>0</span>
+                <span class="axis-goal">UNDER 10</span>
+                <span>18</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4 TEAM GOAL CHASE CARDS (POINTS 40, ASSISTS 16, STEALS 10, PUTBACKS 8) -->
+    <section class="goal-chase-section" aria-label="Game Average Goals">
+      <div class="goal-chase-grid" id="goalChaseGrid"></div>
+    </section>
+
+    <!-- 4 TRACKED AVERAGES (NO GOALS SET: PAINT PTS, FG%, FT%, FOULS) -->
+    <section class="tracked-section" aria-label="Additional Tracked Team Averages">
+      <div class="tracked-grid" id="trackedGrid"></div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/stats.js"></script>
+</body>
+</html>

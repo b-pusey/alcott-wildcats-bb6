@@ -1,0 +1,82 @@
+{
+  "placeholderNumbers": true,
+  "players": [
+    {
+      "id": "adrian-broderick",
+      "first": "Adrian",
+      "last": "Broderick",
+      "number": 1,
+      "role": "Wing"
+    },
+    {
+      "id": "aiden-rachitsky",
+      "first": "Aiden",
+      "last": "Rachitsky",
+      "number": 2,
+      "role": "Shooter"
+    },
+    {
+      "id": "andrey-bozhilov",
+      "first": "Andrey",
+      "last": "Bozhilov",
+      "number": 3,
+      "role": "Wing"
+    },
+    {
+      "id": "athan-toulis",
+      "first": "Athan",
+      "last": "Toulis",
+      "number": 4,
+      "role": "Guard"
+    },
+    {
+      "id": "charles-mickelsen",
+      "first": "Charles",
+      "last": "Mickelsen",
+      "number": 5,
+      "role": "Forward"
+    },
+    {
+      "id": "charlie-omalley",
+      "first": "Charlie",
+      "last": "O'Malley",
+      "number": 6,
+      "role": "Big"
+    },
+    {
+      "id": "guy-van-swearingen",
+      "first": "Guy",
+      "last": "Van Swearingen",
+      "number": 7,
+      "role": "Wing"
+    },
+    {
+      "id": "mason-thessin",
+      "first": "Mason",
+      "last": "Thessin",
+      "number": 8,
+      "role": "Guard"
+    },
+    {
+      "id": "miles-weinstock",
+      "first": "Miles",
+      "last": "Weinstock",
+      "number": 9,
+      "role": "Forward"
+    },
+    {
+      "id": "theo-schroeder",
+      "first": "Theo",
+      "last": "Schroeder",
+      "number": 10,
+      "role": "Guard"
+    },
+    {
+      "id": "thomas-pusey",
+      "first": "Thomas",
+      "last": "Pusey",
+      "number": 11,
+      "role": "Wing"
+    }
+  ]
+}

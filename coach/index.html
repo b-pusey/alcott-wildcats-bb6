@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Coach Hub — Alcott Wildcats</title>
+  <link rel="icon" type="image/png" href="../assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/coach.css">
+</head>
+<body>
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="arena-backdrop__glow"></div>
+    <img src="../assets/wildcat-mascot.png" alt="" class="arena-backdrop__watermark">
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="../index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="../assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Coach">
+        <span class="coach-badge">COACH ONLY</span>
+        <a href="#tracker" class="site-nav__link">Players</a>
+        <a href="#plan" class="site-nav__link">Practice</a>
+        <a href="#film" class="site-nav__link">Film</a>
+        <a href="../playbook.html" class="site-nav__link">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="coach-hero">
+      <h1 class="coach-hero__title">COACH <span>HUB</span></h1>
+    </section>
+
+    <!-- PLAYER TRACKER -->
+    <section id="tracker" class="coach-section" aria-labelledby="trackerTitle">
+      <div class="section-head">
+        <h2 id="trackerTitle" class="section-title">PLAYER TRACKER</h2>
+        <p class="section-note">Per game · tap a column to sort or a player to open his card.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="tracker">
+          <thead id="trackerHead"></thead>
+          <tbody id="trackerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRACTICE PLAN -->
+    <section id="plan" class="coach-section" aria-labelledby="planTitle">
+      <div class="section-head">
+        <h2 id="planTitle" class="section-title">PRACTICE PLAN</h2>
+        <div class="plan-total">
+          <strong id="planMinutes">0</strong><span>MIN</span>
+          <button type="button" class="clear-link" id="btnClearPlan">Clear</button>
+        </div>
+      </div>
+      <div class="plan-timeline" id="planTimeline" aria-hidden="true"></div>
+      <ol class="plan-list" id="planList"></ol>
+      <p class="plan-empty" id="planEmpty">Add drills from the library below.</p>
+    </section>
+
+    <!-- DRILL LIBRARY -->
+    <section id="drills" class="coach-section" aria-labelledby="drillsTitle">
+      <div class="section-head">
+        <h2 id="drillsTitle" class="section-title">DRILLS</h2>
+        <div class="filter-row" role="group" aria-label="Filter drills" id="drillFilters"></div>
+      </div>
+      <div class="drill-grid" id="drillGrid"></div>
+    </section>
+
+    <!-- FILM ROOM -->
+    <section id="film" class="coach-section" aria-labelledby="filmTitle">
+      <div class="section-head">
+        <h2 id="filmTitle" class="section-title">FILM</h2>
+      </div>
+      <div class="film-grid" id="filmGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>COACH HUB · NOT LINKED FROM THE PUBLIC SITE</span>
+      <span>ALCOTT WILDCATS 2026–27</span>
+    </div>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/coach.js"></script>
+</body>
+</html>

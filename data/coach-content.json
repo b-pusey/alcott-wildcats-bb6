@@ -1,0 +1,34 @@
+{
+  "drills": [
+    { "id": "boxout-circle", "cat": "Rebounding", "name": "1-on-1 Box-Out Circle", "min": 2, "purpose": "Find, hit, hold your man. Ball in the middle of the circle — keep him off it for 3 seconds." },
+    { "id": "boxout-3v3", "cat": "Rebounding", "name": "3-on-3 Box-Out (coach shoots)", "min": 4, "purpose": "Team rebounding after every shot. Offense crashes; defense must box out all 3 before chasing the ball." },
+    { "id": "rebound-outlet", "cat": "Rebounding", "name": "Rebound & Outlet in 2 Seconds", "min": 3, "purpose": "Chin the ball with 2 hands, pivot to the sideline, hit the wing outlet. Starts our break.", "video": "rHht1_oH_ps" },
+    { "id": "partner-pass", "cat": "Ball Security", "name": "Partner Pass on the Move", "min": 3, "purpose": "Hit a cutter in stride — chest, bounce, overhead. Pass to the target hand." },
+    { "id": "monkey-middle", "cat": "Ball Security", "name": "3-on-1 Monkey in the Middle", "min": 3, "purpose": "Pivot and fake to pass against pressure. No lob passes allowed." },
+    { "id": "no-dribble", "cat": "Ball Security", "name": "3-on-3 No Dribble", "min": 5, "purpose": "Forces cutting and moving without the ball. Every turnover = 5 push-ups for the group." },
+    { "id": "dribble-knockout", "cat": "Ball Security", "name": "Dribble Knockout", "min": 3, "purpose": "Protect the ball in traffic — body between defender and ball, eyes up." },
+    { "id": "mikan", "cat": "Finishing", "name": "Mikan Drill", "min": 2, "purpose": "Finish with both hands around the basket. Count makes in 60 seconds." },
+    { "id": "contact-layups", "cat": "Finishing", "name": "Contact Layups (pad bump)", "min": 3, "purpose": "Finish through contact on drives and cuts. Strong 2-foot jump stop, chin the ball." },
+    { "id": "cut-layup", "cat": "Finishing", "name": "Catch on the Cut → Power Dribble → Layup", "min": 4, "purpose": "Exactly what our Pass & Cut creates. Catch, one power dribble, finish." },
+    { "id": "give-go-fill", "cat": "Offense", "name": "5-Player Give-and-Go Fill (5-0)", "min": 5, "purpose": "Our base motion: pass 1 spot away, cut to the rim, fill toward the ball.", "video": "aRzLO-yLdU0", "play": "five-out" },
+    { "id": "lanes-to-spots", "cat": "Offense", "name": "5-0 Lanes to Spots", "min": 3, "purpose": "Rebound → corners, wings, trailer in 4 seconds → first cut.", "video": "rHht1_oH_ps", "play": "transition" },
+    { "id": "zone-shell", "cat": "Offense", "name": "Zone Shell 5-on-5 (Nail touch rule)", "min": 5, "purpose": "Ball must touch the Nail before any shot. Read high-low, kick-out, or shoot.", "video": "pkDz-XjbfKo", "play": "zone" },
+    { "id": "blob-reps", "cat": "Offense", "name": "BLOB Box Reps", "min": 4, "purpose": "Run Box BLOB vs. live defense. Inbounder slaps the ball to start.", "play": "blob" },
+    { "id": "sprint-back", "cat": "Defense", "name": "Sprint Back 3-on-2 → 2-on-1", "min": 5, "purpose": "First back protects the paint, second back stops the ball." },
+    { "id": "closeouts", "cat": "Defense", "name": "Closeout Lines", "min": 2, "purpose": "Choppy feet, high hand, contest without fouling." },
+    { "id": "layup-race", "cat": "Conditioning", "name": "Full-Court Layup Race", "min": 2, "purpose": "Run the floor and finish tired. Team vs. the clock." }
+  ],
+  "videos": [
+    { "ytId": "iPsz0NHXPp8", "type": "short", "system": "5-Out", "title": "5 Out Pass and Cut Tip", "tldr": "Quick tip on cutting and filling in 5-Out." },
+    { "ytId": "aRzLO-yLdU0", "type": "explanation", "system": "5-Out", "title": "5 Out Motion Offense – Intro to Pass and Cut", "tldr": "Our base rules: pass, cut, fill." },
+    { "ytId": "rHht1_oH_ps", "type": "explanation", "system": "5-Out", "title": "How To Run a 5 Out Basketball Motion Offense", "tldr": "Full walkthrough of 5-Out spacing and rules." },
+    { "ytId": "UYR4skSP0hE", "type": "explanation", "system": "4-Out 1-In", "title": "Simple 4 Out 1 In Pass and Cut Offense for Youth Teams", "tldr": "Youth-level 4-Out rules with a post player." },
+    { "ytId": "z7qquK4djos", "type": "explanation", "system": "4-Out 1-In", "title": "Easy Basketball Offense: How to Run 4 Out 1 In", "tldr": "Spacing and where the post goes." },
+    { "ytId": "OhlX8YU6AKs", "type": "short", "system": "UCLA", "title": "UCLA Cut Drill: Face Cuts and Back Door Cut", "tldr": "Pass to wing, cut off the high post, read face vs. backdoor." },
+    { "ytId": "dtC56dJWtdg", "type": "short", "system": "UCLA", "title": "This Simple Cut Creates EASY Buckets", "tldr": "The UCLA cut in under a minute." },
+    { "ytId": "amSxExWFwaY", "type": "explanation", "system": "UCLA", "title": "Swen Nater: Learning the John Wooden/UCLA Offense", "tldr": "Former Wooden player explains the system." },
+    { "ytId": "mYtd7dFQx-I", "type": "short", "system": "2-3 Zone", "title": "How to Beat a 2-3 Zone Defense", "tldr": "Quick hit: attack the zone's soft spots." },
+    { "ytId": "pkDz-XjbfKo", "type": "explanation", "system": "2-3 Zone", "title": "Scoring Against 2-3 Zone Without Running Plays", "tldr": "High post, gap drives, shot fakes.", "start": 258 },
+    { "ytId": "vYCgB6H3xJg", "type": "explanation", "system": "2-3 Zone", "title": "How to Beat a 2-3 Zone Using High-Low Action", "tldr": "Step-by-step high-low vs. the 2-3." }
+  ]
+}

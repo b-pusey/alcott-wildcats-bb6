@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster &amp; Locker Room — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Meet the 2026–27 Alcott Wildcats 6th Grade Boys roster and customize your 3D basketball player kit, kicks, and gear.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/roster.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="roster-body">
+  <!-- ARENA SPLIT BACKDROP (consistent across all Game-Day pages) -->
+  <div class="arena-split" aria-hidden="true">
+    <div class="arena-split__photo"></div>
+    <div class="arena-split__half arena-split__half--left">
+      <img src="assets/wildcat-mascot.png" alt="" class="arena-split__wm">
+    </div>
+    <div class="arena-split__half arena-split__half--right"></div>
+    <div class="arena-split__seam"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="roster.html" class="site-nav__link" aria-current="page" data-feature="roster">Roster</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="roster-main">
+    <!-- LEFT 50%: SQUAD SELECTOR + PLAYER CARD + 2K LOCKER ROOM CUSTOMIZER -->
+    <section class="roster-panel" aria-labelledby="activePlayerName">
+      <!-- 1. SQUAD GRID (all 11 Wildcats in 1 click) -->
+      <div class="squad-block">
+        <div class="squad-block__head">
+          <h2 class="block-kicker">WILDCAT SQUAD <span id="squadCount">11</span></h2>
+          <span class="squad-hint">CLICK ANY PLAYER</span>
+        </div>
+        <div class="squad-grid" id="squadGrid" role="listbox" aria-label="Choose a Wildcat player"></div>
+      </div>
+
+      <!-- 2. ACTIVE PLAYER BANNER -->
+      <div class="player-banner">
+        <div class="player-banner__left">
+          <div class="player-jersey-num" id="activePlayerNum">#1</div>
+          <div class="player-banner__meta">
+            <h1 id="activePlayerName" class="player-banner__name">—</h1>
+            <p class="player-banner__sub">
+              <span class="role-chip" id="activePlayerRole">WING</span>
+              <span class="team-sub">ALCOTT WILDCATS</span>
+            </p>
+          </div>
+        </div>
+        <div class="player-banner__actions">
+          <button type="button" class="action-chip action-chip--gold" id="btnRandomFit" title="Randomize outfit & gear">
+            <span aria-hidden="true">⚡</span> Randomize
+          </button>
+          <button type="button" class="action-chip" id="btnResetFit" title="Reset player fit to default">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 2K LOCKER ROOM GEAR CUSTOMIZER -->
+      <div class="locker-card">
+        <div class="locker-tabs" role="tablist" aria-label="Customize player gear">
+          <button type="button" role="tab" class="locker-tab is-active" data-tab="kit" aria-selected="true">Kit</button>
+          <button type="button" role="tab" class="locker-tab" data-tab="kicks" aria-selected="false">Kicks</button>
+          <button type="button" role="tab" class="locker-tab" data-tab="gear" aria-selected="false">Gear</button>
+          <button type="button" role="tab" class="locker-tab" data-tab="look" aria-selected="false">Look</button>
+        </div>
+
+        <div class="locker-body" id="lockerBody">
+          <!-- Populated dynamically per active tab -->
+        </div>
+
+        <div class="locker-foot">
+          <span id="fitSummary">HOME ROYAL · WILDCAT 1S</span>
+          <span class="locker-saved">SAVED ON DEVICE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT 50%: REAL 3D INTERACTIVE PLAYER ON ARENA PEDESTAL -->
+    <section class="stage-panel" aria-label="3D Player Showcase">
+      <div class="stage-card" id="stageCard">
+        <span class="stage-watermark-num" id="stageBigNum" aria-hidden="true">01</span>
+
+        <div class="stage-hud-top">
+          <div class="stage-id-pill">
+            <strong id="stagePillNum">#1</strong>
+            <span id="stagePillName">ADRIAN B.</span>
+            <em id="stagePillRole">WING</em>
+          </div>
+          <span class="drag-hint" id="dragHint">↔ DRAG TO ROTATE 360°</span>
+        </div>
+
+        <div class="stage-canvas-wrap" id="player3dContainer">
+          <div class="stage-loading">Loading 3D Locker Room…</div>
+        </div>
+
+        <div class="stage-hud-bottom">
+          <div class="nudge-group" aria-label="Rotate player step">
+            <button type="button" class="hud-icon-btn" id="btnTurnLeft" aria-label="Rotate left" title="Rotate left">↺</button>
+            <button type="button" class="hud-icon-btn" id="btnTurnRight" aria-label="Rotate right" title="Rotate right">↻</button>
+          </div>
+
+          <div class="cam-pills" role="group" aria-label="Camera angle">
+            <button type="button" class="cam-pill is-active" data-cam="front">Front</button>
+            <button type="button" class="cam-pill" data-cam="back">Back</button>
+            <button type="button" class="cam-pill" data-cam="kicks">Kicks</button>
+          </div>
+
+          <button type="button" class="spin-toggle is-spinning" id="btnSpinToggle" aria-pressed="true">
+            <span class="spin-dot" aria-hidden="true"></span>
+            <span id="spinToggleLabel">Auto Spin</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script type="module" src="js/roster.js"></script>
+</body>
+</html>
