@@ -422,27 +422,55 @@ const HALF_SPOT_LABELS = [
   { name: "UNDER HOOP", dot: [500, 200], lbl: [500, 114] }
 ];
 
+const FULL_RIGHT_SPOTS = [
+  { name: "TOP OF KEY", dot: [945, 390], lbl: [905, 390] },
+  { name: "L WING", dot: [1050, 170], lbl: [1050, 132] },
+  { name: "R WING", dot: [1050, 610], lbl: [1050, 648] },
+  { name: "L CORNER", dot: [1295, 78], lbl: [1295, 54] },
+  { name: "R CORNER", dot: [1295, 702], lbl: [1295, 726] },
+  { name: "L SHORT CORNER", dot: [1270, 215], lbl: [1270, 180] },
+  { name: "R SHORT CORNER", dot: [1270, 565], lbl: [1270, 600] },
+  { name: "L ELBOW", dot: [1092, 306], lbl: [1092, 272] },
+  { name: "NAIL / FT", dot: [1092, 390], lbl: [1042, 390] },
+  { name: "R ELBOW", dot: [1092, 474], lbl: [1092, 508] },
+  { name: "L BLOCK", dot: [1225, 290], lbl: [1225, 256] },
+  { name: "R BLOCK", dot: [1225, 490], lbl: [1225, 524] },
+  { name: "UNDER HOOP", dot: [1258, 390], lbl: [1220, 390] }
+];
+
 function drawSpotsLayer(parent) {
   const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
-  const mapPt = ([x, y]) =>
-    pb.court === "full" ? [1375 - y * 0.72, 30 + x * 0.72] : [x, y];
 
-  HALF_SPOT_LABELS.forEach(({ name, dot, lbl }) => {
-    const [dx, dy] = mapPt(dot);
-    const [lx, ly] = mapPt(lbl);
-    el("circle", { cx: dx, cy: dy, r: pb.court === "full" ? 21 : 28, class: "c-spot" }, layer);
+  const drawLabel = (name, lx, ly, compact = false) => {
     const g = el("g", { transform: `translate(${lx}, ${ly}) rotate(${-pb.rotation})` }, layer);
-    const padX = Math.max(76, name.length * 9.2 + 16);
+    const fs = compact ? 11 : 13.5;
+    const h = compact ? 22 : 26;
+    const padX = Math.max(compact ? 60 : 76, name.length * (compact ? 7.4 : 9.2) + (compact ? 14 : 16));
     el("rect", {
       x: -padX / 2,
-      y: -13,
+      y: -h / 2,
       width: padX,
-      height: 26,
-      rx: 13,
+      height: h,
+      rx: h / 2,
       class: "spot-pill"
     }, g);
-    const t = el("text", { x: 0, y: 0.5, class: "spot-label" }, g);
+    const t = el("text", { x: 0, y: 0.5, class: "spot-label", style: compact ? `font-size:${fs}px` : "" }, g);
     t.textContent = name;
+  };
+
+  if (pb.court === "full") {
+    // Transparent dashed circles on BOTH ends of the full court + crisp labels on the offensive right half
+    FULL_RIGHT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+      el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, layer);
+      el("circle", { cx: 1400 - dx, cy: dy, r: 22, class: "c-spot" }, layer);
+      drawLabel(name, lx, ly, true);
+    });
+    return;
+  }
+
+  HALF_SPOT_LABELS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+    el("circle", { cx: dx, cy: dy, r: 28, class: "c-spot" }, layer);
+    drawLabel(name, lx, ly, false);
   });
 }
 
