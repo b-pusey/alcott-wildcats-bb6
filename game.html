@@ -154,7 +154,10 @@
       <section class="deck-panel" aria-labelledby="boxTitle">
         <header class="deck-panel__head">
           <h2 id="boxTitle" class="deck-panel__title">TEAM STATS</h2>
-          <a href="stats.html" class="panel-link" data-feature="stats">Team Stats ›</a>
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <a id="statSheetLink" href="stat-sheet.html" class="panel-link" data-feature="statSheet" style="padding:0.2rem 0.6rem;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.42);">STAT SHEET ›</a>
+            <a href="stats.html" class="panel-link" data-feature="stats">Team Stats ›</a>
+          </div>
         </header>
 
         <div class="box-grid" id="boxGrid"></div>

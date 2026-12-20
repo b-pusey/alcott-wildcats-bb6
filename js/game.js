@@ -30,6 +30,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     tsLink.href = `https://go.teamsnap.com/10827998/schedule/view_event/${game.id}`;
   }
 
+  // Link dev-only Stat Sheet button directly to this game
+  const ssLink = document.getElementById("statSheetLink");
+  if (ssLink) {
+    const ssUrl = new URL("stat-sheet.html", location.href);
+    ssUrl.searchParams.set("id", game.id);
+    if (new URLSearchParams(location.search).get("preview") === "1") {
+      ssUrl.searchParams.set("preview", "1");
+    }
+    ssLink.href = ssUrl.pathname.split("/").pop() + ssUrl.search;
+  }
+
   renderMatchup(game, idx, games.length, gameStats, standings.teams || {});
   renderLineScore(game);
   renderRsvp(roster.players, rsvpMap);

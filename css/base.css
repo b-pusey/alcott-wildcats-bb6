@@ -510,7 +510,7 @@
     background: rgba(6, 14, 34, 0.96);
     color: #ffffff;
     inline-size: min(440px, calc(100vw - 1.5rem));
-    max-block-size: min(86dvh, 640px);
+    max-block-size: min(90dvh, 720px);
     box-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.85);
     overflow: hidden;
   }
@@ -523,10 +523,11 @@
   .prsvp-dialog__inner {
     display: flex;
     flex-direction: column;
-    max-block-size: min(86dvh, 640px);
+    max-block-size: min(90dvh, 720px);
   }
 
   .prsvp-dialog__head {
+    flex: none;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -550,7 +551,15 @@
     margin: 0.2rem 0 0;
   }
 
+  .prsvp-dialog__addr {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin: 0.14rem 0 0;
+  }
+
   .prsvp-dialog__actions {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -580,6 +589,7 @@
   }
 
   .prsvp-summary {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -595,13 +605,227 @@
   .prsvp-summary .s-none { color: var(--text-muted); }
 
   .prsvp-list {
+    flex: 1;
+    min-block-size: 110px;
     list-style: none;
     margin: 0;
-    padding: 0.5rem 1.15rem 1rem;
+    padding: 0.5rem 1.15rem 0.75rem;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+  }
+
+  .prsvp-map-wrap {
+    flex: none;
+    padding: 0.65rem 1.15rem 0.95rem;
+    border-block-start: 1px solid var(--hairline);
+    background: rgba(3, 8, 20, 0.45);
+  }
+
+  @media (max-height: 540px) {
+    .prsvp-dialog__inner {
+      overflow-y: auto;
+    }
+
+    .prsvp-list {
+      flex: none;
+      overflow-y: visible;
+    }
+  }
+
+  /* Shared interactive monochrome venue map (available on schedule.html & practice.html) */
+  .pdet-map {
+    position: relative;
+    display: block;
+    min-block-size: 135px;
+    border-radius: 0.78rem;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: #141922;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    isolation: isolate;
+    transition: border-color 0.16s ease;
+  }
+
+  .pdet-map:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+  }
+
+  .vmap__viewport {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .vmap__viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .vmap__tiles {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    inline-size: 1280px;
+    block-size: 768px;
+    display: grid;
+    grid-template-columns: repeat(5, 256px);
+    grid-template-rows: repeat(3, 256px);
+    pointer-events: none;
+    filter: grayscale(1) invert(0.92) contrast(1.12) brightness(0.95);
+  }
+
+  .vmap__tile {
+    inline-size: 256px;
+    block-size: 256px;
+    display: block;
+    user-select: none;
+  }
+
+  .vmap__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 8, 20, 0.5) 100%);
+  }
+
+  .vmap__pin {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    z-index: 3;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .vmap__pulse {
+    position: absolute;
+    inset-block-end: -6px;
+    inline-size: 18px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 16px 4px rgba(29, 116, 245, 0.75);
+  }
+
+  .vmap__drop {
+    position: relative;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50% 50% 50% 0;
+    rotate: -45deg;
+    background: linear-gradient(135deg, #38bdf8 0%, #1d74f5 48%, #00539f 100%);
+    border: 2px solid #e0f2fe;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(56, 189, 248, 0.65);
+    display: grid;
+    place-items: center;
+  }
+
+  .vmap__badge {
+    rotate: 45deg;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    padding: 3px;
+    display: grid;
+    place-items: center;
+  }
+
+  .vmap__badge img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .vmap__chip {
+    position: absolute;
+    inset-block-start: 0.48rem;
+    inset-inline-end: 0.52rem;
+    z-index: 5;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(3, 8, 20, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #e0f2fe;
+    max-inline-size: calc(100% - 1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .vmap__chip:hover {
+    background: rgba(0, 83, 159, 0.92);
+    border-color: var(--alcott-cyan);
+    color: #ffffff;
+  }
+
+  .vmap__controls {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: rgba(3, 8, 20, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  }
+
+  .vmap__ctrl {
+    inline-size: 1.7rem;
+    block-size: 1.55rem;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #e2e8f0;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.2);
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .vmap__ctrl:last-child {
+    border-block-end: none;
+  }
+
+  .vmap__ctrl:hover:not(:disabled) {
+    background: rgba(29, 116, 245, 0.45);
+    color: #ffffff;
+  }
+
+  .vmap__ctrl:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .vmap__ctrl--reset {
+    font-size: 0.82rem;
+    color: var(--alcott-cyan);
+  }
+
+  .vmap__attr {
+    position: absolute;
+    inset-block-end: 0.26rem;
+    inset-inline-end: 0.45rem;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    color: rgba(203, 213, 225, 0.55);
+    pointer-events: none;
   }
 
   .prsvp-row {
@@ -652,6 +876,13 @@
   .rsvp-mini--empty {
     background: rgba(148, 163, 184, 0.14);
     color: var(--text-muted);
+  }
+}
+
+@layer page {
+  .prsvp-dialog .pdet-map {
+    block-size: 175px;
+    flex: none;
   }
 }
 

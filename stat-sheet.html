@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Game Day Stat Sheet — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball iPhone-first live game day stat sheet.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/stat-sheet.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="sheet-body">
+  <div class="sheet-bg" aria-hidden="true">
+    <div class="sheet-bg__glow sheet-bg__glow--left"></div>
+    <div class="sheet-bg__glow sheet-bg__glow--right"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="standings.html" class="site-nav__link">Standings</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+        <a href="rules.html" class="site-nav__link">NBL Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sheet-main" id="sheetMain">
+    <!-- TOP BAR: GAME SELECTOR + STATUS -->
+    <section class="sheet-topbar" aria-label="Game selection">
+      <div class="sheet-topbar__row">
+        <div class="sheet-select-wrap">
+          <label for="gameSelect" class="visually-hidden">Select game</label>
+          <select id="gameSelect" class="sheet-select"></select>
+        </div>
+        <div class="sheet-topbar__meta">
+          <span class="save-pill" id="saveIndicator" aria-live="polite">AUTO-SAVED</span>
+          <a id="backToGameLink" href="game.html" class="sheet-mini-link">MATCHUP ›</a>
+        </div>
+      </div>
+      <p class="sheet-game-sub" id="gameMetaLine">Loading schedule…</p>
+    </section>
+
+    <!-- COMPLETE / 24-HOUR GRACE PERIOD / PERMANENT LOCK BANNER -->
+    <section class="status-banner is-hidden" id="statusBanner" aria-live="polite">
+      <div class="status-banner__text">
+        <span class="status-banner__dot" aria-hidden="true"></span>
+        <strong id="statusBannerTitle">GAME COMPLETE</strong>
+        <span id="statusBannerDetail"></span>
+      </div>
+      <button type="button" id="btnReopenGame" class="status-banner__btn">REOPEN</button>
+    </section>
+
+    <!-- COMPACT LIVE SCOREBOARD + TEAM GOALS BAR -->
+    <section class="scoreboard-card" aria-label="Live scoreboard and team goals">
+      <div class="scoreboard-row">
+        <div class="score-side score-side--alcott">
+          <span class="score-side__label">ALCOTT</span>
+          <strong class="score-side__val" id="alcottPts">0</strong>
+        </div>
+
+        <div class="score-center">
+          <span class="score-center__badge" id="gameStateBadge">LIVE</span>
+          <span class="score-center__sep" aria-hidden="true">VS</span>
+        </div>
+
+        <div class="score-side score-side--opp">
+          <span class="score-side__label" id="oppNameLabel">OPPONENT</span>
+          <strong class="score-side__val" id="oppPts">0</strong>
+          <div class="opp-controls" aria-label="Adjust opponent score">
+            <button type="button" class="opp-btn opp-btn--minus" data-opp-delta="-1" aria-label="Subtract 1 opponent point">-1</button>
+            <button type="button" class="opp-btn" data-opp-delta="1" aria-label="Add 1 opponent point">+1</button>
+            <button type="button" class="opp-btn" data-opp-delta="2" aria-label="Add 2 opponent points">+2</button>
+            <button type="button" class="opp-btn" data-opp-delta="3" aria-label="Add 3 opponent points">+3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEAM GOALS LIVE BAR (ALL 8 METRICS) -->
+      <div class="goals-bar" id="goalsBar" aria-label="Team goals progress"></div>
+    </section>
+
+    <!-- ZERO-PII PLAYER SELECTOR BAR -->
+    <section class="player-section" aria-label="Select player">
+      <div class="section-head">
+        <h2 class="section-head__title">PLAYER</h2>
+        <span class="section-head__hint">Tap jersey, then tap stat</span>
+      </div>
+      <div class="player-bar" id="playerBar" role="radiogroup" aria-label="Roster players"></div>
+    </section>
+
+    <!-- IPHONE THUMB STAT PAD -->
+    <section class="stat-pad" id="statPad" aria-label="Stat tracking controls">
+      <div class="active-bar">
+        <div class="active-bar__who">
+          <span class="active-bar__badge" id="activePlayerBadge">#1</span>
+          <div class="active-bar__info">
+            <strong class="active-bar__name" id="activePlayerName">—</strong>
+            <span class="active-bar__line" id="activePlayerLine">0 PTS · 0 REB · 0 AST · 0 PF</span>
+          </div>
+        </div>
+        <button type="button" id="btnUndo" class="undo-btn" disabled>
+          <span aria-hidden="true">↶</span> UNDO
+        </button>
+      </div>
+
+      <!-- SHOOTING CONTROLS -->
+      <div class="pad-group">
+        <div class="pad-group__head">
+          <h3 class="pad-group__title">SHOOTING (FG% &amp; FT%)</h3>
+          <span class="pad-group__stat" id="shootingSummary">FG 0-0 (0%) · FT 0-0 (0%)</span>
+        </div>
+
+        <div class="shot-grid">
+          <button type="button" class="stat-btn stat-btn--make" data-stat="fg2_make">
+            <span class="stat-btn__main">2PT MAKE</span>
+            <span class="stat-btn__sub">+2 PTS</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--miss" data-stat="fg2_miss">
+            <span class="stat-btn__main">2PT MISS</span>
+            <span class="stat-btn__sub">✕ FGA</span>
+          </button>
+
+          <button type="button" class="stat-btn stat-btn--make3" data-stat="fg3_make">
+            <span class="stat-btn__main">3PT MAKE</span>
+            <span class="stat-btn__sub">+3 PTS</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--miss" data-stat="fg3_miss">
+            <span class="stat-btn__main">3PT MISS</span>
+            <span class="stat-btn__sub">✕ 3PA</span>
+          </button>
+
+          <button type="button" class="stat-btn stat-btn--ftmake" data-stat="ft_make">
+            <span class="stat-btn__main">FT MAKE</span>
+            <span class="stat-btn__sub">+1 PT</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--miss" data-stat="ft_miss">
+            <span class="stat-btn__main">FT MISS</span>
+            <span class="stat-btn__sub">✕ FTA</span>
+          </button>
+        </div>
+
+        <!-- INTERACTIVE RECENT SHOT STRIP (TAP ✕ ↔ ◉ TO TOGGLE) -->
+        <div class="shot-strip-wrap">
+          <div class="shot-strip__head">
+            <span class="shot-strip__label">RECENT SHOTS</span>
+            <span class="shot-strip__hint">Tap any ✕ or ◉ to flip miss ↔ make</span>
+          </div>
+          <div class="shot-strip" id="shotStrip" aria-label="Recent shots log">
+            <span class="shot-strip__empty">No shots logged yet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUSTLE & TEAM GOAL STATS -->
+      <div class="pad-group">
+        <div class="pad-group__head">
+          <h3 class="pad-group__title">HUSTLE &amp; TEAM GOALS</h3>
+          <label class="putback-toggle" title="When ON, tapping Putback also adds +2 FG make and +1 Offensive Rebound">
+            <input type="checkbox" id="putbackComboToggle" checked>
+            <span>Putback = +2 FG &amp; +1 OREB</span>
+          </label>
+        </div>
+
+        <div class="hustle-grid">
+          <button type="button" class="stat-btn stat-btn--reb" data-stat="oreb">
+            <span class="stat-btn__main">OFF REB</span>
+            <span class="stat-btn__sub">+1 REB</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--reb" data-stat="dreb">
+            <span class="stat-btn__main">DEF REB</span>
+            <span class="stat-btn__sub">+1 REB</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--putback" data-stat="putback">
+            <span class="stat-btn__main">PUTBACK</span>
+            <span class="stat-btn__sub" id="putbackBtnSub">+2 · +1 OREB</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--ast" data-stat="ast">
+            <span class="stat-btn__main">ASSIST</span>
+            <span class="stat-btn__sub">+1 AST</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--stl" data-stat="stl">
+            <span class="stat-btn__main">STEAL</span>
+            <span class="stat-btn__sub">+1 STL</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--tov" data-stat="tov">
+            <span class="stat-btn__main">TURNOVER</span>
+            <span class="stat-btn__sub">+1 TO</span>
+          </button>
+          <button type="button" class="stat-btn stat-btn--foul hustle-grid__wide" data-stat="foul">
+            <span class="stat-btn__main">PERSONAL FOUL</span>
+            <span class="stat-btn__sub">+1 PF</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE PLAYER BOX SCORE -->
+    <details class="sheet-accordion" id="boxScoreDetails">
+      <summary class="sheet-accordion__summary">
+        <span>PLAYER BOX SCORE</span>
+        <span class="sheet-accordion__meta" id="boxSummaryMeta">0 PTS · 0 REB</span>
+      </summary>
+      <div class="box-table-wrap">
+        <table class="box-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-player">PLAYER</th>
+              <th scope="col">PTS</th>
+              <th scope="col">REB</th>
+              <th scope="col">AST</th>
+              <th scope="col">STL</th>
+              <th scope="col">TO</th>
+              <th scope="col">PUT</th>
+              <th scope="col">FG</th>
+              <th scope="col">FT</th>
+              <th scope="col">PF</th>
+            </tr>
+          </thead>
+          <tbody id="boxTableBody"></tbody>
+          <tfoot id="boxTableFoot"></tfoot>
+        </table>
+      </div>
+    </details>
+
+    <!-- COLLAPSIBLE PLAY-BY-PLAY LOG -->
+    <details class="sheet-accordion" id="pbpDetails">
+      <summary class="sheet-accordion__summary">
+        <span>PLAY-BY-PLAY LOG</span>
+        <span class="sheet-accordion__meta" id="pbpCountMeta">0 PLAYS</span>
+      </summary>
+      <ul class="pbp-list" id="pbpList"></ul>
+    </details>
+
+    <!-- GAME ACTIONS & COACH EXPORT -->
+    <section class="actions-card" aria-label="Game actions and export">
+      <button type="button" id="btnFinishGame" class="action-btn action-btn--primary">FINISH GAME</button>
+      <button type="button" id="btnCopyJson" class="action-btn action-btn--cyan">COPY STATS JSON</button>
+      <button type="button" id="btnClearGame" class="action-btn action-btn--danger">CLEAR GAME</button>
+    </section>
+
+    <!-- SUBTLE NBL SCOREKEEPING FOOTER -->
+    <footer class="sheet-footer">
+      <p>
+        Official NBL paper scorebook required at scorer's table ·
+        <a href="https://www.nblchicago.com/league-policies/" target="_blank" rel="noopener">NBL Scorekeeping Policy ↗</a>
+        ·
+        <a href="https://www.nblchicago.com/game-play-rules/" target="_blank" rel="noopener">NBL Game Play Rules ↗</a>
+      </p>
+    </footer>
+  </main>
+
+  <div class="sheet-toast" id="sheetToast" role="status" aria-live="polite"></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/stat-sheet.js"></script>
+</body>
+</html>

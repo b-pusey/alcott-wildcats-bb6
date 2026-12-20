@@ -32,6 +32,7 @@
     roster: false,
     stats: true,
     playbook: true,
+    statSheet: isDevMode,
     sampleData: forceSample // clean 0-0 pre-season state by default (?sample=1 to preview mock stats)
   };
 
@@ -43,7 +44,8 @@
     "roster.html": "roster",
     "stats.html": "stats",
     "playbook.html": "playbook",
-    "game.html": "gameday"
+    "game.html": "gameday",
+    "stat-sheet.html": "statSheet"
   };
 
   // Redirect away from turned-OFF pages in Prod (skip /coach/ hidden hub)
