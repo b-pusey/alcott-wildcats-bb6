@@ -112,10 +112,10 @@ function coordsForVenue(location) {
   return hit || VENUE_COORDS[0];
 }
 
-// Zero-dependency Web Mercator slippy-tile monochrome street map (CartoDB dark_all: streets + names only, zero POI clutter)
+// Zero-dependency Web Mercator slippy-tile monochrome street map (street-level z=16, crisp street names, zero POI clutter)
 function renderVenueMap(location, mapsUrl) {
   const { lat, lng } = coordsForVenue(location);
-  const z = 14;
+  const z = 16;
   const n = Math.pow(2, z);
   const xFloat = ((lng + 180) / 360) * n;
   const latRad = (lat * Math.PI) / 180;
@@ -127,26 +127,22 @@ function renderVenueMap(location, mapsUrl) {
   const oy = (yFloat - cy) * 256;
 
   // 3x3 grid of 256px tiles (768x768) shifted so (lat, lng) lands dead-center at (50%, 50%)
-  // Uses Esri World Dark Gray Canvas (monochrome streets + street names only, zero business/POI clutter)
   const shiftX = Math.round(-(256 + ox));
   const shiftY = Math.round(-(256 + oy));
   const hosts = ["server.arcgisonline.com", "services.arcgisonline.com"];
-  let baseTiles = "";
-  let refTiles = "";
+  let tiles = "";
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       const tx = cx + dx;
       const ty = cy + dy;
       const host = hosts[(tx + ty) & 1];
-      baseTiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
-      refTiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+      tiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
     }
   }
 
   return `
     <a href="${mapsUrl}" target="_blank" rel="noopener" class="pdet-map" aria-label="Open ${escapeHTML(location)} in Google Maps">
-      <div class="vmap__tiles" style="transform: translate(${shiftX}px, ${shiftY}px)">${baseTiles}</div>
-      <div class="vmap__tiles vmap__tiles--labels" style="transform: translate(${shiftX}px, ${shiftY}px)">${refTiles}</div>
+      <div class="vmap__tiles" style="transform: translate(${shiftX}px, ${shiftY}px)">${tiles}</div>
       <div class="vmap__vignette" aria-hidden="true"></div>
       <div class="vmap__pin" aria-hidden="true">
         <span class="vmap__pulse"></span>
