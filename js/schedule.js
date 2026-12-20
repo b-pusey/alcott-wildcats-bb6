@@ -112,49 +112,173 @@ function coordsForVenue(location) {
   return hit || VENUE_COORDS[0];
 }
 
-// Zero-dependency Web Mercator slippy-tile monochrome street map (street-level z=16, crisp street names, zero POI clutter)
+// Interactive monochrome street-level venue map (pan, +/- zoom, wheel zoom, anchored blue Wildcat pin)
 function renderVenueMap(location, mapsUrl) {
   const { lat, lng } = coordsForVenue(location);
-  const z = 16;
-  const n = Math.pow(2, z);
-  const xFloat = ((lng + 180) / 360) * n;
-  const latRad = (lat * Math.PI) / 180;
-  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
-
-  const cx = Math.floor(xFloat);
-  const cy = Math.floor(yFloat);
-  const ox = (xFloat - cx) * 256;
-  const oy = (yFloat - cy) * 256;
-
-  // 3x3 grid of 256px tiles (768x768) shifted so (lat, lng) lands dead-center at (50%, 50%)
-  const shiftX = Math.round(-(256 + ox));
-  const shiftY = Math.round(-(256 + oy));
-  const hosts = ["server.arcgisonline.com", "services.arcgisonline.com"];
-  let tiles = "";
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const tx = cx + dx;
-      const ty = cy + dy;
-      const host = hosts[(tx + ty) & 1];
-      tiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
-    }
-  }
-
   return `
-    <a href="${mapsUrl}" target="_blank" rel="noopener" class="pdet-map" aria-label="Open ${escapeHTML(location)} in Google Maps">
-      <div class="vmap__tiles" style="transform: translate(${shiftX}px, ${shiftY}px)">${tiles}</div>
-      <div class="vmap__vignette" aria-hidden="true"></div>
-      <div class="vmap__pin" aria-hidden="true">
-        <span class="vmap__pulse"></span>
-        <div class="vmap__drop">
-          <div class="vmap__badge">
-            <img src="assets/wildcat-mascot.png" alt="">
+    <div class="pdet-map" data-vmap data-lat="${lat}" data-lng="${lng}" role="region" aria-label="Interactive street map of ${escapeHTML(location)}">
+      <div class="vmap__viewport">
+        <div class="vmap__tiles"></div>
+        <div class="vmap__pin" aria-hidden="true">
+          <span class="vmap__pulse"></span>
+          <div class="vmap__drop">
+            <div class="vmap__badge">
+              <img src="assets/wildcat-mascot.png" alt="">
+            </div>
           </div>
         </div>
       </div>
-      <span class="vmap__chip">${escapeHTML(location)} · Maps ↗</span>
+      <div class="vmap__vignette" aria-hidden="true"></div>
+      <a href="${mapsUrl}" target="_blank" rel="noopener" class="vmap__chip">${escapeHTML(location)} · Maps ↗</a>
+      <div class="vmap__controls" aria-label="Map zoom controls">
+        <button type="button" class="vmap__ctrl" data-vmap-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" class="vmap__ctrl" data-vmap-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" class="vmap__ctrl vmap__ctrl--reset" data-vmap-reset aria-label="Recenter on venue" title="Recenter">⌖</button>
+      </div>
       <span class="vmap__attr" aria-hidden="true">© Esri</span>
-    </a>`;
+    </div>`;
+}
+
+function latLngToWorldPx(lat, lng, z) {
+  const scale = 256 * Math.pow(2, z);
+  const x = ((lng + 180) / 360) * scale;
+  const latRad = (lat * Math.PI) / 180;
+  const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * scale;
+  return { x, y };
+}
+
+function initVenueMap(rootEl) {
+  const mapEl = rootEl?.querySelector("[data-vmap]");
+  if (!mapEl) return;
+
+  const venueLat = Number(mapEl.dataset.lat);
+  const venueLng = Number(mapEl.dataset.lng);
+  const tilesEl = mapEl.querySelector(".vmap__tiles");
+  const pinEl = mapEl.querySelector(".vmap__pin");
+  const viewport = mapEl.querySelector(".vmap__viewport");
+  const btnIn = mapEl.querySelector('[data-vmap-zoom="in"]');
+  const btnOut = mapEl.querySelector('[data-vmap-zoom="out"]');
+  const btnReset = mapEl.querySelector("[data-vmap-reset]");
+
+  const MIN_Z = 13;
+  const MAX_Z = 18;
+  const DEFAULT_Z = 16;
+
+  let z = DEFAULT_Z;
+  let panX = 0; // pixel offset of center relative to venue
+  let panY = 0;
+  let dragging = false;
+  let pointerId = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  const hosts = ["server.arcgisonline.com", "services.arcgisonline.com"];
+
+  function draw() {
+    const venuePx = latLngToWorldPx(venueLat, venueLng, z);
+    const centerX = venuePx.x + panX;
+    const centerY = venuePx.y + panY;
+
+    const cx = Math.floor(centerX / 256);
+    const cy = Math.floor(centerY / 256);
+    const ox = centerX - cx * 256;
+    const oy = centerY - cy * 256;
+
+    // 5x3 grid (1280x768) gives generous pan buffer on wide cards
+    const cols = 5;
+    const rows = 3;
+    const halfCols = Math.floor(cols / 2);
+    const halfRows = Math.floor(rows / 2);
+    const shiftX = Math.round(-(halfCols * 256 + ox));
+    const shiftY = Math.round(-(halfRows * 256 + oy));
+
+    tilesEl.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
+    const key = `${z}:${cx}:${cy}`;
+    if (tilesEl.dataset.tileKey !== key) {
+      tilesEl.dataset.tileKey = key;
+      let html = "";
+      for (let dy = -halfRows; dy <= halfRows; dy++) {
+        for (let dx = -halfCols; dx <= halfCols; dx++) {
+          const tx = cx + dx;
+          const ty = cy + dy;
+          const host = hosts[Math.abs(tx + ty) & 1];
+          html += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+        }
+      }
+      tilesEl.innerHTML = html;
+    }
+
+    // Keep blue Wildcat pin anchored to exact venue lat/lng as user pans
+    pinEl.style.transform = `translate(calc(-50% + ${Math.round(-panX)}px), calc(-100% + ${Math.round(-panY)}px))`;
+
+    btnIn.disabled = z >= MAX_Z;
+    btnOut.disabled = z <= MIN_Z;
+  }
+
+  function setZoom(nextZ) {
+    const clamped = Math.max(MIN_Z, Math.min(MAX_Z, nextZ));
+    if (clamped === z) return;
+    const factor = Math.pow(2, clamped - z);
+    panX *= factor;
+    panY *= factor;
+    z = clamped;
+    draw();
+  }
+
+  btnIn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setZoom(z + 1);
+  });
+  btnOut.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setZoom(z - 1);
+  });
+  btnReset.addEventListener("click", (e) => {
+    e.stopPropagation();
+    z = DEFAULT_Z;
+    panX = 0;
+    panY = 0;
+    draw();
+  });
+
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    dragging = true;
+    pointerId = e.pointerId;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    viewport.setPointerCapture(e.pointerId);
+    viewport.classList.add("is-dragging");
+  });
+
+  viewport.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    panX = Math.max(-700, Math.min(700, panX - dx));
+    panY = Math.max(-450, Math.min(450, panY - dy));
+    draw();
+  });
+
+  const endDrag = (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    dragging = false;
+    pointerId = null;
+    if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
+    viewport.classList.remove("is-dragging");
+  };
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+
+  viewport.addEventListener("dblclick", () => setZoom(z + 1));
+  viewport.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    setZoom(z + (e.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
+
+  draw();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -381,6 +505,7 @@ function renderGameDetailPanel() {
       </div>
     </div>
   `;
+  initVenueMap(panel);
 }
 
 function renderPracticesPanel() {
@@ -532,6 +657,7 @@ function renderPracticeDetailPanel() {
       </a>
     </div>
   `;
+  initVenueMap(panel);
 }
 
 function renderCalendar() {
