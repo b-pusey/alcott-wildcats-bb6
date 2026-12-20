@@ -1,74 +1,81 @@
 {
-  "placeholderNumbers": true,
+  "placeholderNumbers": false,
   "players": [
     {
       "id": "p01",
       "first": "Adrian",
       "lastInitial": "B",
-      "number": 1,
+      "number": 12,
       "role": "Wing"
     },
     {
       "id": "p02",
       "first": "Aiden",
       "lastInitial": "R",
-      "number": 2,
+      "number": 30,
       "role": "Shooter"
     },
     {
       "id": "p03",
       "first": "Andrey",
       "lastInitial": "B",
-      "number": 3,
+      "number": 28,
       "role": "Wing"
     },
     {
       "id": "p04",
       "first": "Athan",
       "lastInitial": "T",
-      "number": 4,
+      "number": 10,
       "role": "Guard"
     },
     {
       "id": "p05",
       "first": "Charles",
       "lastInitial": "M",
-      "number": 5,
+      "number": 3,
       "role": "Forward"
     },
     {
       "id": "p07",
       "first": "Guy",
       "lastInitial": "V",
-      "number": 7,
+      "number": 12,
       "role": "Wing"
     },
     {
       "id": "p08",
       "first": "Mason",
       "lastInitial": "T",
-      "number": 8,
+      "number": 16,
       "role": "Guard"
     },
     {
       "id": "p09",
       "first": "Miles",
       "lastInitial": "W",
-      "number": 9,
+      "number": 20,
       "role": "Forward"
     },
     {
       "id": "p10",
       "first": "Theo",
       "lastInitial": "S",
-      "number": 10,
+      "number": 7,
       "role": "Guard"
     },
     {
       "id": "p11",
       "first": "Thomas",
       "lastInitial": "P",
-      "number": 11,
+      "number": 33,
+      "role": "Wing"
+    },
+    {
+      "id": "p12",
+      "first": "Sam",
+      "lastInitial": "S",
+      "number": 22,
       "role": "Wing"
     }
   ]
