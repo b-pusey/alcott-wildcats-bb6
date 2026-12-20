@@ -84,8 +84,11 @@
       </div>
     </div>
 
-    <!-- ZERO-SCROLL SPLIT LIST VIEW: GAMES (LEFT) + PRACTICES (RIGHT) -->
+    <!-- ZERO-SCROLL SPLIT LIST VIEW: GAMES + PRACTICES (+ LIVE SPOTLIGHT WHEN FILTERED) -->
     <div id="scheduleListView" class="sched-deck" data-filter-state="all">
+      <!-- LIVE GAME SPOTLIGHT & RSVP (shown on left when Games filter is active) -->
+      <section class="sched-panel sched-panel--game-detail is-hidden" id="gameDetailPanel" aria-label="Selected game details and RSVP"></section>
+
       <section class="sched-panel sched-panel--games" id="gamesPanel" aria-labelledby="gamesPanelTitle">
         <header class="sched-panel__head">
           <h2 id="gamesPanelTitle">GAMES</h2>

@@ -22,11 +22,13 @@ const state = {
   allEvents: [],
   standings: {},
   roster: [],
+  gameRsvp: {},
   practiceRsvp: {},
   filter: "all", // "all" | "game" | "practice"
   view: "list",
   calMonthIndex: 1, // Default Calendar to January 2027 (tip-off month!)
   selectedCalDateKey: null,
+  selectedGameId: null,
   selectedPracticeId: null
 };
 
@@ -101,6 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   state.standings = standings.teams || {};
   state.roster = roster.players || [];
+  state.gameRsvp = rsvp.games || {};
   state.practiceRsvp = rsvp.practices || {};
   state.games = schedule.games
     .filter((g) => !g.canceled)
@@ -144,17 +147,22 @@ function renderGamesPanel() {
   const container = document.getElementById("gamesList");
   container.innerHTML = "";
   const nextGame = getNextUpcoming(state.games);
+  if (!state.selectedGameId && nextGame) {
+    state.selectedGameId = nextGame.id;
+  }
 
   state.games.forEach((g) => {
     const opp = getOpponentMeta(g.opponent);
     const rec = teamRecord(opp.school);
     const isNext = nextGame && g.id === nextGame.id;
+    const isPast = new Date(g.end) < new Date();
+    const isSelected = state.filter === "game" && state.selectedGameId === g.id;
     const href = `game.html?id=${g.id}`;
     const dayStr = fmtDate(g.start, { weekday: "short" }).toUpperCase();
     const mdStr = fmtDate(g.start, { month: "short", day: "2-digit" }).toUpperCase();
 
     const row = document.createElement("div");
-    row.className = `game-item ${isNext ? "is-next" : ""}`;
+    row.className = `game-item ${isNext ? "is-next" : ""} ${isPast ? "is-past" : ""} ${isSelected ? "is-selected" : ""}`;
     row.style.setProperty("--opp", opp.primary);
     row.setAttribute("role", "listitem");
 
@@ -178,7 +186,15 @@ function renderGamesPanel() {
       <span class="gi-chev" aria-hidden="true">›</span>`;
 
     row.addEventListener("click", (e) => {
-      if (!e.target.closest("a")) location.href = href;
+      if (e.target.closest("a.gi-loc")) return;
+      if (state.filter === "game") {
+        e.preventDefault();
+        state.selectedGameId = g.id;
+        renderGamesPanel();
+        renderGameDetailPanel();
+      } else if (!e.target.closest("a")) {
+        location.href = href;
+      }
     });
     container.appendChild(row);
   });
@@ -200,6 +216,106 @@ function renderGamesPanel() {
     <span class="gi-loc">Matchup &amp; Gym TBD</span>
     <span></span>`;
   container.appendChild(playoffs);
+
+  if (state.filter === "game") {
+    renderGameDetailPanel();
+  }
+}
+
+function renderGameDetailPanel() {
+  const panel = document.getElementById("gameDetailPanel");
+  if (!panel) return;
+  const g = state.games.find((x) => x.id === state.selectedGameId) || getNextUpcoming(state.games);
+  if (!g) return;
+
+  const opp = getOpponentMeta(g.opponent);
+  const rec = teamRecord(opp.school);
+  const now = new Date();
+  const nextGame = getNextUpcoming(state.games);
+  const isNext = nextGame && g.id === nextGame.id;
+  const isPast = new Date(g.end) < now;
+
+  const dateLong = fmtDate(g.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+  const timeText = fmtTime(g.start);
+  const arriveText = g.arrival ? `Arrive ${fmtTime(g.arrival)}` : "";
+  const countdown = isPast ? "COMPLETED" : formatCountdown(g.start);
+  const statusPill = g.isScrimmage
+    ? "SCRIMMAGE"
+    : isNext
+      ? "NEXT GAME"
+      : isPast
+        ? "PAST GAME"
+        : "UPCOMING GAME";
+
+  const rsvpMap = state.gameRsvp[g.id] || {};
+  const c = summarizeRsvp(state.roster, rsvpMap);
+  const total = Math.max(1, state.roster.length);
+  const tsUrl = /^\d+$/.test(String(g.id))
+    ? `https://go.teamsnap.com/10827998/schedule/view_event/${g.id}`
+    : "https://go.teamsnap.com/10827998/schedule";
+
+  const order = { in: 0, maybe: 1, none: 2, out: 3 };
+  const label = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
+  const rows = [...state.roster]
+    .map((pl) => ({ ...pl, status: rsvpMap[pl.id] || "none" }))
+    .sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || a.number - b.number);
+
+  panel.style.setProperty("--opp", opp.primary);
+  panel.innerHTML = `
+    <div class="pdet-hero gdet-hero">
+      <div class="pdet-hero__top">
+        <span class="pdet-pill ${isNext ? "pdet-pill--gold" : ""}">${statusPill}</span>
+        <span class="pdet-countdown">${countdown}</span>
+      </div>
+      <div class="gdet-matchup">
+        <div class="gdet-mascot" aria-hidden="true">${renderMascotSVG(opp)}</div>
+        <div class="gdet-title">
+          <div class="gdet-opp-line">
+            <span class="gi-vs">vs.</span>
+            <h2>${escapeHTML(opp.school)}</h2>
+          </div>
+          <span class="gdet-sub">${escapeHTML(opp.mascot.toUpperCase())} ${g.isScrimmage ? "· SCRIMMAGE" : `(${escapeHTML(rec)})`}</span>
+        </div>
+        <div class="gdet-when">
+          <strong>${dateLong}</strong>
+          <span>${escapeHTML(timeText)}</span>
+          ${arriveText ? `<small>${escapeHTML(arriveText)}</small>` : ""}
+        </div>
+      </div>
+      <a href="${g.mapsUrl}" target="_blank" rel="noopener" class="pdet-loc-card">
+        <span>GYM · <strong>${escapeHTML(g.location)}</strong></span>
+        <span aria-hidden="true">Directions ↗</span>
+      </a>
+    </div>
+
+    <div class="pdet-rsvp">
+      <div class="pdet-rsvp__head">
+        <h3>ROSTER RSVP</h3>
+        <div class="pdet-counts">
+          <span class="rc-in"><strong>${c.in}</strong> IN</span>
+          <span class="rc-out"><strong>${c.out}</strong> OUT</span>
+          <span class="rc-none"><strong>${c.none}</strong> ?</span>
+        </div>
+      </div>
+      <div class="pdet-bar" aria-hidden="true">
+        <span class="pdet-bar__in" style="flex:${c.in} 0 0"></span>
+        <span class="pdet-bar__out" style="flex:${c.out} 0 0"></span>
+        <span class="pdet-bar__none" style="flex:${c.none || (c.in + c.out ? 0 : total)} 0 0"></span>
+      </div>
+      <ul class="pdet-roster">
+        ${rows.map((r) => `
+          <li class="pdet-row pdet-row--${r.status}">
+            <span class="pdet-row__num">#${r.number}</span>
+            <span class="pdet-row__name">${escapeHTML(publicName(r))}</span>
+            <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
+          </li>`).join("")}
+      </ul>
+      <div class="gdet-actions">
+        <a href="game.html?id=${g.id}" class="pdet-cta pdet-cta--ghost">GAME DAY PAGE ›</a>
+        <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">UPDATE RSVP ↗</a>
+      </div>
+    </div>
+  `;
 }
 
 function renderPracticesPanel() {
@@ -484,6 +600,7 @@ function bindControls() {
   const btnClear = document.getElementById("btnClearFilter");
   const deck = document.getElementById("scheduleListView");
   const gamesPanel = document.getElementById("gamesPanel");
+  const gameDetailPanel = document.getElementById("gameDetailPanel");
   const practicesPanel = document.getElementById("practicesPanel");
   const practiceDetailPanel = document.getElementById("practiceDetailPanel");
 
@@ -495,11 +612,13 @@ function bindControls() {
 
     deck.dataset.filterState = state.filter;
     gamesPanel.classList.toggle("is-hidden", state.filter === "practice");
+    gameDetailPanel?.classList.toggle("is-hidden", state.filter !== "game");
     practicesPanel.classList.toggle("is-hidden", state.filter === "game");
     practiceDetailPanel?.classList.toggle("is-hidden", state.filter !== "practice");
 
     state.selectedCalDateKey = null;
     updateHeaderCount();
+    renderGamesPanel();
     renderPracticesPanel();
     renderCalendar();
   }
