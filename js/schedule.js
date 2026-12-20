@@ -704,13 +704,29 @@ function renderCalendar() {
     grid.appendChild(empty);
   }
 
+  const isMobileCal = matchMedia("(max-width: 760px)").matches;
+  const monthEventKeys = [];
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const dayEvents = eventsByDate.get(dateKey) || [];
+    if (dayEvents.length) monthEventKeys.push({ dateKey, dayEvents });
+  }
+
+  // On mobile, auto-select the next upcoming event in this month so the agenda card is immediately populated
+  if (isMobileCal && !state.selectedCalDateKey && monthEventKeys.length) {
+    const now = new Date();
+    const upcomingInMonth = monthEventKeys.find((item) => item.dayEvents.some((e) => new Date(e.end) > now));
+    state.selectedCalDateKey = (upcomingInMonth || monthEventKeys[0]).dateKey;
+  }
+
   for (let d = 1; d <= daysInMonth; d++) {
     const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const dayEvents = eventsByDate.get(dateKey) || [];
     const game = dayEvents.find((e) => e.eventType === "game");
     const practice = dayEvents.find((e) => e.eventType === "practice");
     const cell = document.createElement("div");
-    cell.className = `cal-cell ${dayEvents.length ? "cal-cell--interactive" : ""} ${game ? "cal-cell--has-game" : ""} ${practice ? "cal-cell--has-practice" : ""} ${state.selectedCalDateKey === dateKey ? "is-selected" : ""}`;
+    cell.className = `cal-cell ${dayEvents.length ? "cal-cell--interactive" : ""} ${game ? "cal-cell--has-game" : ""} ${practice ? "cal-cell--has-practice" : ""} ${practice?.isAltLocation ? "cal-cell--alt-practice" : ""} ${state.selectedCalDateKey === dateKey ? "is-selected" : ""}`;
 
     let opp = null;
     if (game) {
@@ -734,11 +750,16 @@ function renderCalendar() {
       inner += `<div class="cal-event-practice">🏀 Practice · ${escapeHTML(practice.shortTime)}${escapeHTML(pLoc)}</div>`;
     }
 
+    // Compact iOS dot indicator for mobile practice days (hidden on desktop)
+    if (practice && !game) {
+      inner += `<span class="cal-mobile-dot ${practice.isAltLocation ? "cal-mobile-dot--gold" : ""}" aria-hidden="true"></span>`;
+    }
+
     cell.innerHTML = inner;
 
     if (dayEvents.length) {
       cell.addEventListener("click", () => {
-        if (game) {
+        if (game && !matchMedia("(max-width: 760px)").matches) {
           location.href = `game.html?id=${game.id}`;
           return;
         }
@@ -750,39 +771,82 @@ function renderCalendar() {
     grid.appendChild(cell);
   }
 
-  // Show Playoffs banner in March 2027 tab
+  // Render selected day agenda card (always shown on mobile when a day is selected) or March Playoffs banner
   const detail = document.getElementById("calendarDayDetail");
-  if (month === 2 && state.filter !== "practice" && !state.selectedCalDateKey) {
+  if (state.selectedCalDateKey && eventsByDate.has(state.selectedCalDateKey)) {
+    showCalendarDetail(eventsByDate.get(state.selectedCalDateKey), month === 2 && state.filter !== "practice");
+  } else if (month === 2 && state.filter !== "practice") {
     detail.classList.remove("is-hidden");
     detail.innerHTML = `
       <div class="cal-playoff-banner" style="inline-size:100%;">
         <span>🏆 POSTSEASON · MARCH TBD — PLAYOFFS</span>
         <span>MATCHUP, TIME &amp; GYM TBD</span>
       </div>`;
-  } else if (!state.selectedCalDateKey) {
+  } else {
     detail.classList.add("is-hidden");
   }
 }
 
-function showCalendarDetail(dayEvents) {
+function showCalendarDetail(dayEvents, includePlayoffs = false) {
   const detail = document.getElementById("calendarDayDetail");
   detail.classList.remove("is-hidden");
-  const ev = dayEvents[0];
-  const dateStr = fmtDate(ev.start, { weekday: "long", month: "long", day: "numeric" });
-  const timeStr = ev.timeLabel || fmtTime(ev.start);
-  const rsvpMap = state.practiceRsvp[ev.id] || {};
-  const c = summarizeRsvp(state.roster, rsvpMap);
-  detail.innerHTML = `
-    <div>
-      <h3>🏀 PRACTICE</h3>
-      <p>${dateStr} · ${escapeHTML(timeStr)}</p>
-    </div>
-    <div style="display:flex;gap:0.65rem;align-items:center;">
-      <button type="button" class="prsvp-btn" id="calOpenRsvp">Availability (${c.in} IN) ›</button>
-      <a href="${ev.mapsUrl}" target="_blank" rel="noopener">@ ${escapeHTML(ev.location)} ↗</a>
-    </div>`;
-  detail.querySelector("#calOpenRsvp").addEventListener("click", () => {
-    openPracticeRsvpModal(ev, state.roster, rsvpMap);
+
+  const cardsHtml = dayEvents
+    .map((ev, idx) => {
+      const dateStr = fmtDate(ev.start, { weekday: "short", month: "short", day: "numeric" });
+      if (ev.eventType === "game") {
+        const opp = getOpponentMeta(ev.opponent);
+        const tag = ev.isScrimmage ? "SCRIMMAGE" : `(${teamRecord(opp.school)})`;
+        const gRsvp = summarizeRsvp(state.roster, state.gameRsvp[ev.id] || {});
+        return `
+          <div class="cal-agenda-card cal-agenda-card--game" style="--opp:${opp.primary}">
+            <div class="cal-agenda__top">
+              <div class="cal-agenda__mascot" aria-hidden="true">${renderMascotSVG(opp)}</div>
+              <div class="cal-agenda__info">
+                <div class="cal-agenda__title">vs. ${escapeHTML(opp.school)} <em>${escapeHTML(tag)}</em></div>
+                <div class="cal-agenda__meta">${dateStr} · <strong>${fmtTime(ev.start)}</strong></div>
+                <a class="cal-agenda__loc" href="${ev.mapsUrl}" target="_blank" rel="noopener">${escapeHTML(ev.location)} ↗</a>
+              </div>
+            </div>
+            <div class="cal-agenda__actions">
+              <a href="game.html?id=${ev.id}" class="cal-agenda__btn">GAME DAY &amp; RSVP (${gRsvp.in} IN) ›</a>
+            </div>
+          </div>`;
+      }
+
+      const timeStr = ev.timeLabel || fmtTime(ev.start);
+      const rsvpMap = state.practiceRsvp[ev.id] || {};
+      const c = summarizeRsvp(state.roster, rsvpMap);
+      return `
+        <div class="cal-agenda-card cal-agenda-card--practice ${ev.isAltLocation ? "is-alt" : ""}">
+          <div class="cal-agenda__top">
+            <div class="cal-agenda__icon" aria-hidden="true">🏀</div>
+            <div class="cal-agenda__info">
+              <div class="cal-agenda__title">PRACTICE</div>
+              <div class="cal-agenda__meta">${dateStr} · <strong>${escapeHTML(timeStr)}</strong></div>
+              <a class="cal-agenda__loc" href="${ev.mapsUrl}" target="_blank" rel="noopener">${ev.isAltLocation ? "★ " : ""}${escapeHTML(ev.location)} ↗</a>
+            </div>
+          </div>
+          <div class="cal-agenda__actions">
+            <button type="button" class="cal-agenda__btn cal-agenda__btn--practice" data-cal-rsvp="${idx}">AVAILABILITY (${c.in} IN) ›</button>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  const playoffHtml = includePlayoffs
+    ? `<div class="cal-playoff-banner" style="inline-size:100%;">
+         <span>🏆 POSTSEASON · MARCH TBD — PLAYOFFS</span>
+         <span>TBD</span>
+       </div>`
+    : "";
+
+  detail.innerHTML = `<div class="cal-agenda-stack">${cardsHtml}${playoffHtml}</div>`;
+  detail.querySelectorAll("[data-cal-rsvp]").forEach((btn) => {
+    const ev = dayEvents[Number(btn.dataset.calRsvp)];
+    btn.addEventListener("click", () => {
+      openPracticeRsvpModal(ev, state.roster, state.practiceRsvp[ev.id] || {});
+    });
   });
 }
 
