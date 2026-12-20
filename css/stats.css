@@ -19,40 +19,54 @@
     }
   }
 
-  /* Match Homepage Arena Backdrop */
+  /* Schedule-inspired translucent backdrop using dedicated Nano Banana hardwood & blueprint court art */
   .stats-universe {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     overflow: clip;
-    background: var(--navy-950);
+    background: url("../assets/stats-bg.webp") center / cover no-repeat;
   }
 
-  .stats-universe__art {
+  .stats-universe__half {
     position: absolute;
     inset: 0;
-    background: url("../assets/arena-bg.webp") center / cover no-repeat;
-    opacity: 0.32;
   }
 
-  .stats-universe__vignette {
-    position: absolute;
-    inset: 0;
+  .stats-universe__half--left {
+    clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
     background:
-      radial-gradient(circle at 20% 30%, rgba(29, 116, 245, 0.32), transparent 56%),
-      radial-gradient(circle at 82% 72%, rgba(56, 189, 248, 0.16), transparent 54%),
-      linear-gradient(155deg, rgba(0, 59, 128, 0.52) 0%, rgba(3, 8, 22, 0.94) 76%);
+      radial-gradient(circle at 20% 35%, rgba(29, 116, 245, 0.36), transparent 60%),
+      linear-gradient(155deg var(--in-oklab), rgba(0, 53, 120, 0.62) 0%, rgba(5, 15, 36, 0.78) 76%);
+  }
+
+  .stats-universe__half--right {
+    clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+    background:
+      radial-gradient(circle at 82% 36%, rgba(56, 189, 248, 0.2), transparent 56%),
+      linear-gradient(205deg var(--in-oklab), rgba(11, 27, 61, 0.62) 0%, rgba(3, 8, 20, 0.82) 78%);
   }
 
   .stats-universe__grid {
     position: absolute;
-    inset-block: -15%;
+    inset-block: -12%;
     inset-inline-start: 50%;
-    inline-size: 3px;
-    background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.45), rgba(255, 255, 255, 0.35), rgba(251, 191, 36, 0.35), transparent);
-    transform: translateX(-50%) rotate(11deg);
-    opacity: 0.45;
+    inline-size: 2px;
+    background: linear-gradient(180deg, transparent, var(--alcott-cyan), #ffffff, rgba(251, 191, 36, 0.4), transparent);
+    transform: translateX(-50%) rotate(6deg);
+    opacity: 0.34;
+  }
+
+  .stats-universe__wm {
+    position: absolute;
+    inset-inline-start: -4%;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: clamp(280px, 34vw, 500px);
+    opacity: 0.065;
+    mix-blend-mode: screen;
+    transform: rotate(-8deg);
   }
 
   /* Match .home-main container width & rhythm */
