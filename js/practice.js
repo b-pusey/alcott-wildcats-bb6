@@ -25,7 +25,7 @@ function buildSeasonPractices() {
     start: "2026-12-31T08:00:00-06:00",
     end: "2026-12-31T11:00:00-06:00",
     timeLabel: "TBD (8–11 AM)",
-    location: "The Ray (DePaul Center)",
+    location: "The Ray · 2235 N Sheffield Ave",
     isAltLocation: true,
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ray+Meyer+Fitness+and+Recreation+Center+2235+N+Sheffield+Ave+Chicago+IL"
   });

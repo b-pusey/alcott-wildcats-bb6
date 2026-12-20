@@ -44,6 +44,7 @@ function buildSeasonPractices() {
     end: `${ymd}T${isTue ? "17:30:00" : "16:15:00"}-06:00`,
     shortTime: isTue ? "4:15p" : "3:00p",
     location: "Alcott Elementary Gym",
+    address: "2625 N Orchard St, Chicago, IL",
     shortLocation: "Alcott Gym",
     isAltLocation: false,
     mapsUrl: ALCOTT_GYM_MAPS
@@ -60,8 +61,9 @@ function buildSeasonPractices() {
     end: "2026-12-31T11:00:00-06:00",
     shortTime: "TBD (8–11a)",
     timeLabel: "TBD (8–11 AM)",
-    location: "The Ray (DePaul Center)",
-    shortLocation: "The Ray (DePaul)",
+    location: "The Ray",
+    address: "2235 N Sheffield Ave, Chicago, IL",
+    shortLocation: "The Ray",
     isAltLocation: true,
     mapsUrl: RAY_DEPAUL_MAPS
   });
@@ -72,8 +74,9 @@ function buildSeasonPractices() {
     end: "2027-01-02T10:30:00-06:00",
     shortTime: "TBD",
     timeLabel: "Time TBD",
-    location: "Brian's Church · 822 N Clark St",
-    shortLocation: "Brian's Church · 822 N Clark",
+    location: "Brian's Church",
+    address: "822 N Clark St, Chicago, IL",
+    shortLocation: "Brian's Church",
     isAltLocation: true,
     mapsUrl: BRIANS_CHURCH_MAPS
   });
@@ -103,6 +106,7 @@ const VENUE_COORDS = [
   { match: "rpms", lat: 41.9799, lng: -87.6746 },
   { match: "oscar mayer", lat: 41.9234, lng: -87.6579 },
   { match: "ray", lat: 41.9228, lng: -87.6531 },
+  { match: "brian", lat: 41.8975, lng: -87.6315 },
   { match: "clark", lat: 41.8975, lng: -87.6315 }
 ];
 
@@ -624,8 +628,11 @@ function renderPracticeDetailPanel() {
         <span class="pdet-time">${escapeHTML(timeText)}</span>
       </div>
       <a href="${p.mapsUrl}" target="_blank" rel="noopener" class="pdet-loc-card">
-        <span>${p.isAltLocation ? "★ SPECIAL GYM · " : "GYM · "}<strong>${escapeHTML(p.location)}</strong></span>
-        <span aria-hidden="true">Directions ↗</span>
+        <span class="pdet-loc-card__text">
+          <strong>${escapeHTML(p.location)}</strong>
+          ${p.address ? `<span class="pdet-loc-card__addr">${escapeHTML(p.address)}</span>` : ""}
+        </span>
+        <span class="pdet-loc-card__dir" aria-hidden="true">Directions ↗</span>
       </a>
     </div>
 

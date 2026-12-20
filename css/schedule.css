@@ -749,8 +749,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.48rem 0.72rem;
+    gap: 0.6rem;
+    padding: 0.5rem 0.78rem;
     border-radius: 0.6rem;
     background: rgba(3, 8, 20, 0.58);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -761,12 +761,32 @@
 
     strong {
       color: #ffffff;
+      font-size: 0.78rem;
+      line-height: 1.2;
     }
 
     &:hover {
       border-color: var(--alcott-cyan);
       color: var(--alcott-cyan);
     }
+  }
+
+  .pdet-loc-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    min-inline-size: 0;
+  }
+
+  .pdet-loc-card__addr {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    line-height: 1.2;
+  }
+
+  .pdet-loc-card__dir {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .pdet-rsvp {
