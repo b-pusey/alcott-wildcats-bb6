@@ -162,7 +162,7 @@ function renderBoxScore(gameStats, game) {
     const items = [
       { label: "REBOUNDS", value: 0, note: "GOAL 20+" },
       { label: "TURNOVERS", value: 0, note: "GOAL <10" },
-      { label: "ASSISTS", value: 0, note: "GOAL 16+" },
+      { label: "ASSISTS", value: 0, note: "GOAL 10+" },
       { label: "STEALS", value: 0, note: "GOAL 10+" },
       { label: "PUTBACKS", value: 0, note: "GOAL 8+" },
       { label: "FG%", value: "0%", note: "0-0" }
