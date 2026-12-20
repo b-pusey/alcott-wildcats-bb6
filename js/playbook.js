@@ -61,15 +61,15 @@ const PLAYS = [
   },
   {
     id: "zone",
-    name: "Beat 2-3 Zone",
+    name: "Beat 2-3 w/3-Pointer",
     court: "half",
     defaultDef: true,
-    // 3-Out / 2-In vs 2-3 Zone:
+    // 3-Out / 2-In vs 2-3 Zone (kick-out 3-pointer):
     // Step 0: Initial setup (1 top, 2 left wing, 3 right wing, 5 left short corner, 4 right short corner).
-    // Step 1: 1 passes right to 3 on the wing as zone shifts right.
-    // Step 2: 1 fully cuts through to the hoop & fills right short corner while 4 flashes up to the Free Throw Line (Nail).
-    // Step 3: 3 passes to 4 at the Free Throw Line; bottom defenders stay wide (not over-collapsed) & 5 / 1 hold wide short-corner spots.
-    // Step 4: 4 kicks out to wide-open 2 on the Left Wing.
+    // Step 1: 1 passes right to 3 on the wing as top-right X steps out to guard 3.
+    // Step 2: 1 fully cuts through to the hoop & fills right short corner while 4 flashes into the gap between R Elbow & R Block.
+    // Step 3: 3 passes to 4 in the gap; top-right X is out on 3, bottom defenders stay wide & 5 / 1 hold wide short corners.
+    // Step 4: 4 kicks out to wide-open 2 on the Left Wing for the 3-pointer.
     steps: [
       {
         pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
@@ -98,6 +98,50 @@ const PLAYS = [
       {
         ball: "2",
         def: [[345, 445], [590, 435], [305, 265], [495, 275], [685, 250]]
+      }
+    ]
+  },
+  {
+    id: "zone-layup",
+    name: "Beat 2-3 w/Layup",
+    court: "half",
+    defaultDef: true,
+    // 3-Out / 2-In vs 2-3 Zone (high-low layup):
+    // Step 0-1: Same setup & pass 1 -> 3 on R WING (top-right X guards 3).
+    // Step 2: 1 cuts all the way through to R CORNER (pulling right-bottom X wide) while 4 flashes between R ELBOW & R BLOCK.
+    // Step 3: 3 passes to 4 in the gap; 1 fills R CORNER; 5 curls across the lane into R BLOCK behind the defense.
+    // Step 4: 4 drops the pass to 5 on R BLOCK for the layup!
+    steps: [
+      {
+        pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
+        ball: "1",
+        def: [[405, 475], [595, 475], [275, 220], [500, 225], [725, 220]]
+      },
+      {
+        ball: "3",
+        def: [[510, 455], [730, 455], [350, 225], [525, 230], [735, 245]]
+      },
+      {
+        // 1 cuts all the way through and fills R CORNER; 4 flashes into gap between R ELBOW & R BLOCK
+        pos: { 1: H.rc, 4: [615, 330] },
+        moves: { 1: "cut", 4: "cut" },
+        curves: { 1: [640, 255], 4: [655, 235] },
+        def: [[505, 450], [735, 455], [340, 235], [510, 255], [775, 215]]
+      },
+      {
+        // 3 passes to 4 in the gap; 1 holds R CORNER pulling bottom-right X wide; 5 curls into R BLOCK
+        pos: { 5: [635, 225], 2: [175, 435] },
+        ball: "4",
+        moves: { 5: "cut", 2: "fill" },
+        curves: { 5: [485, 135] },
+        def: [[485, 445], [725, 445], [355, 255], [515, 290], [785, 200]]
+      },
+      {
+        // 4 passes to 5 on R BLOCK finishing at the rim for the layup!
+        pos: { 5: [565, 200] },
+        ball: "5",
+        moves: { 5: "cut" },
+        def: [[470, 435], [705, 435], [385, 255], [520, 285], [765, 205]]
       }
     ]
   },
@@ -138,6 +182,7 @@ const pb = {
   court: "half",        // "half" | "full"
   rotation: 0,          // 0 | 90 | 180 | 270
   showSpots: false,
+  showOff: true,
   showDef: false,
   buceesBall: false,
   step: 0,
@@ -253,7 +298,6 @@ function drawHalfCourt(g) {
   el("line", { x1: 446, y1: 142, x2: 554, y2: 142, class: "c-board" }, g);
   el("line", { x1: 500, y1: 142, x2: 500, y2: 150, class: "c-board" }, g);
   el("circle", { cx: 500, cy: 164, r: 14, class: "c-rim" }, g);
-  [H.lc, H.lw, H.top, H.rw, H.rc].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 28, class: "c-spot" }, g));
 }
 
 function drawFullCourt(g) {
@@ -363,32 +407,31 @@ function makeDraggable(node, getPos, setPos) {
 }
 
 const HALF_SPOT_LABELS = [
-  { name: "TOP OF KEY", pt: [500, 635] },
-  { name: "L WING", pt: [155, 480] },
-  { name: "R WING", pt: [845, 480] },
-  { name: "L CORNER", pt: [108, 108] },
-  { name: "R CORNER", pt: [892, 108] },
-  { name: "L SHORT CORNER", pt: [275, 118] },
-  { name: "R SHORT CORNER", pt: [725, 118] },
-  { name: "L ELBOW", pt: [365, 412] },
-  { name: "NAIL / FT", pt: [500, 448] },
-  { name: "R ELBOW", pt: [635, 412] },
-  { name: "L BLOCK", pt: [345, 250] },
-  { name: "R BLOCK", pt: [655, 250] },
-  { name: "UNDER HOOP", pt: [500, 148] }
+  { name: "TOP OF KEY", dot: H.top, lbl: [500, 642] },
+  { name: "L WING", dot: H.lw, lbl: [155, 480] },
+  { name: "R WING", dot: H.rw, lbl: [845, 480] },
+  { name: "L CORNER", dot: H.lc, lbl: [108, 102] },
+  { name: "R CORNER", dot: H.rc, lbl: [892, 102] },
+  { name: "L SHORT CORNER", dot: [320, 150], lbl: [275, 106] },
+  { name: "R SHORT CORNER", dot: [680, 150], lbl: [725, 106] },
+  { name: "L ELBOW", dot: [394, 412], lbl: [338, 412] },
+  { name: "NAIL / FT", dot: H.nail, lbl: [500, 456] },
+  { name: "R ELBOW", dot: [606, 412], lbl: [662, 412] },
+  { name: "L BLOCK", dot: H.lblock, lbl: [318, 265] },
+  { name: "R BLOCK", dot: H.rblock, lbl: [682, 265] },
+  { name: "UNDER HOOP", dot: [500, 200], lbl: [500, 114] }
 ];
 
 function drawSpotsLayer(parent) {
   const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
-  const spots = pb.court === "full"
-    ? HALF_SPOT_LABELS.map((s) => ({
-        name: s.name,
-        pt: [1375 - s.pt[1] * 0.72, 30 + s.pt[0] * 0.72]
-      }))
-    : HALF_SPOT_LABELS;
+  const mapPt = ([x, y]) =>
+    pb.court === "full" ? [1375 - y * 0.72, 30 + x * 0.72] : [x, y];
 
-  spots.forEach(({ name, pt: [x, y] }) => {
-    const g = el("g", { transform: `translate(${x}, ${y}) rotate(${-pb.rotation})` }, layer);
+  HALF_SPOT_LABELS.forEach(({ name, dot, lbl }) => {
+    const [dx, dy] = mapPt(dot);
+    const [lx, ly] = mapPt(lbl);
+    el("circle", { cx: dx, cy: dy, r: pb.court === "full" ? 21 : 28, class: "c-spot" }, layer);
+    const g = el("g", { transform: `translate(${lx}, ${ly}) rotate(${-pb.rotation})` }, layer);
     const padX = Math.max(76, name.length * 9.2 + 16);
     el("rect", {
       x: -padX / 2,
@@ -426,10 +469,13 @@ function renderCourt() {
   else drawHalfCourt(stage);
 
   pb.trailsG = el("g", {}, stage);
+  pb.trailsG.style.display = pb.showOff ? "" : "none";
   drawSpotsLayer(stage);
   const defLayer = el("g", { id: "defLayer" }, stage);
   const offLayer = el("g", { id: "offLayer" }, stage);
   const ballLayer = el("g", { id: "ballLayer" }, stage);
+  offLayer.style.display = pb.showOff ? "" : "none";
+  ballLayer.style.display = pb.showOff ? "" : "none";
 
   const isManual = !!pb.mode.manual;
   const mState = pb.court === "full" ? pb.manualFull : pb.manualHalf;
@@ -623,6 +669,11 @@ function syncToolbar() {
     spotsBtn.setAttribute("aria-pressed", String(pb.showSpots));
     spotsBtn.setAttribute("aria-checked", String(pb.showSpots));
   }
+  const offBtn = document.getElementById("btnOffense");
+  if (offBtn) {
+    offBtn.setAttribute("aria-pressed", String(pb.showOff));
+    offBtn.setAttribute("aria-checked", String(pb.showOff));
+  }
   const defBtn = document.getElementById("btnDefense");
   defBtn.setAttribute("aria-pressed", String(pb.showDef));
   defBtn.setAttribute("aria-checked", String(pb.showDef));
@@ -681,7 +732,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCourt();
   });
 
-  // 3. Court Spot Labels On/Off
+  // 3. Court Spot Circles & Labels On/Off
   document.getElementById("btnSpots")?.addEventListener("click", () => {
     pb.showSpots = !pb.showSpots;
     syncToolbar();
@@ -689,7 +740,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (layer) layer.style.display = pb.showSpots ? "" : "none";
   });
 
-  // 4. Defense On/Off
+  // 4. Offense On/Off
+  document.getElementById("btnOffense")?.addEventListener("click", () => {
+    pb.showOff = !pb.showOff;
+    syncToolbar();
+    const disp = pb.showOff ? "" : "none";
+    const offL = document.getElementById("offLayer");
+    const ballL = document.getElementById("ballLayer");
+    if (offL) offL.style.display = disp;
+    if (ballL) ballL.style.display = disp;
+    if (pb.trailsG) pb.trailsG.style.display = disp;
+  });
+
+  // 5. Defense On/Off
   document.getElementById("btnDefense").addEventListener("click", () => {
     pb.showDef = !pb.showDef;
     syncToolbar();
