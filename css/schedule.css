@@ -824,20 +824,136 @@
 
   .pdet-map {
     flex: 1;
-    min-block-size: 130px;
-    border-radius: 0.72rem;
+    min-block-size: 135px;
+    position: relative;
+    display: block;
+    border-radius: 0.78rem;
     overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    background: rgba(3, 8, 20, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: #141922;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    isolation: isolate;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
 
-    iframe {
+    &:hover {
+      border-color: var(--alcott-cyan);
+      box-shadow: 0 10px 26px -12px rgba(56, 189, 248, 0.55);
+    }
+  }
+
+  .vmap__tiles {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    inline-size: 768px;
+    block-size: 768px;
+    display: grid;
+    grid-template-columns: repeat(3, 256px);
+    grid-template-rows: repeat(3, 256px);
+    pointer-events: none;
+    filter: grayscale(1) brightness(1.32) contrast(1.08);
+  }
+
+  .vmap__tiles--labels {
+    filter: brightness(1.55) contrast(1.15);
+  }
+
+  .vmap__tile {
+    inline-size: 256px;
+    block-size: 256px;
+    display: block;
+    user-select: none;
+  }
+
+  .vmap__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(3, 8, 20, 0.55) 100%);
+  }
+
+  /* Glowing Alcott Blue Teardrop Pin with Wildcat Logo */
+  .vmap__pin {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    translate: -50% -100%;
+    z-index: 3;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .vmap__pulse {
+    position: absolute;
+    inset-block-end: -6px;
+    inline-size: 18px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 16px 4px rgba(29, 116, 245, 0.75);
+  }
+
+  .vmap__drop {
+    position: relative;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50% 50% 50% 0;
+    rotate: -45deg;
+    background: linear-gradient(135deg, #38bdf8 0%, #1d74f5 48%, #00539f 100%);
+    border: 2px solid #e0f2fe;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(56, 189, 248, 0.65);
+    display: grid;
+    place-items: center;
+  }
+
+  .vmap__badge {
+    rotate: 45deg;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    padding: 3px;
+    display: grid;
+    place-items: center;
+
+    img {
       inline-size: 100%;
       block-size: 100%;
-      border: 0;
-      display: block;
-      filter: saturate(0.92) contrast(1.04);
+      object-fit: contain;
     }
+  }
+
+  .vmap__chip {
+    position: absolute;
+    inset-block-start: 0.48rem;
+    inset-inline-end: 0.52rem;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(3, 8, 20, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e0f2fe;
+    max-inline-size: calc(100% - 1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vmap__attr {
+    position: absolute;
+    inset-block-end: 0.26rem;
+    inset-inline-end: 0.45rem;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    color: rgba(203, 213, 225, 0.55);
+    pointer-events: none;
   }
 
   .pdet-row {

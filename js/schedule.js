@@ -93,16 +93,70 @@ function teamRecord(school) {
   return state.standings[school]?.record || "0-0";
 }
 
-function mapsEmbedUrl(mapsUrl, fallbackLocation) {
-  let q = `${fallbackLocation}, Chicago, IL`;
-  try {
-    const u = new URL(mapsUrl);
-    const param = u.searchParams.get("query");
-    if (param) q = param;
-  } catch {
-    // use fallback
+// Exact Chicago venue coordinates for clean monochrome street map + Wildcat pin
+const VENUE_COORDS = [
+  { match: "alcott", lat: 41.9301, lng: -87.6463 },
+  { match: "kilbourn", lat: 41.9447, lng: -87.7400 },
+  { match: "welles", lat: 41.9631, lng: -87.6873 },
+  { match: "gill", lat: 41.9544, lng: -87.6512 },
+  { match: "chase", lat: 41.9675, lng: -87.6693 },
+  { match: "rpms", lat: 41.9799, lng: -87.6746 },
+  { match: "oscar mayer", lat: 41.9234, lng: -87.6579 },
+  { match: "ray", lat: 41.9228, lng: -87.6531 },
+  { match: "clark", lat: 41.8975, lng: -87.6315 }
+];
+
+function coordsForVenue(location) {
+  const low = (location || "").toLowerCase();
+  const hit = VENUE_COORDS.find((v) => low.includes(v.match));
+  return hit || VENUE_COORDS[0];
+}
+
+// Zero-dependency Web Mercator slippy-tile monochrome street map (CartoDB dark_all: streets + names only, zero POI clutter)
+function renderVenueMap(location, mapsUrl) {
+  const { lat, lng } = coordsForVenue(location);
+  const z = 15;
+  const n = Math.pow(2, z);
+  const xFloat = ((lng + 180) / 360) * n;
+  const latRad = (lat * Math.PI) / 180;
+  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+
+  const cx = Math.floor(xFloat);
+  const cy = Math.floor(yFloat);
+  const ox = (xFloat - cx) * 256;
+  const oy = (yFloat - cy) * 256;
+
+  // 3x3 grid of 256px tiles (768x768) shifted so (lat, lng) lands dead-center at (50%, 50%)
+  // Uses Esri World Dark Gray Canvas (monochrome streets + street names only, zero business/POI clutter)
+  const shiftX = Math.round(-(256 + ox));
+  const shiftY = Math.round(-(256 + oy));
+  let baseTiles = "";
+  let refTiles = "";
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const tx = cx + dx;
+      const ty = cy + dy;
+      baseTiles += `<img class="vmap__tile" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+      refTiles += `<img class="vmap__tile" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+    }
   }
-  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+
+  return `
+    <a href="${mapsUrl}" target="_blank" rel="noopener" class="pdet-map" aria-label="Open ${escapeHTML(location)} in Google Maps">
+      <div class="vmap__tiles" style="transform: translate(${shiftX}px, ${shiftY}px)">${baseTiles}</div>
+      <div class="vmap__tiles vmap__tiles--labels" style="transform: translate(${shiftX}px, ${shiftY}px)">${refTiles}</div>
+      <div class="vmap__vignette" aria-hidden="true"></div>
+      <div class="vmap__pin" aria-hidden="true">
+        <span class="vmap__pulse"></span>
+        <div class="vmap__drop">
+          <div class="vmap__badge">
+            <img src="assets/wildcat-mascot.png" alt="">
+          </div>
+        </div>
+      </div>
+      <span class="vmap__chip">${escapeHTML(location)} · Maps ↗</span>
+      <span class="vmap__attr" aria-hidden="true">© Esri</span>
+    </a>`;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -322,14 +376,7 @@ function renderGameDetailPanel() {
             <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
           </li>`).join("")}
       </ul>
-      <div class="pdet-map">
-        <iframe
-          src="${mapsEmbedUrl(g.mapsUrl, g.location)}"
-          title="Map of ${escapeHTML(g.location)}"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen></iframe>
-      </div>
+      ${renderVenueMap(g.location, g.mapsUrl)}
       <div class="gdet-actions">
         <a href="game.html?id=${g.id}" class="pdet-cta pdet-cta--ghost">GAME DAY PAGE ›</a>
         <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">UPDATE RSVP ↗</a>
@@ -481,14 +528,7 @@ function renderPracticeDetailPanel() {
             <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
           </li>`).join("")}
       </ul>
-      <div class="pdet-map">
-        <iframe
-          src="${mapsEmbedUrl(p.mapsUrl, p.location)}"
-          title="Map of ${escapeHTML(p.location)}"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen></iframe>
-      </div>
+      ${renderVenueMap(p.location, p.mapsUrl)}
       <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">
         UPDATE RSVP ON TEAMSNAP ↗
       </a>
