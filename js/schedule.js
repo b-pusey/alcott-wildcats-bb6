@@ -46,6 +46,7 @@ function buildSeasonPractices() {
     location: "Alcott Elementary Gym",
     address: "2625 N Orchard St, Chicago, IL",
     shortLocation: "Alcott Gym",
+    calLocation: "Alcott",
     isAltLocation: false,
     mapsUrl: ALCOTT_GYM_MAPS
   });
@@ -753,8 +754,8 @@ function renderCalendar() {
       inner += `<div class="cal-event-game">vs. ${escapeHTML(opp.school)}<em>${escapeHTML(tag)}</em><span>${fmtTime(game.start)} · @ ${escapeHTML(game.location)}</span></div>`;
     }
     if (practice) {
-      const pLoc = practice.isAltLocation ? ` · ${practice.shortLocation}` : "";
-      inner += `<div class="cal-event-practice">🏀 Practice · ${escapeHTML(practice.shortTime)}${escapeHTML(pLoc)}</div>`;
+      const pLoc = practice.calLocation || practice.shortLocation;
+      inner += `<div class="cal-event-practice">🏀 Practice · ${escapeHTML(practice.shortTime)}${pLoc ? ` · ${escapeHTML(pLoc)}` : ""}</div>`;
     }
 
     // Compact iOS dot indicator for mobile practice days (hidden on desktop)
