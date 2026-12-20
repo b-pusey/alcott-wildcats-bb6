@@ -569,7 +569,9 @@ function startTimer() {
 function syncToolbar() {
   document.getElementById("courtToggleLabel").textContent = pb.court === "full" ? "FULL" : "1/2";
   document.getElementById("btnCourtToggle").setAttribute("aria-pressed", String(pb.court === "full"));
-  document.getElementById("btnDefense").setAttribute("aria-pressed", String(pb.showDef));
+  const defBtn = document.getElementById("btnDefense");
+  defBtn.setAttribute("aria-pressed", String(pb.showDef));
+  defBtn.setAttribute("aria-checked", String(pb.showDef));
   document.getElementById("btnBall").setAttribute("aria-pressed", String(pb.buceesBall));
   const sw = document.getElementById("ballSwatch");
   sw.className = `ball-swatch ${pb.buceesBall ? "ball-swatch--bucees" : "ball-swatch--normal"}`;
