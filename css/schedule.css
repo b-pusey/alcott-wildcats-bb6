@@ -851,11 +851,7 @@
     grid-template-columns: repeat(3, 256px);
     grid-template-rows: repeat(3, 256px);
     pointer-events: none;
-    filter: grayscale(1) brightness(1.32) contrast(1.08);
-  }
-
-  .vmap__tiles--labels {
-    filter: brightness(1.55) contrast(1.15);
+    filter: grayscale(1) invert(0.92) contrast(1.12) brightness(0.95);
   }
 
   .vmap__tile {
