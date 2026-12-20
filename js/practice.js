@@ -22,9 +22,9 @@ function buildSeasonPractices() {
   practices.push(makePractice("2026-12-18", false));
   practices.push({
     id: "377590825",
-    start: "2026-12-31T08:00:00-06:00",
-    end: "2026-12-31T11:00:00-06:00",
-    timeLabel: "TBD (8–11 AM)",
+    start: "2026-12-31T09:00:00-06:00",
+    end: "2026-12-31T12:00:00-06:00",
+    timeLabel: "9:00 AM–12:00 PM",
     location: "The Ray · 2235 N Sheffield Ave",
     isAltLocation: true,
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ray+Meyer+Fitness+and+Recreation+Center+2235+N+Sheffield+Ave+Chicago+IL"
@@ -32,8 +32,8 @@ function buildSeasonPractices() {
   practices.push({
     id: "377590826",
     start: "2027-01-02T09:00:00-06:00",
-    end: "2027-01-02T11:00:00-06:00",
-    timeLabel: "9:00–11:00 AM",
+    end: "2027-01-02T12:00:00-06:00",
+    timeLabel: "9:00 AM–12:00 PM",
     location: "Brian's Church · 822 N Clark St",
     isAltLocation: true,
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=822+N+Clark+St+Chicago+IL"
