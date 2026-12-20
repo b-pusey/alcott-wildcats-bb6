@@ -444,9 +444,7 @@ function renderGameDetailPanel() {
   const rsvpMap = state.gameRsvp[g.id] || {};
   const c = summarizeRsvp(state.roster, rsvpMap);
   const total = Math.max(1, state.roster.length);
-  const tsUrl = /^\d+$/.test(String(g.id))
-    ? `https://go.teamsnap.com/10827998/schedule/view_event/${g.id}`
-    : "https://go.teamsnap.com/10827998/schedule";
+  const tsUrl = "https://go.teamsnap.com/10827998/availability";
 
   const order = { in: 0, maybe: 1, none: 2, out: 3 };
   const label = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
@@ -626,9 +624,7 @@ function renderPracticeDetailPanel() {
   const rsvpMap = state.practiceRsvp[p.id] || {};
   const c = summarizeRsvp(state.roster, rsvpMap);
   const total = Math.max(1, state.roster.length);
-  const tsUrl = /^\d+$/.test(String(p.id))
-    ? `https://go.teamsnap.com/10827998/schedule/view_event/${p.id}`
-    : "https://go.teamsnap.com/10827998/schedule";
+  const tsUrl = "https://go.teamsnap.com/10827998/availability";
 
   const order = { in: 0, maybe: 1, none: 2, out: 3 };
   const label = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
