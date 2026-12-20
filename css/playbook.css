@@ -362,13 +362,24 @@
     .pb-canvas-wrap {
       position: fixed;
       inset: 0;
+      inline-size: 100vw;
+      block-size: 100dvh;
       z-index: 60;
-      background: #07132b;
+      background: #0c2659;
       padding:
-        max(0.35rem, env(safe-area-inset-top))
-        max(0.35rem, env(safe-area-inset-right))
-        max(0.35rem, env(safe-area-inset-bottom))
-        max(0.35rem, env(safe-area-inset-left));
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+
+    .pb-court {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .pb-playback {
+      inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
     }
 
     .pb-exit-fs {
