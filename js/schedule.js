@@ -93,6 +93,18 @@ function teamRecord(school) {
   return state.standings[school]?.record || "0-0";
 }
 
+function mapsEmbedUrl(mapsUrl, fallbackLocation) {
+  let q = `${fallbackLocation}, Chicago, IL`;
+  try {
+    const u = new URL(mapsUrl);
+    const param = u.searchParams.get("query");
+    if (param) q = param;
+  } catch {
+    // use fallback
+  }
+  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const [schedule, standings, roster, rsvp] = await Promise.all([
     loadJSON("data/schedule.json"),
@@ -310,6 +322,14 @@ function renderGameDetailPanel() {
             <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
           </li>`).join("")}
       </ul>
+      <div class="pdet-map">
+        <iframe
+          src="${mapsEmbedUrl(g.mapsUrl, g.location)}"
+          title="Map of ${escapeHTML(g.location)}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
       <div class="gdet-actions">
         <a href="game.html?id=${g.id}" class="pdet-cta pdet-cta--ghost">GAME DAY PAGE ›</a>
         <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">UPDATE RSVP ↗</a>
@@ -461,6 +481,14 @@ function renderPracticeDetailPanel() {
             <span class="pdet-row__pill">${label[r.status] || "NO REPLY"}</span>
           </li>`).join("")}
       </ul>
+      <div class="pdet-map">
+        <iframe
+          src="${mapsEmbedUrl(p.mapsUrl, p.location)}"
+          title="Map of ${escapeHTML(p.location)}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
       <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">
         UPDATE RSVP ON TEAMSNAP ↗
       </a>
