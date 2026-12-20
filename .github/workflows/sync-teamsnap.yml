@@ -1,0 +1,45 @@
+name: Sync TeamSnap RSVPs & Standings
+
+on:
+  schedule:
+    # Runs automatically every 5 minutes (UTC)
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-teamsnap
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Sync public-safe RSVPs and standings from TeamSnap
+        env:
+          TEAMSNAP_ACCESS_TOKEN: ${{ secrets.TEAMSNAP_ACCESS_TOKEN }}
+        run: python3 tools/sync_teamsnap.py
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/roster.json data/rsvp.json data/standings.json
+          if git diff --cached --quiet; then
+            echo "No TeamSnap changes to publish."
+          else
+            git commit -m "chore: auto-sync TeamSnap RSVPs & standings"
+            git push origin main
+          fi
