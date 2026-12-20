@@ -78,25 +78,26 @@ const PLAYS = [
       },
       {
         ball: "3",
-        def: [[475, 460], [670, 455], [365, 225], [535, 225], [745, 245]]
+        def: [[510, 455], [730, 455], [350, 225], [525, 230], [735, 245]]
       },
       {
-        // 1 fully cuts through to the rim/right short corner & fills BEFORE the pass to 4; 4 flashes to the Free Throw Line
-        pos: { 1: [665, 165], 4: H.nail },
+        // 1 fully cuts through to the rim/right short corner & fills BEFORE the pass to 4;
+        // 4 flashes into the gap between R ELBOW and R BLOCK while top-right X stays out guarding 3
+        pos: { 1: [665, 165], 4: [615, 330] },
         moves: { 1: "cut", 4: "cut" },
-        curves: { 1: [600, 320], 4: [615, 290] },
-        def: [[465, 455], [655, 450], [340, 235], [515, 255], [735, 255]]
+        curves: { 1: [600, 320], 4: [655, 235] },
+        def: [[505, 450], [735, 455], [340, 235], [510, 255], [720, 245]]
       },
       {
-        // Now 3 passes to 4 at the Nail; bottom defenders stay wider (not collapsed) & 5 and 1 hold wider short-corner spacing
+        // Now 3 passes through the gap to 4 between R ELBOW & R BLOCK; top-right X is out on 3, bottom defenders stay wide, 5 & 1 hold wide short corners
         pos: { 5: [320, 170], 1: [680, 170], 2: [175, 435] },
         ball: "4",
         moves: { 5: "fill", 1: "fill", 2: "fill" },
-        def: [[435, 445], [595, 445], [315, 255], [500, 285], [690, 255]]
+        def: [[485, 445], [725, 445], [320, 250], [500, 275], [705, 240]]
       },
       {
         ball: "2",
-        def: [[365, 445], [565, 440], [305, 265], [495, 275], [685, 250]]
+        def: [[345, 445], [590, 435], [305, 265], [495, 275], [685, 250]]
       }
     ]
   },
