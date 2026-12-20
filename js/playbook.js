@@ -64,9 +64,12 @@ const PLAYS = [
     name: "Beat 2-3 Zone",
     court: "half",
     defaultDef: true,
-    // 3-Out 2-In vs 2-3 Zone: 3 on top perimeter (no corners), 4 & 5 on baseline in the gaps outside the blocks.
-    // 1 passes to 3 -> 1 cuts to screen ball-side gap for 4 -> 4 flashes to FT line & catches ->
-    // 5 & 1 crash the rim as zone collapses -> weak-side wing (2) hangs back wide open for 3.
+    // 3-Out / 2-In vs 2-3 Zone:
+    // Step 0: Initial setup (1 top, 2 left wing, 3 right wing, 5 left short corner, 4 right short corner).
+    // Step 1: 1 passes right to 3 on the wing as zone shifts right.
+    // Step 2: 1 fully cuts through to the hoop & fills right short corner while 4 flashes up to the Free Throw Line (Nail).
+    // Step 3: 3 passes to 4 at the Free Throw Line; bottom defenders stay wide (not over-collapsed) & 5 / 1 hold wide short-corner spots.
+    // Step 4: 4 kicks out to wide-open 2 on the Left Wing.
     steps: [
       {
         pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
@@ -78,20 +81,22 @@ const PLAYS = [
         def: [[475, 460], [670, 455], [365, 225], [535, 225], [745, 245]]
       },
       {
-        pos: { 1: [675, 245], 4: H.nail },
-        ball: "4",
+        // 1 fully cuts through to the rim/right short corner & fills BEFORE the pass to 4; 4 flashes to the Free Throw Line
+        pos: { 1: [665, 165], 4: H.nail },
         moves: { 1: "cut", 4: "cut" },
-        curves: { 1: [635, 415], 4: [615, 290] },
-        def: [[455, 445], [600, 445], [385, 235], [520, 315], [715, 255]]
+        curves: { 1: [600, 320], 4: [615, 290] },
+        def: [[465, 455], [655, 450], [340, 235], [515, 255], [735, 255]]
       },
       {
-        pos: { 5: [435, 185], 1: [595, 170], 2: [175, 435] },
-        moves: { 5: "cut", 1: "cut", 2: "fill" },
-        def: [[445, 415], [575, 415], [405, 265], [510, 310], [615, 265]]
+        // Now 3 passes to 4 at the Nail; bottom defenders stay wider (not collapsed) & 5 and 1 hold wider short-corner spacing
+        pos: { 5: [320, 170], 1: [680, 170], 2: [175, 435] },
+        ball: "4",
+        moves: { 5: "fill", 1: "fill", 2: "fill" },
+        def: [[435, 445], [595, 445], [315, 255], [500, 285], [690, 255]]
       },
       {
         ball: "2",
-        def: [[375, 425], [555, 415], [385, 285], [505, 295], [605, 260]]
+        def: [[365, 445], [565, 440], [305, 265], [495, 275], [685, 250]]
       }
     ]
   },
@@ -131,6 +136,7 @@ const pb = {
   mode: PLAYS[0],       // default: MANUAL
   court: "half",        // "half" | "full"
   rotation: 0,          // 0 | 90 | 180 | 270
+  showSpots: false,
   showDef: false,
   buceesBall: false,
   step: 0,
@@ -355,6 +361,47 @@ function makeDraggable(node, getPos, setPos) {
   node.addEventListener("pointercancel", endDrag);
 }
 
+const HALF_SPOT_LABELS = [
+  { name: "TOP OF KEY", pt: [500, 635] },
+  { name: "L WING", pt: [155, 480] },
+  { name: "R WING", pt: [845, 480] },
+  { name: "L CORNER", pt: [108, 108] },
+  { name: "R CORNER", pt: [892, 108] },
+  { name: "L SHORT CORNER", pt: [275, 118] },
+  { name: "R SHORT CORNER", pt: [725, 118] },
+  { name: "L ELBOW", pt: [365, 412] },
+  { name: "NAIL / FT", pt: [500, 448] },
+  { name: "R ELBOW", pt: [635, 412] },
+  { name: "L BLOCK", pt: [345, 250] },
+  { name: "R BLOCK", pt: [655, 250] },
+  { name: "UNDER HOOP", pt: [500, 148] }
+];
+
+function drawSpotsLayer(parent) {
+  const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
+  const spots = pb.court === "full"
+    ? HALF_SPOT_LABELS.map((s) => ({
+        name: s.name,
+        pt: [1375 - s.pt[1] * 0.72, 30 + s.pt[0] * 0.72]
+      }))
+    : HALF_SPOT_LABELS;
+
+  spots.forEach(({ name, pt: [x, y] }) => {
+    const g = el("g", { transform: `translate(${x}, ${y}) rotate(${-pb.rotation})` }, layer);
+    const padX = Math.max(76, name.length * 9.2 + 16);
+    el("rect", {
+      x: -padX / 2,
+      y: -13,
+      width: padX,
+      height: 26,
+      rx: 13,
+      class: "spot-pill"
+    }, g);
+    const t = el("text", { x: 0, y: 0.5, class: "spot-label" }, g);
+    t.textContent = name;
+  });
+}
+
 function renderCourt() {
   const svg = document.getElementById("court");
   svg.innerHTML = "";
@@ -378,6 +425,7 @@ function renderCourt() {
   else drawHalfCourt(stage);
 
   pb.trailsG = el("g", {}, stage);
+  drawSpotsLayer(stage);
   const defLayer = el("g", { id: "defLayer" }, stage);
   const offLayer = el("g", { id: "offLayer" }, stage);
   const ballLayer = el("g", { id: "ballLayer" }, stage);
@@ -569,6 +617,11 @@ function startTimer() {
 function syncToolbar() {
   document.getElementById("courtToggleLabel").textContent = pb.court === "full" ? "FULL" : "1/2";
   document.getElementById("btnCourtToggle").setAttribute("aria-pressed", String(pb.court === "full"));
+  const spotsBtn = document.getElementById("btnSpots");
+  if (spotsBtn) {
+    spotsBtn.setAttribute("aria-pressed", String(pb.showSpots));
+    spotsBtn.setAttribute("aria-checked", String(pb.showSpots));
+  }
   const defBtn = document.getElementById("btnDefense");
   defBtn.setAttribute("aria-pressed", String(pb.showDef));
   defBtn.setAttribute("aria-checked", String(pb.showDef));
@@ -627,7 +680,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCourt();
   });
 
-  // 3. Defense On/Off (bold X)
+  // 3. Court Spot Labels On/Off
+  document.getElementById("btnSpots")?.addEventListener("click", () => {
+    pb.showSpots = !pb.showSpots;
+    syncToolbar();
+    const layer = document.getElementById("spotsLayer");
+    if (layer) layer.style.display = pb.showSpots ? "" : "none";
+  });
+
+  // 4. Defense On/Off
   document.getElementById("btnDefense").addEventListener("click", () => {
     pb.showDef = !pb.showDef;
     syncToolbar();
