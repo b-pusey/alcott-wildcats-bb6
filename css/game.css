@@ -4,6 +4,7 @@
    ===================================================================== */
 @layer page {
   .game-body {
+    overflow-x: clip;
     --opp-primary: #0e7490;
     --opp-dark: #083344;
     --opp-accent: #facc15;
