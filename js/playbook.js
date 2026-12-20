@@ -64,55 +64,39 @@ const PLAYS = [
     name: "Beat 2-3 Zone",
     court: "half",
     defaultDef: true,
-    // 4-Out / 1-In vs 2-3 Zone:
-    // 1 passes right to 2, curl-cuts through paint & fills left wing while 4 fills top & 5 (floater) creeps up the seam.
-    // Ball reverses 2 -> 4 -> 1 to shift the 2-3 left -> 5 flashes wide open into the paint gap & catches ->
-    // middle defender steps up -> sneaky 3 creeps in from the left corner onto the block between the bottom defenders for the bounce pass!
+    // 3-Out / 2-In vs 2-3 Zone:
+    // Step 0: Initial setup (1 top, 2 left wing, 3 right wing, 5 left short corner, 4 right short corner).
+    // Step 1: 1 passes right to 3 on the wing as zone shifts right.
+    // Step 2: 1 fully cuts through to the hoop & fills right short corner while 4 flashes up to the Free Throw Line (Nail).
+    // Step 3: 3 passes to 4 at the Free Throw Line; bottom defenders stay wide (not over-collapsed) & 5 / 1 hold wide short-corner spots.
+    // Step 4: 4 kicks out to wide-open 2 on the Left Wing.
     steps: [
       {
-        // Step 0: 4-Out / 1-In setup vs 2-3 Zone (5 lurks in short corner; 3 tucked sneaky in left corner)
-        pos: { 1: H.top, 2: H.rw, 4: H.lw, 3: H.lc, 5: [675, 265] },
+        pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
         ball: "1",
-        def: [[415, 470], [585, 470], [265, 225], [500, 225], [730, 225]]
+        def: [[405, 475], [595, 475], [275, 220], [500, 225], [725, 220]]
       },
       {
-        // Step 1: 1 passes right to 2, curl-cuts into paint gap; 4 fills top; 5 floater creeps up to right elbow
-        pos: { 1: [485, 295], 4: H.top, 5: [635, 385] },
-        ball: "2",
-        moves: { 1: "cut", 4: "fill", 5: "cut" },
-        curves: { 1: [635, 435], 5: [685, 330] },
-        def: [[485, 460], [685, 445], [345, 225], [535, 245], [760, 245]]
-      },
-      {
-        // Step 2: 1 loops out to fill open left wing; 2 reverses ball to 4 at top; 5 floats across the high post
-        pos: { 1: H.lw, 5: [470, 410] },
-        ball: "4",
-        moves: { 1: "fill", 5: "fill" },
-        curves: { 1: [315, 345], 5: [565, 425] },
-        def: [[420, 470], [590, 470], [290, 230], [500, 235], [725, 230]]
-      },
-      {
-        // Step 3: 4 reverses left to 1 (shifting the 2-3 left); 5 flashes wide open into the middle paint gap
-        pos: { 5: [495, 345] },
-        ball: "1",
-        moves: { 5: "cut" },
-        curves: { 5: [460, 375] },
-        def: [[305, 445], [495, 455], [225, 255], [485, 225], [655, 235]]
-      },
-      {
-        // Step 4: 1 hits 5 wide open in the paint -> middle defender steps UP -> sneaky 3 creeps off left corner toward block gap
-        pos: { 3: [315, 195] },
-        ball: "5",
-        moves: { 3: "cut" },
-        curves: { 3: [200, 155] },
-        def: [[335, 425], [510, 435], [225, 265], [495, 290], [645, 240]]
-      },
-      {
-        // Step 5: 5 delivers bounce pass to sneaky 3 cutting onto the block right between the bottom defenders!
-        pos: { 3: [405, 210] },
         ball: "3",
-        moves: { 3: "cut" },
-        def: [[345, 415], [515, 425], [255, 260], [490, 290], [625, 240]]
+        def: [[475, 460], [670, 455], [365, 225], [535, 225], [745, 245]]
+      },
+      {
+        // 1 fully cuts through to the rim/right short corner & fills BEFORE the pass to 4; 4 flashes to the Free Throw Line
+        pos: { 1: [665, 165], 4: H.nail },
+        moves: { 1: "cut", 4: "cut" },
+        curves: { 1: [600, 320], 4: [615, 290] },
+        def: [[465, 455], [655, 450], [340, 235], [515, 255], [735, 255]]
+      },
+      {
+        // Now 3 passes to 4 at the Nail; bottom defenders stay wider (not collapsed) & 5 and 1 hold wider short-corner spacing
+        pos: { 5: [320, 170], 1: [680, 170], 2: [175, 435] },
+        ball: "4",
+        moves: { 5: "fill", 1: "fill", 2: "fill" },
+        def: [[435, 445], [595, 445], [315, 255], [500, 285], [690, 255]]
+      },
+      {
+        ball: "2",
+        def: [[365, 445], [565, 440], [305, 265], [495, 275], [685, 250]]
       }
     ]
   },
@@ -152,6 +136,7 @@ const pb = {
   mode: PLAYS[0],       // default: MANUAL
   court: "half",        // "half" | "full"
   rotation: 0,          // 0 | 90 | 180 | 270
+  showSpots: false,
   showDef: false,
   buceesBall: false,
   step: 0,
@@ -376,6 +361,47 @@ function makeDraggable(node, getPos, setPos) {
   node.addEventListener("pointercancel", endDrag);
 }
 
+const HALF_SPOT_LABELS = [
+  { name: "TOP OF KEY", pt: [500, 635] },
+  { name: "L WING", pt: [155, 480] },
+  { name: "R WING", pt: [845, 480] },
+  { name: "L CORNER", pt: [108, 108] },
+  { name: "R CORNER", pt: [892, 108] },
+  { name: "L SHORT CORNER", pt: [275, 118] },
+  { name: "R SHORT CORNER", pt: [725, 118] },
+  { name: "L ELBOW", pt: [365, 412] },
+  { name: "NAIL / FT", pt: [500, 448] },
+  { name: "R ELBOW", pt: [635, 412] },
+  { name: "L BLOCK", pt: [345, 250] },
+  { name: "R BLOCK", pt: [655, 250] },
+  { name: "UNDER HOOP", pt: [500, 148] }
+];
+
+function drawSpotsLayer(parent) {
+  const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
+  const spots = pb.court === "full"
+    ? HALF_SPOT_LABELS.map((s) => ({
+        name: s.name,
+        pt: [1375 - s.pt[1] * 0.72, 30 + s.pt[0] * 0.72]
+      }))
+    : HALF_SPOT_LABELS;
+
+  spots.forEach(({ name, pt: [x, y] }) => {
+    const g = el("g", { transform: `translate(${x}, ${y}) rotate(${-pb.rotation})` }, layer);
+    const padX = Math.max(76, name.length * 9.2 + 16);
+    el("rect", {
+      x: -padX / 2,
+      y: -13,
+      width: padX,
+      height: 26,
+      rx: 13,
+      class: "spot-pill"
+    }, g);
+    const t = el("text", { x: 0, y: 0.5, class: "spot-label" }, g);
+    t.textContent = name;
+  });
+}
+
 function renderCourt() {
   const svg = document.getElementById("court");
   svg.innerHTML = "";
@@ -399,6 +425,7 @@ function renderCourt() {
   else drawHalfCourt(stage);
 
   pb.trailsG = el("g", {}, stage);
+  drawSpotsLayer(stage);
   const defLayer = el("g", { id: "defLayer" }, stage);
   const offLayer = el("g", { id: "offLayer" }, stage);
   const ballLayer = el("g", { id: "ballLayer" }, stage);
@@ -590,6 +617,11 @@ function startTimer() {
 function syncToolbar() {
   document.getElementById("courtToggleLabel").textContent = pb.court === "full" ? "FULL" : "1/2";
   document.getElementById("btnCourtToggle").setAttribute("aria-pressed", String(pb.court === "full"));
+  const spotsBtn = document.getElementById("btnSpots");
+  if (spotsBtn) {
+    spotsBtn.setAttribute("aria-pressed", String(pb.showSpots));
+    spotsBtn.setAttribute("aria-checked", String(pb.showSpots));
+  }
   const defBtn = document.getElementById("btnDefense");
   defBtn.setAttribute("aria-pressed", String(pb.showDef));
   defBtn.setAttribute("aria-checked", String(pb.showDef));
@@ -648,7 +680,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCourt();
   });
 
-  // 3. Defense On/Off (bold X)
+  // 3. Court Spot Labels On/Off
+  document.getElementById("btnSpots")?.addEventListener("click", () => {
+    pb.showSpots = !pb.showSpots;
+    syncToolbar();
+    const layer = document.getElementById("spotsLayer");
+    if (layer) layer.style.display = pb.showSpots ? "" : "none";
+  });
+
+  // 4. Defense On/Off
   document.getElementById("btnDefense").addEventListener("click", () => {
     pb.showDef = !pb.showDef;
     syncToolbar();
