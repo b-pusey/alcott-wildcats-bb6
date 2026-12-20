@@ -439,6 +439,9 @@ const FULL_RIGHT_SPOTS = [
 ];
 
 function drawSpotsLayer(parent) {
+  // Transparent dashed circles are ALWAYS visible on every spot (half court + both ends of full court)
+  const dotsLayer = el("g", { id: "spotCirclesLayer" }, parent);
+  // Spot name pills toggle cleanly on/off with the SPOTS switch
   const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
 
   const drawLabel = (name, lx, ly, compact = false) => {
@@ -459,17 +462,16 @@ function drawSpotsLayer(parent) {
   };
 
   if (pb.court === "full") {
-    // Transparent dashed circles on BOTH ends of the full court + crisp labels on the offensive right half
     FULL_RIGHT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
-      el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, layer);
-      el("circle", { cx: 1400 - dx, cy: dy, r: 22, class: "c-spot" }, layer);
+      el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
+      el("circle", { cx: 1400 - dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
       drawLabel(name, lx, ly, true);
     });
     return;
   }
 
   HALF_SPOT_LABELS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
-    el("circle", { cx: dx, cy: dy, r: 28, class: "c-spot" }, layer);
+    el("circle", { cx: dx, cy: dy, r: 28, class: "c-spot" }, dotsLayer);
     drawLabel(name, lx, ly, false);
   });
 }
