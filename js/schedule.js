@@ -331,6 +331,7 @@ function getNextUpcoming(list) {
 
 function updateHeaderCount() {
   const el = document.getElementById("scheduleTotalCount");
+  if (!el) return;
   if (state.filter === "game") el.textContent = `Games ${state.games.length}`;
   else if (state.filter === "practice") el.textContent = `Practices ${state.practices.length}`;
   else el.textContent = `All ${state.allEvents.length}`;
