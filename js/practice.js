@@ -32,8 +32,8 @@ function buildSeasonPractices() {
   practices.push({
     id: "377590826",
     start: "2027-01-02T09:00:00-06:00",
-    end: "2027-01-02T10:30:00-06:00",
-    timeLabel: "Time TBD",
+    end: "2027-01-02T11:00:00-06:00",
+    timeLabel: "9:00–11:00 AM",
     location: "Brian's Church · 822 N Clark St",
     isAltLocation: true,
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=822+N+Clark+St+Chicago+IL"
