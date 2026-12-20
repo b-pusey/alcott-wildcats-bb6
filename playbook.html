@@ -70,33 +70,12 @@
       <button type="button" class="pb-tool pb-tool--ball" id="btnBall" aria-pressed="false" title="Toggle Normal / Buc-ee's Ball">
         <span class="ball-swatch ball-swatch--normal" id="ballSwatch" aria-hidden="true"></span>
       </button>
-
-      <!-- 5. Full Screen Court Mode -->
-      <button type="button" class="pb-tool pb-tool--icon" id="btnFullscreen" aria-label="Full screen court" title="Full screen court">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 9V5a1 1 0 0 1 1-1h4"/>
-          <path d="M20 9V5a1 1 0 0 0-1-1h-4"/>
-          <path d="M4 15v4a1 1 0 0 0 1 1h4"/>
-          <path d="M20 15v4a1 1 0 0 1-1 1h-4"/>
-        </svg>
-      </button>
     </div>
   </div>
 
   <!-- FULL-SCREEN COURT (~90% OF VIEWPORT) -->
   <main class="pb-canvas-wrap">
     <svg id="court" class="pb-court" role="application" aria-label="Interactive basketball court"></svg>
-
-    <!-- FLOATING EXIT FULL SCREEN PILL (VISIBLE ONLY IN FULL SCREEN MODE) -->
-    <button type="button" class="pb-exit-fs" id="btnExitFullscreen" aria-label="Exit full screen" title="Exit full screen">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 4v4a1 1 0 0 1-1 1H4"/>
-        <path d="M15 4v4a1 1 0 0 0 1 1h4"/>
-        <path d="M9 20v-4a1 1 0 0 0-1-1H4"/>
-        <path d="M15 20v-4a1 1 0 0 1 1-1h4"/>
-      </svg>
-      <span>Exit</span>
-    </button>
 
     <!-- MINIMAL FLOATING PLAYBACK PILL (ONLY IN ANIMATED PLAY MODES) -->
     <div class="pb-playback is-hidden" id="playbackBar">

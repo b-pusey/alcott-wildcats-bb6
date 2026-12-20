@@ -642,48 +642,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (pb.ballNode) drawBallGraphic(pb.ballNode);
   });
 
-  // 5. Full Screen Court Mode (preserves all active settings; auto-orients court to fill portrait phones)
-  let preFsRotation = null;
-  const enterFullscreen = () => {
-    document.body.classList.add("is-fullscreen");
-    const isPortraitViewport = window.innerHeight > window.innerWidth;
-    if (isPortraitViewport && (pb.rotation === 0 || pb.rotation === 180)) {
-      preFsRotation = pb.rotation;
-      pb.rotation = 90;
-      renderCourt();
-      if (!pb.mode.manual && pb.playing) startTimer();
-    } else {
-      preFsRotation = null;
-    }
-    if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    }
-  };
-  const exitFullscreen = () => {
-    document.body.classList.remove("is-fullscreen");
-    if (preFsRotation !== null) {
-      pb.rotation = preFsRotation;
-      preFsRotation = null;
-      renderCourt();
-      if (!pb.mode.manual && pb.playing) startTimer();
-    }
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
-  };
-  document.getElementById("btnFullscreen")?.addEventListener("click", enterFullscreen);
-  document.getElementById("btnExitFullscreen")?.addEventListener("click", exitFullscreen);
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && document.body.classList.contains("is-fullscreen")) {
-      exitFullscreen();
-    }
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.body.classList.contains("is-fullscreen")) {
-      exitFullscreen();
-    }
-  });
-
   // Animated playback controls
   document.getElementById("btnPrev").addEventListener("click", () => {
     pb.playing = false;
