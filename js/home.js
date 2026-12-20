@@ -50,6 +50,16 @@ function renderNextMatchup(game, standings) {
   stage.style.setProperty("--opp-accent", opp.accent);
   stage.style.setProperty("--opp-glow", opp.glow);
 
+  const backdrop = document.getElementById("homeBackdrop");
+  if (backdrop) {
+    backdrop.style.setProperty("--opp-primary", opp.primary);
+    backdrop.style.setProperty("--opp-dark", opp.dark);
+  }
+  const oppWm = document.getElementById("homeBackdropOppWm");
+  if (oppWm && opp.img) {
+    oppWm.src = opp.img;
+  }
+
   document.querySelector(".stage-pill span:last-child").textContent = game.isScrimmage ? "NEXT · SCRIMMAGE" : "NEXT GAME";
   document.getElementById("homeNextTitle").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
   document.getElementById("homeCountdown").textContent = formatCountdown(game.start);
