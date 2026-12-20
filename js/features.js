@@ -29,9 +29,9 @@
     schedule: true,
     standings: true,
     gameday: true,
-    roster: isDevMode,
-    stats: isDevMode,
-    playbook: isDevMode,
+    roster: false,
+    stats: true,
+    playbook: true,
     sampleData: forceSample // clean 0-0 pre-season state by default (?sample=1 to preview mock stats)
   };
 
