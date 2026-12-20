@@ -346,9 +346,7 @@ function openPracticeRsvpModal(practice, players, statusMap) {
 
   const dateStr = fmtDate(practice.start, { weekday: "short", month: "short", day: "numeric" });
   const timeStr = practice.timeLabel || fmtTime(practice.start);
-  const tsUrl = /^\d+$/.test(practice.id)
-    ? `https://go.teamsnap.com/10827998/schedule/view_event/${practice.id}`
-    : "https://go.teamsnap.com/10827998/schedule?mode=list&pageSize=30";
+  const tsUrl = "https://go.teamsnap.com/10827998/availability";
 
   const mapHtml = typeof window.renderVenueMap === "function"
     ? window.renderVenueMap(practice.location, practice.mapsUrl)

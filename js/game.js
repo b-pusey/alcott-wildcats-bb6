@@ -24,10 +24,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gameStats = null;
   const rsvpMap = (rsvp.games && rsvp.games[game.id]) || {};
 
-  // Link directly to this exact TeamSnap event so parents can RSVP in 1 tap
+  // Link directly to TeamSnap Availability so parents can RSVP in 1 tap
   const tsLink = document.querySelector(".deck-panel a[href*='teamsnap.com']");
-  if (tsLink && /^\d+$/.test(game.id)) {
-    tsLink.href = `https://go.teamsnap.com/10827998/schedule/view_event/${game.id}`;
+  if (tsLink) {
+    tsLink.href = "https://go.teamsnap.com/10827998/availability";
   }
 
   // Link dev-only Stat Sheet button directly to this game
