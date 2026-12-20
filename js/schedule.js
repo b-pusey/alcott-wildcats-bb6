@@ -651,6 +651,10 @@ function renderPracticeDetailPanel() {
       </a>
     </div>
 
+    <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">
+      UPDATE RSVP ON TEAMSNAP ↗
+    </a>
+
     <div class="pdet-rsvp">
       <div class="pdet-rsvp__head">
         <h3>ROSTER RSVP</h3>
@@ -674,9 +678,6 @@ function renderPracticeDetailPanel() {
           </li>`).join("")}
       </ul>
       ${renderVenueMap(p.location, p.mapsUrl)}
-      <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">
-        UPDATE RSVP ON TEAMSNAP ↗
-      </a>
     </div>
   `;
   initVenueMap(panel);
