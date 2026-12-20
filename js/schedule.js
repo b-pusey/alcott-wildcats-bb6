@@ -115,7 +115,7 @@ function coordsForVenue(location) {
 // Zero-dependency Web Mercator slippy-tile monochrome street map (CartoDB dark_all: streets + names only, zero POI clutter)
 function renderVenueMap(location, mapsUrl) {
   const { lat, lng } = coordsForVenue(location);
-  const z = 15;
+  const z = 14;
   const n = Math.pow(2, z);
   const xFloat = ((lng + 180) / 360) * n;
   const latRad = (lat * Math.PI) / 180;
@@ -130,14 +130,16 @@ function renderVenueMap(location, mapsUrl) {
   // Uses Esri World Dark Gray Canvas (monochrome streets + street names only, zero business/POI clutter)
   const shiftX = Math.round(-(256 + ox));
   const shiftY = Math.round(-(256 + oy));
+  const hosts = ["server.arcgisonline.com", "services.arcgisonline.com"];
   let baseTiles = "";
   let refTiles = "";
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       const tx = cx + dx;
       const ty = cy + dy;
-      baseTiles += `<img class="vmap__tile" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
-      refTiles += `<img class="vmap__tile" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+      const host = hosts[(tx + ty) & 1];
+      baseTiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
+      refTiles += `<img class="vmap__tile" src="https://${host}/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${ty}/${tx}" alt="" draggable="false">`;
     }
   }
 
