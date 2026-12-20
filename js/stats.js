@@ -22,18 +22,20 @@ function goalHue(progress) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const stats = await loadJSON("data/sample-stats.json");
-  const games = teamGameTotals(stats);
-  const season = sumLines(stats.games.flatMap((g) => g.players));
+  const statsFile = window.FEATURES?.sampleData ? "data/sample-stats.json" : "data/season-stats.json";
+  const stats = await loadJSON(statsFile).catch(() => ({ games: [] }));
+  const hasGames = Array.isArray(stats.games) && stats.games.length > 0;
+  const games = hasGames ? teamGameTotals(stats) : [];
+  const season = hasGames ? sumLines(stats.games.flatMap((g) => g.players)) : null;
 
-  const rebAvg = avgOf(games, (g) => g.reb);
-  const tovAvg = avgOf(games, (g) => g.tov);
-  const ptsAvg = avgOf(games, (g) => g.pts);
-  const astAvg = avgOf(games, (g) => g.ast);
-  const stlAvg = avgOf(games, (g) => g.stl);
-  const putAvg = avgOf(games, (g) => g.putbacks);
-  const fgPct = pct(season.fgm, season.fga);
-  const ftPct = pct(season.ftm, season.fta);
+  const rebAvg = hasGames ? avgOf(games, (g) => g.reb) : 0;
+  const tovAvg = hasGames ? avgOf(games, (g) => g.tov) : 0;
+  const ptsAvg = hasGames ? avgOf(games, (g) => g.pts) : 0;
+  const astAvg = hasGames ? avgOf(games, (g) => g.ast) : 0;
+  const stlAvg = hasGames ? avgOf(games, (g) => g.stl) : 0;
+  const putAvg = hasGames ? avgOf(games, (g) => g.putbacks) : 0;
+  const fgPct = hasGames ? pct(season.fgm, season.fga) : 0;
+  const ftPct = hasGames ? pct(season.ftm, season.fta) : 0;
 
   // Turnovers: lower is better (<10 is goal; 7 or less = full green, 16+ = full red)
   const tovProgress = tovAvg < 10
@@ -44,65 +46,65 @@ document.addEventListener("DOMContentLoaded", async () => {
     {
       label: "REBOUNDS",
       icon: "assets/stat-icons/rebounds.png",
-      val: rebAvg.toFixed(1),
+      val: hasGames ? rebAvg.toFixed(1) : "-",
       goal: "20+",
-      met: rebAvg >= 20,
+      met: hasGames && rebAvg >= 20,
       hue: goalHue(rebAvg / 20)
     },
     {
       label: "TURNOVERS",
       icon: "assets/stat-icons/turnovers.png",
-      val: tovAvg.toFixed(1),
+      val: hasGames ? tovAvg.toFixed(1) : "-",
       goal: "<10",
-      met: tovAvg < 10,
+      met: hasGames && tovAvg < 10,
       hue: goalHue(tovProgress)
     },
     {
       label: "POINTS",
       icon: "assets/stat-icons/points.png",
-      val: ptsAvg.toFixed(1),
+      val: hasGames ? ptsAvg.toFixed(1) : "-",
       goal: "30+",
-      met: ptsAvg >= 30,
+      met: hasGames && ptsAvg >= 30,
       hue: goalHue(ptsAvg / 30)
     },
     {
       label: "ASSISTS",
       icon: "assets/stat-icons/assists.png",
-      val: astAvg.toFixed(1),
+      val: hasGames ? astAvg.toFixed(1) : "-",
       goal: "16+",
-      met: astAvg >= 16,
+      met: hasGames && astAvg >= 16,
       hue: goalHue(astAvg / 16)
     },
     {
       label: "STEALS",
       icon: "assets/stat-icons/steals.png",
-      val: stlAvg.toFixed(1),
+      val: hasGames ? stlAvg.toFixed(1) : "-",
       goal: "10+",
-      met: stlAvg >= 10,
+      met: hasGames && stlAvg >= 10,
       hue: goalHue(stlAvg / 10)
     },
     {
       label: "PUTBACKS",
       icon: "assets/stat-icons/putbacks.png",
-      val: putAvg.toFixed(1),
+      val: hasGames ? putAvg.toFixed(1) : "-",
       goal: "8+",
-      met: putAvg >= 8,
+      met: hasGames && putAvg >= 8,
       hue: goalHue(putAvg / 8)
     },
     {
       label: "FIELD GOAL %",
       icon: "assets/stat-icons/fg.png",
-      val: `${fgPct.toFixed(0)}%`,
+      val: hasGames ? `${fgPct.toFixed(0)}%` : "-",
       goal: "25%+",
-      met: fgPct >= 25,
+      met: hasGames && fgPct >= 25,
       hue: goalHue(fgPct / 25)
     },
     {
       label: "FREE THROW %",
       icon: "assets/stat-icons/ft.png",
-      val: `${ftPct.toFixed(0)}%`,
+      val: hasGames ? `${ftPct.toFixed(0)}%` : "-",
       goal: "45%+",
-      met: ftPct >= 45,
+      met: hasGames && ftPct >= 45,
       hue: goalHue(ftPct / 45)
     }
   ];
@@ -117,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     .join("");
 
   const renderTile = (t) => `
-    <article class="stat-tile stat-tile--goal" style="--tile-h:${t.hue}">
+    <article class="stat-tile ${hasGames ? "stat-tile--goal" : ""}"${hasGames ? ` style="--tile-h:${t.hue}"` : ""}>
       <img src="${t.icon.replace(".png", "-wm.png")}" alt="" class="stat-tile__wm" aria-hidden="true" loading="lazy">
       <div class="stat-tile__head">
         <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">

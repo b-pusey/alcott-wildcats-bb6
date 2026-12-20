@@ -3,9 +3,10 @@
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const statsFile = window.FEATURES?.sampleData ? "data/sample-stats.json" : "data/season-stats.json";
   const [schedule, stats, standings] = await Promise.all([
     loadJSON("data/schedule.json"),
-    loadJSON("data/sample-stats.json").catch(() => null),
+    loadJSON(statsFile).catch(() => null),
     loadJSON("data/standings.json").catch(() => ({ teams: {} }))
   ]);
 
@@ -18,12 +19,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (next) renderNextMatchup(next, standings.teams || {});
 
   const statsMeta = document.getElementById("dockStatsMeta");
-  if (statsMeta && stats && stats.games && stats.games.length) {
-    const totals = teamGameTotals(stats);
-    const rebAvg = totals.reduce((s, g) => s + g.reb, 0) / totals.length;
-    const tovAvg = totals.reduce((s, g) => s + g.tov, 0) / totals.length;
-    statsMeta.textContent =
-      `Avg ${rebAvg.toFixed(1)} REB (Goal 20+) · ${tovAvg.toFixed(1)} TO (Goal <10)`;
+  if (statsMeta) {
+    if (stats && stats.games && stats.games.length) {
+      const totals = teamGameTotals(stats);
+      const rebAvg = totals.reduce((s, g) => s + g.reb, 0) / totals.length;
+      const tovAvg = totals.reduce((s, g) => s + g.tov, 0) / totals.length;
+      statsMeta.textContent =
+        `Avg ${rebAvg.toFixed(1)} REB (Goal 20+) · ${tovAvg.toFixed(1)} TO (Goal <10)`;
+    } else {
+      statsMeta.textContent = "Season Goals · 20+ REB · <10 TO · 30+ PTS";
+    }
   }
 
   const leagueCount = games.filter((g) => !g.isScrimmage).length;

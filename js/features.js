@@ -20,6 +20,7 @@
 
   const forceProd = params.get("mode") === "prod";
   const forcePreview = params.get("preview") === "1";
+  const forceSample = params.get("sample") === "1";
   const isDevMode = (isLocalHost && !forceProd) || forcePreview;
 
   // Flip any of these to `true` when ready to launch on the live parent site!
@@ -31,7 +32,7 @@
     roster: isDevMode,
     stats: isDevMode,
     playbook: isDevMode,
-    sampleData: isDevMode // false on live site -> Game Day shows clean 0s shell
+    sampleData: forceSample // clean 0-0 pre-season state by default (?sample=1 to preview mock stats)
   };
 
   window.FEATURES = FEATURES;

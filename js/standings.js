@@ -128,7 +128,6 @@ function renderStandingsGrid() {
         <div class="st-identity">
           <div class="st-school-row">
             <span class="st-school">${escapeHTML(t.school.toUpperCase())}</span>
-            ${isAlcott ? `<span class="st-you-pill">US</span>` : ""}
           </div>
           <span class="st-mascot-label">${escapeHTML(teamMascotLabel(t.school))}</span>
         </div>
