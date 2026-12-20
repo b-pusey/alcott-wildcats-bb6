@@ -71,9 +71,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       label: "ASSISTS",
       icon: "assets/stat-icons/assists.png",
       val: hasGames ? astAvg.toFixed(1) : "-",
-      goal: "16+",
-      met: hasGames && astAvg >= 16,
-      hue: goalHue(astAvg / 16)
+      goal: "10+",
+      met: hasGames && astAvg >= 10,
+      hue: goalHue(astAvg / 10)
     },
     {
       label: "STEALS",

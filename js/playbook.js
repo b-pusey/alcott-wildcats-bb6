@@ -24,6 +24,14 @@ const FULL_DEF_DEFAULT = [
   [1020, 390], [1105, 225], [1245, 160], [1105, 555], [1245, 620]
 ];
 
+const PRESS_OFF_DEFAULT = {
+  1: [62, 390], 2: [315, 210], 3: [315, 570], 4: [660, 390], 5: [935, 390]
+};
+
+const PRESS_DEF_DEFAULT = [
+  [145, 390], [385, 225], [385, 555], [735, 390], [1020, 390]
+];
+
 const PLAYS = [
   { id: "manual", name: "MANUAL", manual: true, court: "half" },
   {
@@ -32,13 +40,17 @@ const PLAYS = [
     court: "half",
     steps: [
       { pos: { 5: H.top, 1: H.lw, 2: H.lc, 3: H.rw, 4: H.rc }, ball: "5", def: HALF_DEF_DEFAULT },
-      { ball: "1" },
+      { ball: "1",
+        def: [[470, 505], [235, 410], [182, 210], [725, 400], [795, 215]] },
       // 5 curls toward the ball-side (left) outer paint edge, then dives under the hoop
-      { pos: { 5: [500, 155] }, curves: { 5: [275, 355] } },
+      { pos: { 5: [500, 155] }, curves: { 5: [275, 355] },
+        def: [[435, 240], [232, 412], [178, 205], [715, 405], [785, 220]] },
       // 5 loops under the rim out to the open corner while 3 & 4 fill up
-      { pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" }, curves: { 5: [690, 118] } },
+      { pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" }, curves: { 5: [690, 118] },
+        def: [[805, 205], [235, 410], [178, 202], [480, 510], [740, 395]] },
       // 1 passes to 3 at top, curls toward ball-side elbow/outer paint & under rim; 2 fills wing
-      { pos: { 1: [500, 155], 2: H.lw }, ball: "3", moves: { 2: "fill" }, curves: { 1: [375, 420] } }
+      { pos: { 1: [500, 155], 2: H.lw }, ball: "3", moves: { 2: "fill" }, curves: { 1: [375, 420] },
+        def: [[820, 200], [445, 235], [250, 395], [500, 515], [752, 395]] }
     ]
   },
   {
@@ -48,15 +60,21 @@ const PLAYS = [
     // 5 rebounds & outlets to 1 -> 1 passes ahead to 3 at halfcourt -> 3 dribbles to 3pt line ->
     // flows right into 5-Out Pass & Cut with ball-side outer paint curl & under-rim fill!
     steps: [
-      { pos: { 5: [165, 390], 1: [300, 210], 3: [460, 130], 2: [390, 620], 4: [310, 470] }, ball: "5", def: FULL_DEF_DEFAULT },
-      { pos: { 1: [345, 185], 3: [700, 145], 2: [820, 660], 4: [640, 500], 5: [460, 390] }, ball: "1", moves: { 1: "fill", 3: "cut", 2: "cut", 4: "fill", 5: "fill" } },
-      { pos: { 1: [1145, 105], 2: [1295, 698], 4: [1050, 610], 5: [840, 390] }, ball: "3", moves: { 1: "cut", 2: "cut", 4: "fill", 5: "fill" } },
+      { pos: { 5: [165, 390], 1: [300, 210], 3: [460, 130], 2: [390, 620], 4: [310, 470] }, ball: "5",
+        def: [[255, 390], [385, 240], [565, 195], [405, 485], [525, 585]] },
+      { pos: { 1: [345, 185], 3: [700, 145], 2: [820, 660], 4: [640, 500], 5: [460, 390] }, ball: "1", moves: { 1: "fill", 3: "cut", 2: "cut", 4: "fill", 5: "fill" },
+        def: [[590, 390], [560, 235], [840, 215], [785, 485], [950, 600]] },
+      { pos: { 1: [1145, 105], 2: [1295, 698], 4: [1050, 610], 5: [840, 390] }, ball: "3", moves: { 1: "cut", 2: "cut", 4: "fill", 5: "fill" },
+        def: [[960, 390], [1175, 165], [925, 200], [1100, 550], [1235, 625]] },
       // 3 dribbles from halfcourt to the 3pt wing as all 5 snap into 5-Out spacing
-      { pos: { 3: [1050, 170], 1: [1295, 82], 5: [945, 390], 4: [1050, 610], 2: [1295, 698] }, ball: "3", moves: { 3: "cut", 1: "fill", 5: "fill" } },
+      { pos: { 3: [1050, 170], 1: [1295, 82], 5: [945, 390], 4: [1050, 610], 2: [1295, 698] }, ball: "3", moves: { 3: "cut", 1: "fill", 5: "fill" },
+        def: [[1025, 375], [1245, 155], [1095, 225], [1115, 540], [1235, 615]] },
       // 5-Out trigger: 3 passes to 5 at top of key, curls toward ball-side outer paint & under the rim; 1 fills wing
-      { pos: { 3: [1275, 390], 1: [1050, 170] }, ball: "5", moves: { 3: "cut", 1: "fill" }, curves: { 3: [1055, 345] } },
+      { pos: { 3: [1275, 390], 1: [1050, 170] }, ball: "5", moves: { 3: "cut", 1: "fill" }, curves: { 3: [1055, 345] },
+        def: [[1020, 390], [1105, 225], [1205, 360], [1105, 555], [1245, 620]] },
       // 3 loops under the hoop out to the open corner
-      { pos: { 3: [1295, 82] }, moves: { 3: "fill" }, curves: { 3: [1335, 235] } }
+      { pos: { 3: [1295, 82] }, moves: { 3: "fill" }, curves: { 3: [1335, 235] },
+        def: [[1020, 390], [1105, 225], [1245, 160], [1105, 555], [1245, 620]] }
     ]
   },
   {
@@ -163,7 +181,8 @@ const PLAYS = [
       { pos: { 2: [500, 155] }, ball: "2", curves: { 2: [285, 125] },
         def: [[805, 215], [260, 410], [235, 295], [510, 495], [740, 390]] }
     ]
-  }
+  },
+  { id: "press", name: "Full-Court Press", manual: true, court: "full", defaultDef: true }
 ];
 
 PLAYS.forEach((play) => {
@@ -199,6 +218,11 @@ const pb = {
     off: Object.fromEntries(Object.entries(FULL_OFF_DEFAULT).map(([k, v]) => [k, [...v]])),
     def: FULL_DEF_DEFAULT.map((p) => [...p]),
     ball: [FULL_OFF_DEFAULT[1][0] + 34, FULL_OFF_DEFAULT[1][1] - 28]
+  },
+  manualPress: {
+    off: Object.fromEntries(Object.entries(PRESS_OFF_DEFAULT).map(([k, v]) => [k, [...v]])),
+    def: PRESS_DEF_DEFAULT.map((p) => [...p]),
+    ball: [PRESS_OFF_DEFAULT[1][0] + 34, PRESS_OFF_DEFAULT[1][1] - 28]
   },
   // Live SVG refs
   stageG: null,
@@ -526,7 +550,9 @@ function renderCourt() {
   ballLayer.style.display = pb.showOff ? "" : "none";
 
   const isManual = !!pb.mode.manual;
-  const mState = pb.court === "full" ? pb.manualFull : pb.manualHalf;
+  const mState = pb.court === "full"
+    ? (pb.mode.id === "press" ? pb.manualPress : pb.manualFull)
+    : pb.manualHalf;
 
   // Build 5 bold X defenders
   pb.defNodes = [];
@@ -744,8 +770,9 @@ function selectMode(id) {
   const found = PLAYS.find((p) => p.id === id) || PLAYS[0];
   pb.mode = found;
   pb.step = 0;
+  if (found.court) pb.court = found.court;
+  if (typeof found.defaultDef === "boolean") pb.showDef = found.defaultDef;
   if (!found.manual) {
-    if (typeof found.defaultDef === "boolean") pb.showDef = found.defaultDef;
     pb.playing = true;
   }
   syncToolbar();
