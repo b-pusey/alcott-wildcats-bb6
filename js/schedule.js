@@ -454,6 +454,8 @@ function renderGameDetailPanel() {
     .sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || a.number - b.number);
 
   panel.style.setProperty("--opp", opp.primary);
+  panel.style.setProperty("--opp-dark", opp.dark);
+  panel.style.setProperty("--opp-accent", opp.accent);
   panel.innerHTML = `
     <div class="pdet-hero gdet-hero">
       <div class="pdet-hero__top">
@@ -481,6 +483,25 @@ function renderGameDetailPanel() {
       </a>
     </div>
 
+    <div class="gdet-actions">
+      <a href="game.html?id=${g.id}" class="gdet-gameday-btn">
+        <span class="gdet-gameday-btn__bg" aria-hidden="true">
+          <span class="gdet-gameday-btn__half gdet-gameday-btn__half--left"></span>
+          <span class="gdet-gameday-btn__half gdet-gameday-btn__half--right"></span>
+          <span class="gdet-gameday-btn__slash"></span>
+        </span>
+        <span class="gdet-gameday-btn__content">
+          <span class="gdet-gameday-btn__badge" aria-hidden="true">
+            <img src="assets/wildcat-mascot.png" alt="" width="20" height="20">
+          </span>
+          <span class="gdet-gameday-btn__label">GAME DAY</span>
+          <span class="gdet-gameday-btn__opp" aria-hidden="true">${renderMascotSVG(opp)}</span>
+          <span class="gdet-gameday-btn__arrow" aria-hidden="true">›</span>
+        </span>
+      </a>
+      <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta pdet-cta--rsvp">UPDATE RSVP ↗</a>
+    </div>
+
     <div class="pdet-rsvp">
       <div class="pdet-rsvp__head">
         <h3>ROSTER RSVP</h3>
@@ -504,10 +525,6 @@ function renderGameDetailPanel() {
           </li>`).join("")}
       </ul>
       ${renderVenueMap(g.location, g.mapsUrl)}
-      <div class="gdet-actions">
-        <a href="game.html?id=${g.id}" class="pdet-cta pdet-cta--ghost">GAME DAY PAGE ›</a>
-        <a href="${tsUrl}" target="_blank" rel="noopener" class="pdet-cta">UPDATE RSVP ↗</a>
-      </div>
     </div>
   `;
   initVenueMap(panel);
