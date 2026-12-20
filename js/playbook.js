@@ -1,133 +1,123 @@
 // ============================================================================
-// PLAYBOOK — SNAPPY ANIMATED COURT DIAGRAMS + 4 SELECTABLE COURT SKINS
+// PLAYBOOK — FULL-SCREEN TOUCH WHITEBOARD (MANUAL) + 4 ANIMATED PLAYS
+// Controls: 1/2 vs Full Court · Rotate 90° Right · Defense (X) · Normal/Buc-ee's Ball
 // ============================================================================
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const PREFERS_REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const STEP_MS = 2200; // Snappier video-game pacing
-const SKIN_KEY = "wildcats_court_skin";
-
-const SKINS = {
-  wildcat: {
-    floor: ["#e4b774", "#d6a056", "#c58b3f"],
-    planks: true,
-    token: ["#60a5fa", "#1d74f5", "#00539f"],
-    arrows: { cut: "#e11d48", fill: "#0284c7", dribble: "#0284c7", pass: "#facc15" },
-    logoOpacity: 0.92
-  },
-  night2k: {
-    floor: ["#0b1938", "#0e244d", "#071229"],
-    planks: true,
-    token: ["#60a5fa", "#1d74f5", "#00539f"],
-    arrows: { cut: "#fb7185", fill: "#38bdf8", dribble: "#38bdf8", pass: "#fbbf24" },
-    logoOpacity: 0.55
-  },
-  blacktop: {
-    floor: ["#2b2b31", "#222227", "#18181b"],
-    planks: false,
-    token: ["#fb923c", "#ea580c", "#9a3412"],
-    arrows: { cut: "#fb7185", fill: "#38bdf8", dribble: "#38bdf8", pass: "#fde047" },
-    logoOpacity: 0.45
-  },
-  arcade: {
-    floor: ["#1e1b4b", "#17103b", "#0f0826"],
-    planks: true,
-    token: ["#f472b6", "#c026d3", "#701a75"],
-    arrows: { cut: "#f43f5e", fill: "#22d3ee", dribble: "#22d3ee", pass: "#facc15" },
-    logoOpacity: 0.62
-  }
-};
+const STEP_MS = 2100;
 
 const H = {
-  hoop: [500, 212], top: [500, 590],
-  lw: [175, 430], rw: [825, 430], lc: [95, 140], rc: [905, 140],
-  nail: [500, 412], lblock: [362, 235], rblock: [638, 235],
-  lelbow: [385, 412], relbow: [615, 412]
+  hoop: [500, 212], top: [500, 595],
+  lw: [175, 435], rw: [825, 435], lc: [95, 145], rc: [905, 145],
+  nail: [500, 412], lblock: [362, 235], rblock: [638, 235]
 };
 
+const HALF_DEF_DEFAULT = [
+  [500, 515], [248, 395], [175, 200], [752, 395], [825, 200]
+];
+
+const FULL_OFF_DEFAULT = {
+  1: [945, 390], 2: [1295, 82], 3: [1050, 610], 4: [1295, 698], 5: [1050, 170]
+};
+
+const FULL_DEF_DEFAULT = [
+  [1020, 390], [1105, 225], [1245, 160], [1105, 555], [1245, 620]
+];
+
 const PLAYS = [
+  { id: "manual", name: "MANUAL", manual: true, court: "half" },
   {
     id: "five-out",
     name: "5-Out Pass & Cut",
-    tag: "BASE OFFENSE",
     court: "half",
-    summary: "Two rules, five spots: pass 1 spot away, cut to the rim, fill toward the ball.",
     steps: [
-      { title: "5-Out Spacing", cue: "Five spots outside the arc: two corners, two wings, and 5 up top. Paint stays wide open.",
-        pos: { 5: H.top, 1: H.lw, 2: H.lc, 3: H.rw, 4: H.rc }, ball: "5" },
-      { title: "Pass 1 Spot Away", cue: "5 passes to the wing — one spot away. Catch facing the rim.", ball: "1" },
-      { title: "Cut to the Rim", cue: "Rule 1: right after you pass, sprint and touch the spot under the hoop with hands ready.",
-        pos: { 5: H.hoop } },
-      { title: "Fill Toward the Ball", cue: "Rule 2: spot above you empty? Fill it! 3 fills top, 4 fills wing, 5 exits to open corner.",
-        pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" } },
-      { title: "Next Pass, Next Cut", cue: "1 passes to the top and cuts. 2 fills wing. Keep moving until somebody gets a layup.",
-        pos: { 1: H.hoop, 2: H.lw }, ball: "3", moves: { 2: "fill" } }
+      { pos: { 5: H.top, 1: H.lw, 2: H.lc, 3: H.rw, 4: H.rc }, ball: "5", def: HALF_DEF_DEFAULT },
+      { ball: "1" },
+      // 5 curls toward the ball-side (left) outer paint edge, then dives under the hoop
+      { pos: { 5: [500, 155] }, curves: { 5: [275, 355] } },
+      // 5 loops under the rim out to the open corner while 3 & 4 fill up
+      { pos: { 3: H.top, 4: H.rw, 5: H.rc }, moves: { 3: "fill", 4: "fill", 5: "fill" }, curves: { 5: [690, 118] } },
+      // 1 passes to 3 at top, curls toward ball-side elbow/outer paint & under rim; 2 fills wing
+      { pos: { 1: [500, 155], 2: H.lw }, ball: "3", moves: { 2: "fill" }, curves: { 1: [375, 420] } }
     ]
   },
   {
-    id: "transition",
-    name: "0–4 Second Break",
-    tag: "TRANSITION",
+    id: "fastbreak",
+    name: "Fastbreak",
     court: "full",
-    summary: "Rebound, 2-second outlet, sprint the lanes. Corners first, wings next, 5 trails.",
+    // 5 rebounds & outlets to 1 -> 1 passes ahead to 3 at halfcourt -> 3 dribbles to 3pt line ->
+    // flows right into 5-Out Pass & Cut with ball-side outer paint curl & under-rim fill!
     steps: [
-      { title: "Rebound — Chin It!", cue: "5 grabs the board with two hands and chins it. Everyone else: turn and sprint.",
-        pos: { 5: [165, 390], 1: [300, 250], 2: [270, 560], 3: [340, 330], 4: [360, 470] }, ball: "5" },
-      { title: "Outlet in 2 Seconds", cue: "1 gets wide to the sideline and 5 hits the outlet. First two runners sprint the sidelines.",
-        pos: { 1: [330, 125], 3: [600, 92], 2: [600, 688] }, ball: "1" },
-      { title: "Fill the Lanes", cue: "Corners first (3 & 2), wings next (4), 5 trails. A pass ahead beats a dribble!",
-        pos: { 3: [1300, 95], 2: [1300, 685], 1: [860, 190], 4: [1060, 575], 5: [760, 390] }, moves: { 5: "fill" } },
-      { title: "Spots in 4 Seconds", cue: "1 lands on the wing, 5 trails to top of the key. Instant 5-Out spacing.",
-        pos: { 1: [1060, 205], 5: [985, 390] }, moves: { 5: "fill" } },
-      { title: "First Pass = First Cut", cue: "1 hits the corner and cuts straight to the rim. Flow right into 5-Out motion.",
-        pos: { 1: [1235, 390] }, ball: "3" }
+      { pos: { 5: [165, 390], 1: [300, 210], 3: [460, 130], 2: [390, 620], 4: [310, 470] }, ball: "5", def: FULL_DEF_DEFAULT },
+      { pos: { 1: [345, 185], 3: [700, 145], 2: [820, 660], 4: [640, 500], 5: [460, 390] }, ball: "1", moves: { 1: "fill", 3: "cut", 2: "cut", 4: "fill", 5: "fill" } },
+      { pos: { 1: [1145, 105], 2: [1295, 698], 4: [1050, 610], 5: [840, 390] }, ball: "3", moves: { 1: "cut", 2: "cut", 4: "fill", 5: "fill" } },
+      // 3 dribbles from halfcourt to the 3pt wing as all 5 snap into 5-Out spacing
+      { pos: { 3: [1050, 170], 1: [1295, 82], 5: [945, 390], 4: [1050, 610], 2: [1295, 698] }, ball: "3", moves: { 3: "cut", 1: "fill", 5: "fill" } },
+      // 5-Out trigger: 3 passes to 5 at top of key, curls toward ball-side outer paint & under the rim; 1 fills wing
+      { pos: { 3: [1275, 390], 1: [1050, 170] }, ball: "5", moves: { 3: "cut", 1: "fill" }, curves: { 3: [1055, 345] } },
+      // 3 loops under the hoop out to the open corner
+      { pos: { 3: [1295, 82] }, moves: { 3: "fill" }, curves: { 3: [1335, 235] } }
     ]
   },
   {
     id: "zone",
-    name: "Beat the 2-3 Zone",
-    tag: "ZONE OFFENSE",
+    name: "Beat 2-3 Zone",
     court: "half",
-    summary: "Touch the Nail (middle of the FT line). The zone collapses — dump it off or kick it out.",
+    defaultDef: true,
+    // 3-Out 2-In vs 2-3 Zone: 3 on top perimeter (no corners), 4 & 5 on baseline in the gaps outside the blocks.
+    // 1 passes to 3 -> 1 cuts to screen ball-side gap for 4 -> 4 flashes to FT line & catches ->
+    // 5 & 1 crash the rim as zone collapses -> weak-side wing (2) hangs back wide open for 3.
     steps: [
-      { title: "Find the Holes", cue: "Attack the soft spots: the Nail and the short corners. 4 hides behind the zone on the baseline.",
-        pos: { 1: H.top, 2: H.lw, 3: H.rw, 4: [255, 150], 5: [690, 270] }, ball: "1",
-        def: [[400, 475], [600, 475], [285, 255], [500, 235], [715, 255]] },
-      { title: "Flash to the Nail", cue: "5 flashes to the Nail with hands up and 1 hits him. The whole zone collapses.",
-        pos: { 5: H.nail }, ball: "5",
-        def: [[440, 455], [560, 455], [300, 255], [500, 320], [700, 255]] },
-      { title: "Face Up & Dump Off", cue: "Center stepped up — 4 dives from the short corner for the layup! Wing helps? Kick to 2.",
-        pos: { 4: [445, 205] }, ball: "4",
-        def: [[440, 455], [560, 455], [320, 300], [500, 320], [690, 260]] }
+      {
+        pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
+        ball: "1",
+        def: [[405, 475], [595, 475], [275, 220], [500, 225], [725, 220]]
+      },
+      {
+        ball: "3",
+        def: [[475, 460], [670, 455], [365, 225], [535, 225], [745, 245]]
+      },
+      {
+        pos: { 1: [675, 245], 4: H.nail },
+        ball: "4",
+        moves: { 1: "cut", 4: "cut" },
+        curves: { 1: [635, 415], 4: [615, 290] },
+        def: [[455, 445], [600, 445], [385, 235], [520, 315], [715, 255]]
+      },
+      {
+        pos: { 5: [435, 185], 1: [595, 170], 2: [175, 435] },
+        moves: { 5: "cut", 1: "cut", 2: "fill" },
+        def: [[445, 415], [575, 415], [405, 265], [510, 310], [615, 265]]
+      },
+      {
+        ball: "2",
+        def: [[375, 425], [555, 415], [385, 285], [505, 295], [605, 260]]
+      }
     ]
   },
   {
-    id: "five-out-backcut",
-    name: "5-Out Backcut",
-    tag: "5-OUT VARIATION",
+    id: "backcut",
+    name: "Backcut",
     court: "half",
-    summary: "Swing 2 passes around the perimeter. When the wing defender overplays the 3rd pass, cut backdoor for a layup.",
+    defaultDef: true,
+    // Same as 5-Out Pass & Cut, except after the first pass to the wing, the wingman's next pass is a backcut to the next player!
     steps: [
-      { title: "5-Out Spacing", cue: "Start in 5-Out with 2 in the left corner. Paint stays wide open while the defense locks onto the wings.",
-        pos: { 2: H.lc, 1: H.lw, 5: H.top, 3: H.rw, 4: H.rc }, ball: "2",
-        def: [[175, 195], [248, 392], [500, 505], [752, 392], [825, 195]] },
-      { title: "Pass 1: Corner to Wing", cue: "First perimeter pass: 2 hits 1 on the left wing. The defense shifts toward the ball.",
-        ball: "1",
-        def: [[185, 225], [242, 412], [472, 512], [728, 412], [810, 215]] },
-      { title: "Pass 2: Swing to Top", cue: "Second perimeter pass: 1 swings to 5 up top. 3 steps up to sell the catch — and the wing defender jumps high to deny!",
-        pos: { 3: [842, 470] }, ball: "5", moves: { 3: "fill" },
-        def: [[210, 220], [268, 405], [500, 520], [742, 488], [805, 220]] },
-      { title: "Backcut to the Rim!", cue: "Defender overplayed? Plant hard and slash backdoor behind them! 5 threads the bounce pass to 3 for a layup.",
-        pos: { 3: H.hoop }, ball: "3",
-        def: [[245, 235], [300, 385], [500, 495], [685, 360], [775, 240]] },
-      { title: "Fill & Crash the Glass", cue: "4 fills up to the open wing to hold spacing while 1 and 2 crash the boards for any putback.",
-        pos: { 4: H.rw, 1: [335, 275], 2: [310, 175] }, moves: { 4: "fill", 1: "fill", 2: "fill" },
-        def: [[340, 215], [375, 290], [515, 345], [610, 245], [760, 360]] }
+      { pos: { 5: H.top, 1: H.lw, 2: H.lc, 3: H.rw, 4: H.rc }, ball: "5",
+        def: [[500, 515], [248, 395], [175, 205], [752, 395], [825, 200]] },
+      { ball: "1",
+        def: [[475, 505], [238, 410], [185, 215], [725, 405], [805, 210]] },
+      { pos: { 5: [500, 155], 3: H.top, 4: H.rw }, moves: { 3: "fill", 4: "fill" }, curves: { 5: [275, 355] },
+        def: [[430, 265], [238, 415], [160, 240], [515, 515], [760, 400]] },
+      { pos: { 5: H.rc, 2: [130, 260] }, moves: { 5: "fill", 2: "fill" }, curves: { 5: [690, 118] },
+        def: [[815, 210], [235, 420], [182, 285], [510, 515], [760, 400]] },
+      { pos: { 2: [500, 155] }, ball: "2", curves: { 2: [285, 125] },
+        def: [[805, 215], [260, 410], [235, 295], [510, 495], [740, 390]] }
     ]
   }
 ];
 
 PLAYS.forEach((play) => {
+  if (play.manual) return;
   let pos = {}, def = null, ball = null;
   play.resolved = play.steps.map((s) => {
     pos = { ...pos, ...(s.pos || {}) };
@@ -138,18 +128,33 @@ PLAYS.forEach((play) => {
 });
 
 const pb = {
-  play: PLAYS[0],
-  skin: localStorage.getItem(SKIN_KEY) || "wildcat",
+  mode: PLAYS[0],       // default: MANUAL
+  court: "half",        // "half" | "full"
+  rotation: 0,          // 0 | 90 | 180 | 270
+  showDef: false,
+  buceesBall: false,
   step: 0,
-  playing: !PREFERS_REDUCED,
+  playing: true,
   timer: null,
+  curveRafs: [],
+  // Manual state (persisted per court mode during session)
+  manualHalf: {
+    off: { 1: [...H.top], 2: [...H.lc], 3: [...H.rw], 4: [...H.rc], 5: [...H.lw] },
+    def: HALF_DEF_DEFAULT.map((p) => [...p]),
+    ball: [H.top[0] + 34, H.top[1] - 28]
+  },
+  manualFull: {
+    off: Object.fromEntries(Object.entries(FULL_OFF_DEFAULT).map(([k, v]) => [k, [...v]])),
+    def: FULL_DEF_DEFAULT.map((p) => [...p]),
+    ball: [FULL_OFF_DEFAULT[1][0] + 34, FULL_OFF_DEFAULT[1][1] - 28]
+  },
+  // Live SVG refs
+  stageG: null,
+  trailsG: null,
   tokens: {},
-  defs: [],
-  ballEl: null,
-  trailsEl: null
+  defNodes: [],
+  ballNode: null
 };
-
-if (!SKINS[pb.skin]) pb.skin = "wildcat";
 
 function el(tag, attrs = {}, parent) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -158,314 +163,511 @@ function el(tag, attrs = {}, parent) {
   return node;
 }
 
-function place(node, [x, y]) {
+function getDims() {
+  return pb.court === "full" ? { w: 1400, h: 780 } : { w: 1000, h: 820 };
+}
+
+function setNodePos(node, [x, y], counterRotateText = true) {
   node.style.transform = `translate(${x}px, ${y}px)`;
+  if (counterRotateText) {
+    const inner = node.querySelector(".tok-upright");
+    if (inner) inner.setAttribute("transform", `rotate(${-pb.rotation})`);
+  }
 }
 
 function buildDefs(svg) {
-  const skin = SKINS[pb.skin];
   const defs = el("defs", {}, svg);
 
   const floor = el("linearGradient", { id: "floorGrad", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
-  el("stop", { offset: "0%", "stop-color": skin.floor[0] }, floor);
-  el("stop", { offset: "55%", "stop-color": skin.floor[1] }, floor);
-  el("stop", { offset: "100%", "stop-color": skin.floor[2] }, floor);
+  el("stop", { offset: "0%", "stop-color": "#e4b774" }, floor);
+  el("stop", { offset: "55%", "stop-color": "#d6a056" }, floor);
+  el("stop", { offset: "100%", "stop-color": "#c58b3f" }, floor);
 
-  if (skin.planks) {
-    const pat = el("pattern", { id: "plankPat", width: 44, height: 140, patternUnits: "userSpaceOnUse" }, defs);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 140, class: "c-plank" }, pat);
-    el("line", { x1: 0, y1: 70, x2: 44, y2: 70, class: "c-plank" }, pat);
-  }
+  const pat = el("pattern", { id: "plankPat", width: 44, height: 140, patternUnits: "userSpaceOnUse" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 140, class: "c-plank" }, pat);
+  el("line", { x1: 0, y1: 70, x2: 44, y2: 70, class: "c-plank" }, pat);
 
   const tok = el("radialGradient", { id: "tokenGrad", cx: "35%", cy: "30%", r: "75%" }, defs);
-  el("stop", { offset: "0%", "stop-color": skin.token[0] }, tok);
-  el("stop", { offset: "60%", "stop-color": skin.token[1] }, tok);
-  el("stop", { offset: "100%", "stop-color": skin.token[2] }, tok);
+  el("stop", { offset: "0%", "stop-color": "#60a5fa" }, tok);
+  el("stop", { offset: "60%", "stop-color": "#1d74f5" }, tok);
+  el("stop", { offset: "100%", "stop-color": "#00539f" }, tok);
 
-  Object.entries(skin.arrows).forEach(([k, c]) => {
+  const ballClip = el("clipPath", { id: "ballClip" }, defs);
+  el("circle", { cx: 0, cy: 0, r: 17 }, ballClip);
+
+  const hcClip = el("clipPath", { id: "halfCircleClip" }, defs);
+  el("circle", { cx: 500, cy: 800, r: 104 }, hcClip);
+
+  const pHalf = el("clipPath", { id: "paintHalfClip" }, defs);
+  el("rect", { x: 394, y: 42, width: 212, height: 368 }, pHalf);
+
+  const pFullL = el("clipPath", { id: "paintFullLeftClip" }, defs);
+  el("rect", { x: 38, y: 308, width: 268, height: 164 }, pFullL);
+
+  const pFullR = el("clipPath", { id: "paintFullRightClip" }, defs);
+  el("rect", { x: 1094, y: 308, width: 268, height: 164 }, pFullR);
+
+  const arrows = { cut: "#e11d48", fill: "#0284c7", pass: "#facc15" };
+  Object.entries(arrows).forEach(([k, c]) => {
     const m = el("marker", {
       id: `arrow-${k}`, viewBox: "0 0 10 10", refX: "7", refY: "5",
       markerWidth: "16", markerHeight: "16", markerUnits: "userSpaceOnUse", orient: "auto-start-reverse"
     }, defs);
     el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: c }, m);
   });
-
-  // Clip path for half-court circle logo so Wildcat sits crisp inside the half-court circle
-  const hcClip = el("clipPath", { id: "halfCircleClip" }, defs);
-  el("circle", { cx: 500, cy: 800, r: 104 }, hcClip);
 }
 
-function drawHalfCourt(svg) {
-  const skin = SKINS[pb.skin];
-  svg.setAttribute("viewBox", "0 0 1000 820");
-  el("rect", { x: 0, y: 0, width: 1000, height: 820, class: "c-apron" }, svg);
-  el("rect", { x: 50, y: 70, width: 900, height: 730, class: "c-floor" }, svg);
-  if (skin.planks) el("rect", { x: 50, y: 70, width: 900, height: 730, fill: "url(#plankPat)" }, svg);
+function drawHalfCourt(g) {
+  el("rect", { x: 0, y: 0, width: 1000, height: 820, class: "c-apron" }, g);
+  el("rect", { x: 40, y: 40, width: 920, height: 760, class: "c-floor" }, g);
+  el("rect", { x: 40, y: 40, width: 920, height: 760, fill: "url(#plankPat)" }, g);
 
-  // Half-court circle with prominent Wildcat mascot logo (especially bold on Wildcat Gym!)
-  el("path", { d: "M 392 800 A 108 108 0 0 1 608 800 Z", class: "c-center-circle" }, svg);
-  const logoGroup = el("g", { "clip-path": "url(#halfCircleClip)" }, svg);
+  el("path", { d: "M 392 800 A 108 108 0 0 1 608 800 Z", class: "c-center-circle" }, g);
+  const logoGroup = el("g", { "clip-path": "url(#halfCircleClip)" }, g);
+  el("image", { href: "assets/wildcat-mascot.png", x: 422, y: 706, width: 156, height: 156, opacity: 0.94 }, logoGroup);
+
+  el("rect", { x: 40, y: 40, width: 920, height: 760, class: "c-line" }, g);
+  el("rect", { x: 392, y: 40, width: 216, height: 372, class: "c-paint" }, g);
+  const paintWm = el("g", { "clip-path": "url(#paintHalfClip)" }, g);
   el("image", {
-    href: "assets/wildcat-mascot.png",
-    x: 422, y: 706, width: 156, height: 156,
-    opacity: skin.logoOpacity
-  }, logoGroup);
-
-  el("rect", { x: 50, y: 70, width: 900, height: 730, class: "c-line" }, svg);
-  el("rect", { x: 392, y: 70, width: 216, height: 342, class: "c-paint" }, svg);
-  el("path", { d: "M 392 412 A 108 108 0 0 0 608 412", class: "c-line c-line--thin" }, svg);
-  el("path", { d: "M 392 412 A 108 108 0 0 1 608 412", class: "c-line c-line--dash" }, svg);
-  el("path", { d: "M 150 70 L 150 229 A 356 356 0 1 0 850 229 L 850 70", class: "c-line" }, svg);
-  el("path", { d: "M 428 164 A 72 72 0 0 0 572 164", class: "c-line c-line--thin" }, svg);
+    href: "assets/wildcat-wm.png",
+    x: 345, y: 120, width: 310, height: 310,
+    opacity: 0.13,
+    transform: "rotate(-6 500 260)"
+  }, paintWm);
+  el("path", { d: "M 392 412 A 108 108 0 0 0 608 412", class: "c-line c-line--thin" }, g);
+  el("path", { d: "M 392 412 A 108 108 0 0 1 608 412", class: "c-line c-line--dash" }, g);
+  el("path", { d: "M 135 40 L 135 195 A 365 365 0 0 0 865 195 L 865 40", class: "c-line" }, g);
+  el("path", { d: "M 428 164 A 72 72 0 0 0 572 164", class: "c-line c-line--thin" }, g);
   [190, 250, 310].forEach((y) => {
-    el("line", { x1: 380, y1: y, x2: 392, y2: y, class: "c-line c-line--thin" }, svg);
-    el("line", { x1: 608, y1: y, x2: 620, y2: y, class: "c-line c-line--thin" }, svg);
+    el("line", { x1: 380, y1: y, x2: 392, y2: y, class: "c-line c-line--thin" }, g);
+    el("line", { x1: 608, y1: y, x2: 620, y2: y, class: "c-line c-line--thin" }, g);
   });
-  el("line", { x1: 446, y1: 142, x2: 554, y2: 142, class: "c-board" }, svg);
-  el("line", { x1: 500, y1: 142, x2: 500, y2: 150, class: "c-board" }, svg);
-  el("circle", { cx: 500, cy: 164, r: 14, class: "c-rim" }, svg);
-  [H.lc, H.lw, H.top, H.rw, H.rc].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 30, class: "c-spot" }, svg));
-
-  const t = el("text", { x: 790, y: 52, "text-anchor": "middle", "font-size": 16, class: "c-text" }, svg);
-  t.textContent = pb.skin === "wildcat" ? "ALCOTT WILDCATS HOME GYM" : "BASELINE";
+  el("line", { x1: 446, y1: 142, x2: 554, y2: 142, class: "c-board" }, g);
+  el("line", { x1: 500, y1: 142, x2: 500, y2: 150, class: "c-board" }, g);
+  el("circle", { cx: 500, cy: 164, r: 14, class: "c-rim" }, g);
+  [H.lc, H.lw, H.top, H.rw, H.rc].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 28, class: "c-spot" }, g));
 }
 
-function drawFullCourt(svg) {
-  const skin = SKINS[pb.skin];
-  svg.setAttribute("viewBox", "0 0 1400 780");
-  el("rect", { x: 0, y: 0, width: 1400, height: 780, class: "c-apron" }, svg);
-  el("rect", { x: 42, y: 40, width: 1316, height: 700, class: "c-floor" }, svg);
-  if (skin.planks) el("rect", { x: 42, y: 40, width: 1316, height: 700, fill: "url(#plankPat)" }, svg);
-  el("rect", { x: 42, y: 40, width: 1316, height: 700, class: "c-line" }, svg);
-  el("line", { x1: 700, y1: 40, x2: 700, y2: 740, class: "c-line" }, svg);
-  el("circle", { cx: 700, cy: 390, r: 92, class: "c-center-circle" }, svg);
-  el("image", { href: "assets/wildcat-mascot.png", x: 632, y: 322, width: 136, height: 136, opacity: skin.logoOpacity }, svg);
+function drawFullCourt(g) {
+  el("rect", { x: 0, y: 0, width: 1400, height: 780, class: "c-apron" }, g);
+  el("rect", { x: 36, y: 36, width: 1328, height: 708, class: "c-floor" }, g);
+  el("rect", { x: 36, y: 36, width: 1328, height: 708, fill: "url(#plankPat)" }, g);
+  el("rect", { x: 36, y: 36, width: 1328, height: 708, class: "c-line" }, g);
+  el("line", { x1: 700, y1: 36, x2: 700, y2: 744, class: "c-line" }, g);
+  el("circle", { cx: 700, cy: 390, r: 92, class: "c-center-circle" }, g);
+  el("image", { href: "assets/wildcat-mascot.png", x: 632, y: 322, width: 136, height: 136, opacity: 0.94 }, g);
 
   // Left end
-  el("rect", { x: 42, y: 306, width: 266, height: 168, class: "c-paint" }, svg);
-  el("circle", { cx: 308, cy: 390, r: 84, class: "c-line c-line--thin" }, svg);
-  el("path", { d: "M 42 120 L 173 120 A 276 276 0 1 1 173 660 L 42 660", class: "c-line" }, svg);
-  el("line", { x1: 98, y1: 350, x2: 98, y2: 430, class: "c-board" }, svg);
-  el("circle", { cx: 116, cy: 390, r: 12, class: "c-rim" }, svg);
+  el("rect", { x: 36, y: 306, width: 272, height: 168, class: "c-paint" }, g);
+  const paintWmL = el("g", { "clip-path": "url(#paintFullLeftClip)" }, g);
+  el("image", {
+    href: "assets/wildcat-wm.png",
+    x: 56, y: 270, width: 240, height: 240,
+    opacity: 0.13,
+    transform: "rotate(90 176 390)"
+  }, paintWmL);
+  el("circle", { cx: 308, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
+  el("path", { d: "M 36 120 L 140 120 A 270 270 0 0 1 140 660 L 36 660", class: "c-line" }, g);
+  el("line", { x1: 98, y1: 350, x2: 98, y2: 430, class: "c-board" }, g);
+  el("circle", { cx: 116, cy: 390, r: 12, class: "c-rim" }, g);
   // Right end
-  el("rect", { x: 1092, y: 306, width: 266, height: 168, class: "c-paint" }, svg);
-  el("circle", { cx: 1092, cy: 390, r: 84, class: "c-line c-line--thin" }, svg);
-  el("path", { d: "M 1358 120 L 1227 120 A 276 276 0 1 0 1227 660 L 1358 660", class: "c-line" }, svg);
-  el("line", { x1: 1302, y1: 350, x2: 1302, y2: 430, class: "c-board" }, svg);
-  el("circle", { cx: 1284, cy: 390, r: 12, class: "c-rim" }, svg);
-
-  const a = el("text", { x: 371, y: 27, "text-anchor": "middle", "font-size": 15, class: "c-text" }, svg);
-  a.textContent = "DEFENSE";
-  const b = el("text", { x: 1029, y: 27, "text-anchor": "middle", "font-size": 15, class: "c-text" }, svg);
-  b.textContent = "ATTACK →";
+  el("rect", { x: 1092, y: 306, width: 272, height: 168, class: "c-paint" }, g);
+  const paintWmR = el("g", { "clip-path": "url(#paintFullRightClip)" }, g);
+  el("image", {
+    href: "assets/wildcat-wm.png",
+    x: 1104, y: 270, width: 240, height: 240,
+    opacity: 0.13,
+    transform: "rotate(-90 1224 390)"
+  }, paintWmR);
+  el("circle", { cx: 1092, cy: 390, r: 84, class: "c-line c-line--thin" }, g);
+  el("path", { d: "M 1364 120 L 1260 120 A 270 270 0 0 0 1260 660 L 1364 660", class: "c-line" }, g);
+  el("line", { x1: 1302, y1: 350, x2: 1302, y2: 430, class: "c-board" }, g);
+  el("circle", { cx: 1284, cy: 390, r: 12, class: "c-rim" }, g);
 }
 
-function buildCourt() {
+function drawBallGraphic(g) {
+  g.innerHTML = "";
+  el("circle", { cx: 0, cy: 0, r: 44, class: "hit-area" }, g);
+
+  if (pb.buceesBall) {
+    // Buc-ee's red & yellow striped basketball!
+    const clipped = el("g", { "clip-path": "url(#ballClip)" }, g);
+    el("rect", { x: -18, y: -18, width: 36, height: 36, fill: "#dc2626" }, clipped);
+    el("rect", { x: -12, y: -18, width: 8, height: 36, fill: "#facc15" }, clipped);
+    el("rect", { x: 4, y: -18, width: 8, height: 36, fill: "#facc15" }, clipped);
+    el("circle", { cx: 0, cy: 0, r: 17, fill: "none", stroke: "#18181b", "stroke-width": 2.4 }, g);
+    el("line", { x1: -17, y1: 0, x2: 17, y2: 0, stroke: "#18181b", "stroke-width": 1.8 }, g);
+    el("line", { x1: 0, y1: -17, x2: 0, y2: 17, stroke: "#18181b", "stroke-width": 1.8 }, g);
+  } else {
+    // Classic orange basketball
+    el("circle", { cx: 0, cy: 0, r: 17, fill: "#ea580c", stroke: "#18181b", "stroke-width": 2.4 }, g);
+    el("line", { x1: -17, y1: 0, x2: 17, y2: 0, stroke: "#18181b", "stroke-width": 1.8 }, g);
+    el("line", { x1: 0, y1: -17, x2: 0, y2: 17, stroke: "#18181b", "stroke-width": 1.8 }, g);
+    el("path", { d: "M -11 -13 Q -3 0 -11 13", fill: "none", stroke: "#18181b", "stroke-width": 1.6 }, g);
+    el("path", { d: "M 11 -13 Q 3 0 11 13", fill: "none", stroke: "#18181b", "stroke-width": 1.6 }, g);
+  }
+}
+
+function makeDraggable(node, getPos, setPos) {
+  let activeId = null;
+  let offset = [0, 0];
+
+  const toStagePoint = (e) => {
+    const svg = document.getElementById("court");
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const ctm = pb.stageG.getScreenCTM();
+    if (!ctm) return [0, 0];
+    const p = pt.matrixTransform(ctm.inverse());
+    return [p.x, p.y];
+  };
+
+  node.addEventListener("pointerdown", (e) => {
+    if (!pb.mode.manual) return;
+    e.preventDefault();
+    activeId = e.pointerId;
+    node.setPointerCapture(activeId);
+    node.classList.add("is-dragging");
+    const [px, py] = toStagePoint(e);
+    const [cx, cy] = getPos();
+    offset = [cx - px, cy - py];
+  });
+
+  node.addEventListener("pointermove", (e) => {
+    if (activeId !== e.pointerId || !pb.mode.manual) return;
+    e.preventDefault();
+    const { w, h } = getDims();
+    const [px, py] = toStagePoint(e);
+    const nx = Math.max(36, Math.min(w - 36, px + offset[0]));
+    const ny = Math.max(36, Math.min(h - 36, py + offset[1]));
+    setPos([nx, ny]);
+    setNodePos(node, [nx, ny]);
+  });
+
+  const endDrag = (e) => {
+    if (activeId !== e.pointerId) return;
+    activeId = null;
+    node.classList.remove("is-dragging");
+  };
+  node.addEventListener("pointerup", endDrag);
+  node.addEventListener("pointercancel", endDrag);
+}
+
+function renderCourt() {
   const svg = document.getElementById("court");
   svg.innerHTML = "";
   buildDefs(svg);
-  if (pb.play.court === "full") drawFullCourt(svg);
-  else drawHalfCourt(svg);
 
-  pb.trailsEl = el("g", { class: "trails" }, svg);
-  const defLayer = el("g", {}, svg);
-  const tokLayer = el("g", {}, svg);
+  const { w, h } = getDims();
+  const rot = pb.rotation;
+  const vbW = rot === 90 || rot === 270 ? h : w;
+  const vbH = rot === 90 || rot === 270 ? w : h;
+  svg.setAttribute("viewBox", `0 0 ${vbW} ${vbH}`);
 
-  pb.defs = [];
-  const firstDef = pb.play.resolved.find((r) => r.def);
-  if (firstDef) {
-    firstDef.def.forEach(() => {
-      const g = el("g", { class: "token def" }, defLayer);
-      el("circle", { r: 22, class: "def__body" }, g);
-      el("line", { x1: -9, y1: -9, x2: 9, y2: 9, class: "def__x" }, g);
-      el("line", { x1: 9, y1: -9, x2: -9, y2: 9, class: "def__x" }, g);
-      pb.defs.push(g);
-    });
+  let transform = "";
+  if (rot === 90) transform = `translate(${h}, 0) rotate(90)`;
+  else if (rot === 180) transform = `translate(${w}, ${h}) rotate(180)`;
+  else if (rot === 270) transform = `translate(0, ${w}) rotate(270)`;
+
+  const stage = el("g", transform ? { transform } : {}, svg);
+  pb.stageG = stage;
+
+  if (pb.court === "full") drawFullCourt(stage);
+  else drawHalfCourt(stage);
+
+  pb.trailsG = el("g", {}, stage);
+  const defLayer = el("g", { id: "defLayer" }, stage);
+  const offLayer = el("g", { id: "offLayer" }, stage);
+  const ballLayer = el("g", { id: "ballLayer" }, stage);
+
+  const isManual = !!pb.mode.manual;
+  const mState = pb.court === "full" ? pb.manualFull : pb.manualHalf;
+
+  // Build 5 bold X defenders
+  pb.defNodes = [];
+  for (let i = 0; i < 5; i++) {
+    const g = el("g", { class: `pb-token ${isManual ? "is-manual" : ""}` }, defLayer);
+    el("circle", { cx: 0, cy: 0, r: 46, class: "hit-area" }, g);
+    const up = el("g", { class: "tok-upright" }, g);
+    el("line", { x1: -16, y1: -16, x2: 16, y2: 16, class: "def-x-outline" }, up);
+    el("line", { x1: 16, y1: -16, x2: -16, y2: 16, class: "def-x-outline" }, up);
+    el("line", { x1: -16, y1: -16, x2: 16, y2: 16, class: "def-x" }, up);
+    el("line", { x1: 16, y1: -16, x2: -16, y2: 16, class: "def-x" }, up);
+    makeDraggable(g, () => mState.def[i], (pt) => { mState.def[i] = pt; });
+    pb.defNodes.push(g);
   }
+  defLayer.style.display = pb.showDef ? "" : "none";
 
+  // Build 5 numbered offensive circles (1–5)
   pb.tokens = {};
-  Object.keys(pb.play.resolved[0].pos).forEach((id) => {
-    const g = el("g", { class: "token" }, tokLayer);
-    el("circle", { r: 31, class: "token__ring" }, g);
-    el("circle", { r: 24, class: "token__body" }, g);
-    const txt = el("text", { class: "token__num" }, g);
-    txt.textContent = id;
-    pb.tokens[id] = g;
-  });
-
-  const ball = el("g", { class: "ball" }, svg);
-  el("circle", { r: 11, class: "ball__body" }, ball);
-  el("path", { d: "M -11 0 L 11 0 M 0 -11 L 0 11", class: "ball__seam" }, ball);
-  pb.ballEl = ball;
-}
-
-function applyState(r, ballMs) {
-  Object.entries(r.pos).forEach(([id, p]) => {
-    place(pb.tokens[id], p);
-    pb.tokens[id].classList.toggle("has-ball", id === r.ball);
-  });
-  if (r.def) r.def.forEach((p, i) => pb.defs[i] && place(pb.defs[i], p));
-  const bp = r.pos[r.ball];
-  if (!PREFERS_REDUCED) pb.ballEl.style.transitionDuration = ballMs ? `${ballMs}ms` : "";
-  place(pb.ballEl, [bp[0] + 20, bp[1] - 20]);
-}
-
-function shorten([x1, y1], [x2, y2], startCut, endCut) {
-  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len, uy = dy / len;
-  return { a: [x1 + ux * startCut, y1 + uy * startCut], b: [x2 - ux * endCut, y2 - uy * endCut], ux, uy, len };
-}
-
-function drawTrail(type, from, to) {
-  const g = pb.trailsEl;
-  if (type === "pass") {
-    const { a, b } = shorten(from, to, 30, 34);
-    el("path", { d: `M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, class: "trail trail--pass", "marker-end": "url(#arrow-pass)" }, g);
-    return;
+  for (let n = 1; n <= 5; n++) {
+    const key = String(n);
+    const g = el("g", { class: `pb-token ${isManual ? "is-manual" : ""}` }, offLayer);
+    el("circle", { cx: 0, cy: 0, r: 48, class: "hit-area" }, g);
+    el("circle", { cx: 0, cy: 0, r: 34, class: "tok-ring" }, g);
+    el("circle", { cx: 0, cy: 0, r: 28, class: "tok-circle" }, g);
+    const up = el("g", { class: "tok-upright" }, g);
+    const txt = el("text", { x: 0, y: 1, class: "tok-num" }, up);
+    txt.textContent = key;
+    makeDraggable(g, () => mState.off[key], (pt) => { mState.off[key] = pt; });
+    pb.tokens[key] = g;
   }
-  const { a, b, ux, uy, len } = shorten(from, to, 26, type === "screen" ? 28 : 34);
-  if (len < 70) return;
-  if (type === "dribble") {
-    const pts = [a];
-    const waves = Math.max(3, Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26));
-    for (let i = 1; i < waves; i++) {
-      const t = i / waves, amp = i % 2 ? 9 : -9;
-      pts.push([a[0] + (b[0] - a[0]) * t - uy * amp, a[1] + (b[1] - a[1]) * t + ux * amp]);
+
+  // Build basketball
+  const bg = el("g", { class: `pb-token ${isManual ? "is-manual" : ""}` }, ballLayer);
+  drawBallGraphic(bg);
+  makeDraggable(bg, () => mState.ball, (pt) => { mState.ball = pt; });
+  pb.ballNode = bg;
+
+  if (isManual) {
+    Object.entries(mState.off).forEach(([k, pt]) => setNodePos(pb.tokens[k], pt));
+    mState.def.forEach((pt, i) => setNodePos(pb.defNodes[i], pt));
+    setNodePos(pb.ballNode, mState.ball, false);
+  } else {
+    applyStep(pb.step);
+  }
+}
+
+function cancelCurveAnims() {
+  pb.curveRafs.forEach((id) => cancelAnimationFrame(id));
+  pb.curveRafs = [];
+}
+
+function animateNodeAlongCurve(node, p1, ctrl, p2, duration = 680) {
+  node.classList.add("is-dragging"); // temporarily disable CSS linear transform transition
+  const start = performance.now();
+  const step = (now) => {
+    const raw = Math.min(1, (now - start) / duration);
+    // Smooth cubic ease-out matching CSS transition
+    const t = 1 - Math.pow(1 - raw, 3);
+    const inv = 1 - t;
+    const x = inv * inv * p1[0] + 2 * inv * t * ctrl[0] + t * t * p2[0];
+    const y = inv * inv * p1[1] + 2 * inv * t * ctrl[1] + t * t * p2[1];
+    setNodePos(node, [x, y]);
+    if (raw < 1) {
+      pb.curveRafs.push(requestAnimationFrame(step));
+    } else {
+      node.classList.remove("is-dragging");
     }
-    pts.push(b);
-    el("path", { d: `M ${pts.map((p) => p.join(" ")).join(" L ")}`, pathLength: 1, class: "trail trail--dribble", "marker-end": "url(#arrow-dribble)" }, g);
-    return;
+  };
+  pb.curveRafs.push(requestAnimationFrame(step));
+}
+
+function mapPlayPoint(pt, playCourt, activeCourt) {
+  if (!pt || playCourt === activeCourt) return pt;
+  const [x, y] = pt;
+  if (playCourt === "half" && activeCourt === "full") {
+    // Map half-court (baseline y=40, FT y=412, width 920) -> full-court right offensive half (baseline x=1364, FT x=1092, width 708)
+    const fx = 1364 - (y - 40) * (272 / 372);
+    const fy = 390 + (x - 500) * (708 / 920);
+    return [Math.round(fx), Math.round(fy)];
   }
-  el("path", {
-    d: `M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, pathLength: 1, class: `trail trail--${type}`,
-    ...(type === "screen" ? {} : { "marker-end": `url(#arrow-${type})` })
-  }, g);
-  if (type === "screen") {
-    const px = -uy * 16, py = ux * 16;
-    el("path", { d: `M ${b[0] + px} ${b[1] + py} L ${b[0] - px} ${b[1] - py}`, pathLength: 1, class: "trail trail--screen" }, g);
+  // Map full-court (x: 36..1364, y: 36..744) -> half-court (y: 800..40, x: 40..960)
+  const hx = 500 + (y - 390) * (920 / 708);
+  const hy = 40 + ((1364 - x) / 1328) * 760;
+  return [Math.round(hx), Math.round(hy)];
+}
+
+function drawTrails(prev, cur, stepObj) {
+  pb.trailsG.innerHTML = "";
+  if (!prev) return;
+  const playCourt = pb.mode.court;
+  const map = (pt) => mapPlayPoint(pt, playCourt, pb.court);
+  const moves = stepObj.moves || {};
+  const curves = stepObj.curves || {};
+
+  Object.entries(cur.pos).forEach(([id, rawP2]) => {
+    const rawP1 = prev.pos[id];
+    if (!rawP1 || (rawP1[0] === rawP2[0] && rawP1[1] === rawP2[1])) return;
+    const p1 = map(rawP1);
+    const [x2, y2] = map(rawP2);
+    const kind = moves[id] || "cut";
+    if (curves[id]) {
+      const [cx, cy] = map(curves[id]);
+      el("path", {
+        d: `M ${p1[0]} ${p1[1]} Q ${cx} ${cy} ${x2} ${y2}`,
+        class: `tr-${kind}`,
+        "marker-end": `url(#arrow-${kind})`
+      }, pb.trailsG);
+    } else {
+      el("line", {
+        x1: p1[0], y1: p1[1], x2, y2,
+        class: `tr-${kind}`,
+        "marker-end": `url(#arrow-${kind})`
+      }, pb.trailsG);
+    }
+  });
+
+  if (prev.ball && cur.ball && prev.ball !== cur.ball) {
+    const a = map(prev.pos[prev.ball]);
+    const b = map(cur.pos[cur.ball]);
+    if (a && b) {
+      el("line", {
+        x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+        class: "tr-pass",
+        "marker-end": "url(#arrow-pass)"
+      }, pb.trailsG);
+    }
   }
 }
 
-function drawTrailsFor(i) {
-  pb.trailsEl.innerHTML = "";
-  if (i === 0) return;
-  const prev = pb.play.resolved[i - 1], cur = pb.play.resolved[i];
-  const moves = pb.play.steps[i].moves || {};
-  if (prev.ball !== cur.ball) drawTrail("pass", prev.pos[prev.ball], cur.pos[cur.ball]);
-  Object.keys(cur.pos).forEach((id) => {
-    const a = prev.pos[id], b = cur.pos[id];
-    if (a[0] === b[0] && a[1] === b[1]) return;
-    const kept = prev.ball === id && cur.ball === id;
-    drawTrail(moves[id] || (kept ? "dribble" : "cut"), a, b);
+function applyStep(idx) {
+  if (pb.mode.manual) return;
+  cancelCurveAnims();
+  const total = pb.mode.steps.length;
+  pb.step = ((idx % total) + total) % total;
+  const cur = pb.mode.resolved[pb.step];
+  const prev = pb.step > 0 ? pb.mode.resolved[pb.step - 1] : null;
+  const stepObj = pb.mode.steps[pb.step];
+  const curves = stepObj.curves || {};
+  const playCourt = pb.mode.court;
+  const map = (pt) => mapPlayPoint(pt, playCourt, pb.court);
+
+  drawTrails(prev, cur, stepObj);
+
+  Object.entries(cur.pos).forEach(([k, rawPt]) => {
+    const node = pb.tokens[k];
+    if (!node) return;
+    const pt = map(rawPt);
+    if (prev && curves[k] && prev.pos[k]) {
+      animateNodeAlongCurve(node, map(prev.pos[k]), map(curves[k]), pt);
+    } else {
+      node.classList.remove("is-dragging");
+      setNodePos(node, pt);
+    }
+  });
+
+  const defs = cur.def
+    ? cur.def.map(map)
+    : (pb.court === "full" ? FULL_DEF_DEFAULT : HALF_DEF_DEFAULT);
+  pb.defNodes.forEach((node, i) => {
+    if (defs[i]) setNodePos(node, defs[i]);
+  });
+
+  if (cur.ball && cur.pos[cur.ball]) {
+    const [bx, by] = map(cur.pos[cur.ball]);
+    setNodePos(pb.ballNode, [bx + 26, by - 24], false);
+  }
+}
+
+function stopTimer() {
+  cancelCurveAnims();
+  if (pb.timer) {
+    clearInterval(pb.timer);
+    pb.timer = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  if (pb.mode.manual || !pb.playing) return;
+  pb.timer = setInterval(() => applyStep(pb.step + 1), STEP_MS);
+}
+
+function syncToolbar() {
+  document.getElementById("courtToggleLabel").textContent = pb.court === "full" ? "FULL" : "1/2";
+  document.getElementById("btnCourtToggle").setAttribute("aria-pressed", String(pb.court === "full"));
+  const defBtn = document.getElementById("btnDefense");
+  defBtn.setAttribute("aria-pressed", String(pb.showDef));
+  defBtn.setAttribute("aria-checked", String(pb.showDef));
+  document.getElementById("btnBall").setAttribute("aria-pressed", String(pb.buceesBall));
+  const sw = document.getElementById("ballSwatch");
+  sw.className = `ball-swatch ${pb.buceesBall ? "ball-swatch--bucees" : "ball-swatch--normal"}`;
+
+  const bar = document.getElementById("playbackBar");
+  bar.classList.toggle("is-hidden", !!pb.mode.manual);
+  document.getElementById("btnPlay").textContent = pb.playing ? "Pause" : "Play";
+
+  document.querySelectorAll(".pb-mode-btn").forEach((b) => {
+    const active = b.dataset.id === pb.mode.id;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-selected", String(active));
   });
 }
 
-function showStep(i) {
-  const svg = document.getElementById("court");
-  const prevIdx = Math.max(0, i - 1);
-  const prev = pb.play.resolved[prevIdx];
-  const cur = pb.play.resolved[i];
-
-  svg.classList.add("no-anim");
-  applyState(prev);
-  void svg.getBoundingClientRect();
-  svg.classList.remove("no-anim");
-
-  pb.step = i;
-  requestAnimationFrame(() => {
-    applyState(cur, prev.ball !== cur.ball ? 420 : 650);
-    drawTrailsFor(i);
-  });
-  renderStepPanel();
-}
-
-function renderStepPanel() {
-  const play = pb.play, step = play.steps[pb.step];
-  document.getElementById("stepCount").textContent = `STEP ${pb.step + 1} / ${play.steps.length}`;
-  document.getElementById("stepTitle").textContent = step.title;
-  document.getElementById("stepCue").textContent = step.cue;
-  document.querySelectorAll("#stepList button").forEach((btn, idx) => {
-    if (idx === pb.step) btn.setAttribute("aria-current", "step");
-    else btn.removeAttribute("aria-current");
-    btn.classList.toggle("is-done", idx < pb.step);
-  });
-}
-
-function schedule() {
-  clearTimeout(pb.timer);
-  if (!pb.playing) return;
-  const last = pb.step === pb.play.steps.length - 1;
-  pb.timer = setTimeout(() => {
-    showStep(last ? 0 : pb.step + 1);
-    schedule();
-  }, last ? STEP_MS + 1100 : STEP_MS);
-}
-
-function setPlaying(on) {
-  pb.playing = on;
-  document.getElementById("btnPlay").textContent = on ? "Pause" : "Play";
-  schedule();
-}
-
-function applySkin(skinId) {
-  pb.skin = SKINS[skinId] ? skinId : "wildcat";
-  localStorage.setItem(SKIN_KEY, pb.skin);
-  document.body.dataset.skin = pb.skin;
-  document.querySelectorAll("#skinSelect [data-skin]").forEach((btn) => {
-    const active = btn.dataset.skin === pb.skin;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-checked", String(active));
-  });
-  buildCourt();
-  showStep(pb.step);
-}
-
-function selectPlay(id, updateHash = true) {
-  pb.play = PLAYS.find((p) => p.id === id) || PLAYS[0];
-  document.querySelectorAll(".play-pill").forEach((c) => c.setAttribute("aria-selected", String(c.dataset.play === pb.play.id)));
-  document.getElementById("playTag").textContent = pb.play.tag;
-  document.getElementById("playName").textContent = pb.play.name;
-  document.getElementById("playSummary").textContent = pb.play.summary;
-  document.getElementById("stepList").innerHTML = pb.play.steps.map((s, i) =>
-    `<li><button type="button" data-step="${i}">${escapeHTML(s.title)}</button></li>`).join("");
-  document.querySelectorAll("#stepList [data-step]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      showStep(Number(btn.dataset.step));
-      schedule();
-    });
-  });
-  if (updateHash) history.replaceState(null, "", `#${pb.play.id}`);
-  buildCourt();
-  showStep(0);
-  schedule();
+function selectMode(id) {
+  const found = PLAYS.find((p) => p.id === id) || PLAYS[0];
+  pb.mode = found;
+  pb.step = 0;
+  if (!found.manual) {
+    if (typeof found.defaultDef === "boolean") pb.showDef = found.defaultDef;
+    pb.playing = true;
+  }
+  syncToolbar();
+  renderCourt();
+  startTimer();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const select = document.getElementById("playSelect");
-  select.innerHTML = PLAYS.map((p, i) => `
-    <button type="button" role="tab" class="play-pill" data-play="${p.id}" aria-selected="false">
-      <span class="play-pill__num">${String(i + 1).padStart(2, "0")}</span>
-      <span>${escapeHTML(p.name)}</span>
-    </button>`).join("");
-  select.querySelectorAll("[data-play]").forEach((btn) => btn.addEventListener("click", () => selectPlay(btn.dataset.play)));
-
-  document.querySelectorAll("#skinSelect [data-skin]").forEach((btn) => {
-    btn.addEventListener("click", () => applySkin(btn.dataset.skin));
+  const sel = document.getElementById("playSelect");
+  PLAYS.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    btn.className = "pb-mode-btn";
+    btn.dataset.id = p.id;
+    btn.textContent = p.name;
+    btn.addEventListener("click", () => selectMode(p.id));
+    sel.appendChild(btn);
   });
 
-  document.getElementById("btnPrev").addEventListener("click", () => { showStep(Math.max(0, pb.step - 1)); schedule(); });
-  document.getElementById("btnNext").addEventListener("click", () => { showStep((pb.step + 1) % pb.play.steps.length); schedule(); });
-  document.getElementById("btnReplay").addEventListener("click", () => { showStep(0); setPlaying(true); });
-  document.getElementById("btnPlay").addEventListener("click", () => setPlaying(!pb.playing));
-
-  document.body.dataset.skin = pb.skin;
-  document.querySelectorAll("#skinSelect [data-skin]").forEach((btn) => {
-    const active = btn.dataset.skin === pb.skin;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-checked", String(active));
+  // 1. Half / Full Court toggle (keeps current play running on the newly selected court)
+  document.getElementById("btnCourtToggle").addEventListener("click", () => {
+    pb.court = pb.court === "half" ? "full" : "half";
+    syncToolbar();
+    renderCourt();
+    if (!pb.mode.manual && pb.playing) startTimer();
   });
 
-  document.getElementById("btnPlay").textContent = pb.playing ? "Pause" : "Play";
-  selectPlay(location.hash.slice(1) || PLAYS[0].id, false);
-  window.addEventListener("hashchange", () => selectPlay(location.hash.slice(1), false));
+  // 2. Rotate 90° Right
+  document.getElementById("btnRotate").addEventListener("click", () => {
+    pb.rotation = (pb.rotation + 90) % 360;
+    renderCourt();
+  });
+
+  // 3. Defense On/Off (bold X)
+  document.getElementById("btnDefense").addEventListener("click", () => {
+    pb.showDef = !pb.showDef;
+    syncToolbar();
+    const layer = document.getElementById("defLayer");
+    if (layer) layer.style.display = pb.showDef ? "" : "none";
+  });
+
+  // 4. Normal Ball vs Buc-ee's Ball
+  document.getElementById("btnBall").addEventListener("click", () => {
+    pb.buceesBall = !pb.buceesBall;
+    syncToolbar();
+    if (pb.ballNode) drawBallGraphic(pb.ballNode);
+  });
+
+  // Animated playback controls
+  document.getElementById("btnPrev").addEventListener("click", () => {
+    pb.playing = false;
+    stopTimer();
+    applyStep(pb.step - 1);
+    syncToolbar();
+  });
+  document.getElementById("btnNext").addEventListener("click", () => {
+    pb.playing = false;
+    stopTimer();
+    applyStep(pb.step + 1);
+    syncToolbar();
+  });
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    pb.playing = !pb.playing;
+    syncToolbar();
+    if (pb.playing) startTimer();
+    else stopTimer();
+  });
+  document.getElementById("btnReplay").addEventListener("click", () => {
+    pb.playing = true;
+    applyStep(0);
+    syncToolbar();
+    startTimer();
+  });
+
+  const hash = location.hash.replace("#", "");
+  selectMode(PLAYS.some((p) => p.id === hash) ? hash : "manual");
 });

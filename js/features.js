@@ -13,10 +13,14 @@
   const isLocalHost =
     location.hostname === "localhost" ||
     location.hostname === "127.0.0.1" ||
+    location.hostname.endsWith(".local") ||
+    /^192\.168\./.test(location.hostname) ||
+    /^10\./.test(location.hostname) ||
     location.protocol === "file:";
 
   const forceProd = params.get("mode") === "prod";
   const forcePreview = params.get("preview") === "1";
+  const forceSample = params.get("sample") === "1";
   const isDevMode = (isLocalHost && !forceProd) || forcePreview;
 
   // Flip any of these to `true` when ready to launch on the live parent site!
@@ -25,10 +29,10 @@
     schedule: true,
     standings: true,
     gameday: true,
-    roster: isDevMode,
-    stats: isDevMode,
-    playbook: isDevMode,
-    sampleData: isDevMode // false on live site -> Game Day shows clean 0s shell
+    roster: false,
+    stats: true,
+    playbook: true,
+    sampleData: forceSample // clean 0-0 pre-season state by default (?sample=1 to preview mock stats)
   };
 
   window.FEATURES = FEATURES;
@@ -69,13 +73,14 @@
       else el.classList.remove("is-hidden");
     });
 
-    // Preserve ?mode=prod across internal links when testing Prod locally
-    if (forceProd) {
+    // Preserve ?mode=prod or ?preview=1 across internal links
+    if (forceProd || forcePreview) {
       document.querySelectorAll("a[href]").forEach((a) => {
         const href = a.getAttribute("href");
         if (!href || href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) return;
         const url = new URL(href, location.href);
-        url.searchParams.set("mode", "prod");
+        if (forceProd) url.searchParams.set("mode", "prod");
+        if (forcePreview) url.searchParams.set("preview", "1");
         a.setAttribute("href", url.pathname + url.search + url.hash);
       });
     }

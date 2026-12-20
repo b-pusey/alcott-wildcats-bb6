@@ -92,12 +92,15 @@
     margin-inline: auto;
     padding: clamp(0.75rem, 1.5dvh, 1.15rem) clamp(1rem, 2.5vw, 2rem) 1.5rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
-    gap: clamp(0.85rem, 1.8dvh, 1.35rem);
+    gap: clamp(0.75rem, 1.6dvh, 1.15rem);
   }
 
   /* ---------- TOP META BAR ---------- */
   .game-topbar {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -204,6 +207,8 @@
   }
 
   .faceoff-team {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     display: flex;
     align-items: center;
     gap: clamp(0.85rem, 2vw, 1.5rem);
@@ -354,6 +359,7 @@
     letter-spacing: 0.22em;
     text-transform: uppercase;
     margin-block-start: 0.25rem;
+    white-space: nowrap;
   }
 
   .faceoff-team--alcott .team-title-block__mascot {
@@ -416,21 +422,34 @@
     box-shadow: 0 0 32px rgba(251, 191, 36, 0.6);
   }
 
-  /* ---------- BOTTOM 2-COLUMN DATA DECK (COMPACT, IN THE FOLD) ---------- */
+  /* ---------- BOTTOM 2-COLUMN DATA DECK (SYMMETRICAL, IN THE FOLD) ---------- */
   .game-deck {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 1.15rem;
+    grid-template-columns: minmax(380px, 0.84fr) minmax(0, 1.16fr);
+    gap: 1.1rem;
     align-items: stretch;
+  }
+
+  .game-deck__left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .deck-panel--rsvp {
+    flex: 1;
   }
 
   @media (max-width: 920px) {
     .game-deck {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   .deck-panel {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
@@ -569,6 +588,114 @@
   .rsvp-pill--none {
     background: rgba(148, 163, 184, 0.14);
     color: var(--text-muted);
+  }
+
+  /* ---------- MINIMAL NCAA LINE SCORE TABLE (ALIGNED ABOVE ROSTER) ---------- */
+  .linescore-wrap {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding: 0.55rem 1.05rem;
+    border-radius: 0.9rem;
+    background: rgba(5, 12, 29, 0.76);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+  }
+
+  .linescore {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .linescore thead th {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding: 0.18rem 0.5rem 0.32rem;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .linescore tbody td {
+    padding: 0.36rem 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .linescore tbody tr + tr td {
+    border-block-start: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  .linescore .ls-team {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+  }
+
+  .linescore thead .ls-team {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+  }
+
+  .linescore .ls-num {
+    text-align: center;
+    inline-size: 5.2rem;
+  }
+
+  .linescore .ls-final {
+    text-align: right;
+    inline-size: 4.5rem;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .linescore .ls-final.is-winner {
+    color: var(--wildcat-gold);
+  }
+
+  @media (max-width: 560px) {
+    .game-main {
+      padding-inline: 0.75rem;
+    }
+
+    .game-topbar__meta {
+      flex-wrap: wrap;
+      min-inline-size: 0;
+    }
+
+    .team-title-block {
+      min-inline-size: 0;
+    }
+
+    .team-title-block__mascot {
+      white-space: normal;
+      letter-spacing: 0.14em;
+    }
+
+    .deck-panel {
+      padding: 0.9rem 0.95rem;
+    }
+
+    .linescore-wrap {
+      padding: 0.5rem 0.75rem;
+    }
+
+    .linescore .ls-num,
+    .linescore .ls-final {
+      inline-size: auto;
+    }
+
+    .linescore thead th,
+    .linescore tbody td {
+      padding: 0.3rem 0.35rem;
+    }
   }
 
   /* TEAM STATS / BOX SCORE — 2 COLS x 3 ROWS BROADCAST TILES */

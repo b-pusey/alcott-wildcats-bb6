@@ -14,12 +14,11 @@
   <script src="js/features.js"></script>
 </head>
 <body class="st-body">
-  <div class="st-backdrop" aria-hidden="true">
-    <div class="st-backdrop__half st-backdrop__half--left">
-      <img src="assets/wildcat-mascot.png" alt="" class="st-backdrop__wm">
-    </div>
-    <div class="st-backdrop__half st-backdrop__half--right"></div>
-    <div class="st-backdrop__seam"></div>
+  <div class="st-universe" aria-hidden="true">
+    <div class="st-universe__half st-universe__half--left"></div>
+    <div class="st-universe__half st-universe__half--right"></div>
+    <div class="st-universe__seam"></div>
+    <img src="assets/wildcat-mascot.png" alt="" class="st-universe__wm">
   </div>
 
   <header class="site-header">
@@ -38,9 +37,9 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="index.html" class="site-nav__link">Home</a>
+        <a href="rules.html" class="site-nav__link">NBL Rules</a>
         <a href="schedule.html" class="site-nav__link">Schedule</a>
         <a href="standings.html" class="site-nav__link" aria-current="page">Standings</a>
-        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
         <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
         <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
       </nav>
@@ -48,41 +47,30 @@
   </header>
 
   <main class="st-main">
-    <section class="st-panel" aria-labelledby="standingsTitle">
-      <header class="st-panel__head">
-        <div class="st-panel__title-group">
-          <h1 id="standingsTitle">DIVISION STANDINGS</h1>
-          <span class="st-div-pill" id="divisionLabel">NBL · B6B</span>
-        </div>
-        <div class="st-panel__meta">
-          <span class="st-hint">Tap any team for game history ›</span>
-          <span class="st-synced" id="standingsUpdated">Synced from TeamSnap</span>
-        </div>
-      </header>
+    <section class="st-topbar" aria-labelledby="standingsTitle">
+      <div class="st-topbar__left">
+        <h1 id="standingsTitle" class="st-topbar__title">DIVISION <span>STANDINGS</span></h1>
+        <span class="st-pill st-pill--gold" id="divisionLabel">NBL · B6B</span>
+        <span class="st-note">TAP ANY TEAM FOR GAME HISTORY</span>
+      </div>
 
-      <div class="st-table-wrap">
-        <table class="st-table" aria-label="NBL B6B Division Standings">
-          <thead>
-            <tr>
-              <th class="col-rk" scope="col">RK</th>
-              <th class="col-team" scope="col">TEAM</th>
-              <th class="col-num" scope="col">W</th>
-              <th class="col-num" scope="col">L</th>
-              <th class="col-num" scope="col">T</th>
-              <th class="col-pct" scope="col">WIN %</th>
-              <th class="col-chev" scope="col"><span class="visually-hidden">History</span></th>
-            </tr>
-          </thead>
-          <tbody id="standingsBody"></tbody>
-        </table>
+      <div class="st-topbar__right">
+        <div class="st-alcott-badge" id="alcottBadge" aria-label="Alcott Wildcats standing">
+          <span class="st-alcott-badge__label">ALCOTT</span>
+          <strong class="st-alcott-badge__val" id="alcottRankRec">#1 · 0–0</strong>
+        </div>
+        <span class="st-synced" id="standingsUpdated">TeamSnap</span>
       </div>
     </section>
+
+    <section class="st-grid" id="standingsGrid" aria-label="NBL B6B Division Standings"></section>
   </main>
 
   <!-- SIDECAR CANVAS (TEAM GAME HISTORY) -->
   <div class="drawer-scrim is-hidden" id="drawerScrim" aria-hidden="true"></div>
   <aside class="team-drawer" id="teamDrawer" aria-hidden="true" aria-labelledby="drawerTeamName">
     <header class="team-drawer__head">
+      <img src="assets/wildcat-mascot.png" alt="" class="team-drawer__wm" id="drawerWatermark" aria-hidden="true">
       <div class="team-drawer__identity">
         <div class="team-drawer__mascot" id="drawerMascot" aria-hidden="true"></div>
         <div>

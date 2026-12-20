@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBL Rules — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Official Northside Basketball League (NBL Chicago) game play rules for 6th Grade Boys.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="rules-body">
+  <div class="rules-universe" aria-hidden="true">
+    <div class="rules-universe__half rules-universe__half--left"></div>
+    <div class="rules-universe__half rules-universe__half--right"></div>
+    <div class="rules-universe__seam"></div>
+    <img src="assets/stat-icons/fouls.png" alt="" class="rules-universe__wm rules-universe__wm--left">
+    <img src="assets/rule-icons/clock.png" alt="" class="rules-universe__wm rules-universe__wm--right">
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="rules.html" class="site-nav__link" aria-current="page">NBL Rules</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="standings.html" class="site-nav__link">Standings</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rules-main">
+    <!-- TOP BAR WITH OFFICIAL NBL REFERENCE LINK -->
+    <section class="rules-topbar" aria-labelledby="rulesTitle">
+      <div class="rules-topbar__left">
+        <h1 id="rulesTitle" class="rules-topbar__title">NBL <span>RULES</span></h1>
+        <span class="rules-div-pill">BOYS 6TH GRADE · B6B</span>
+      </div>
+      <a href="https://www.nblchicago.com/game-play-rules/" target="_blank" rel="noopener" class="rules-ref-btn">
+        Official NBL Reference Page ↗
+      </a>
+    </section>
+
+    <!-- AT-A-GLANCE 6TH GRADE HIGHLIGHTS -->
+    <section class="rules-glance" aria-label="6th Grade Quick Reference">
+      <div class="glance-chip">
+        <span>GAME CLOCK</span>
+        <strong>2 × 18-MIN HALVES</strong>
+      </div>
+      <div class="glance-chip">
+        <span>CLOCK STOPPAGE</span>
+        <strong>LAST 2 MIN (2ND HALF)</strong>
+      </div>
+      <div class="glance-chip">
+        <span>TIMEOUTS</span>
+        <strong>2 PER HALF</strong>
+      </div>
+      <div class="glance-chip glance-chip--gold">
+        <span>FULL-COURT PRESS</span>
+        <strong>ANYTIME (OFF AT +10)</strong>
+      </div>
+      <div class="glance-chip glance-chip--emerald">
+        <span>FREE THROWS</span>
+        <strong>1&amp;1 AT 7 · 2 AT 10</strong>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE RULE ACCORDIONS -->
+    <section class="rules-stack" aria-label="NBL Game Play Rules">
+      <details class="rule-accordion">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/clock.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">GAME TIME &amp; CLOCK</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Two 18-minute halves</strong> running time; clock stops on all whistles during the <strong>final 2 minutes of the 2nd half</strong> (unless lead is &gt;20 pts).</li>
+            <li><strong>Halftime:</strong> 2 minutes. Clock stops during halftime and timeouts, and <strong>continues running during free throws</strong>.</li>
+            <li>Games begin at posted start time — warmups only if time permits between games.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/timeout.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">TIMEOUTS, OVERTIME &amp; FORFEIT</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Timeouts:</strong> 2 per half (1 minute each). Unused timeouts do not carry over.</li>
+            <li><strong>Overtime:</strong> 2-minute period starting with a jump ball; +1 timeout; 2nd-half fouls carry over. Regular season ends in a tie after 1 OT; playoffs continue until a winner.</li>
+            <li><strong>Forfeit:</strong> Teams may start with 4 players. More than 15 minutes late may be called a forfeit (weather/extenuating circumstances considered).</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion rule-accordion--gold">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/press.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">FULL-COURT PRESS</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Boys 6th–8th Grade:</strong> Full-court press is allowed at <strong>any point</strong> in the game.</li>
+            <li><strong>10-Point Mercy Rule (all divisions):</strong> Once a team leads by <strong>10+ points</strong>, no pressing is allowed until the lead drops below 10.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion rule-accordion--emerald">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/stat-icons/ft.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">FREE THROWS &amp; BONUS</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Bonus:</strong> 1-and-1 on the <strong>7th team foul</strong> each half; double bonus (2 shots) on the <strong>10th team foul</strong>.</li>
+            <li><strong>Lane Movement:</strong> Players in marked lane spaces may enter on the <strong>release</strong>; shooter and players beyond the 3-point arc must wait until the ball hits the rim.</li>
+            <li>Bottom lane spaces closest to the end line remain vacant.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/uniform.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">BALL SIZE, 3-POINTERS &amp; UNIFORMS</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Ball Size:</strong> Boys 6th–8th use a <strong>regulation 29.5" basketball</strong> (either team provides the game ball).</li>
+            <li><strong>3-Pointers:</strong> Three-point shots are allowed.</li>
+            <li><strong>Uniforms:</strong> Matching uniforms/jerseys with clearly visible numbers. On color conflicts, the <strong>home team wears pinnies</strong>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/inbound.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">INBOUNDING, JUMP BALL &amp; SUBS</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Inbounding:</strong> Full 5 seconds allowed; ball is inbounded upon release.</li>
+            <li><strong>Jump Ball:</strong> Opening tip and each OT start with a jump ball; alternating possession thereafter.</li>
+            <li><strong>Substitutions:</strong> Report to scorer's table and wait for ref's beckon. Enter on 1st FT of a 1-and-1, or on the 2nd FT of multi-shot fouls.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion rule-accordion--warn">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/stat-icons/fouls.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">TECHNICALS, INTENTIONALS &amp; EJECTIONS</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Coach Technical:</strong> Loses right to stand for remainder of game + <strong>2 automatic points</strong> (no FTs).</li>
+            <li><strong>Player Technical:</strong> Must sit <strong>5 minutes</strong> + <strong>2 automatic points</strong> (no FTs).</li>
+            <li><strong>Cumulative Penalty:</strong> 2nd tech in a game or season = <strong>2-game suspension</strong> (plus ejection if same game). 3rd tech in season = suspended for remainder of season &amp; playoffs.</li>
+            <li><strong>Ejections:</strong> Any ejection carries a 2-game suspension.</li>
+            <li><strong>Intentional Fouls:</strong> 2 free throws + possession nearest the infraction (basket counts if made in act of shooting).</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule-accordion">
+        <summary class="rule-accordion__summary">
+          <div class="rule-accordion__head">
+            <img src="assets/rule-icons/scoretable.png" alt="" class="rule-accordion__icon" width="48" height="48" loading="lazy">
+            <span class="rule-accordion__title">COACHING BOX &amp; SCORE TABLE</span>
+          </div>
+          <span class="rule-accordion__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rule-accordion__body">
+          <ul>
+            <li><strong>Coaching Box:</strong> Max 2 coaches on bench; stay in bench area; only the head coach may stand.</li>
+            <li><strong>Scorekeeping (Required):</strong> Each team must provide an adult/sibling (<strong>age 16+</strong>) at the score table to track fouls, points &amp; scoreboard (failure can draw a technical). No coaching or yelling from the table.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+</body>
+</html>

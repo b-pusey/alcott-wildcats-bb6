@@ -3,8 +3,69 @@
    ===================================================================== */
 @layer page {
   .home-body {
+    position: relative;
     block-size: 100dvh;
     overflow: hidden;
+  }
+
+  .home-backdrop {
+    --opp-primary: #0e7490;
+    --opp-dark: #083344;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: clip;
+    background: url("../assets/arena-bg.webp") center / cover no-repeat;
+  }
+
+  .home-backdrop__half {
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-backdrop__half--left {
+    clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+    background:
+      radial-gradient(circle at 18% 36%, rgba(29, 116, 245, 0.42), transparent 60%),
+      linear-gradient(145deg var(--in-oklab), rgba(0, 59, 128, 0.72) 0%, rgba(7, 20, 46, 0.84) 76%);
+  }
+
+  .home-backdrop__half--right {
+    clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+    background:
+      radial-gradient(circle at 82% 36%, color-mix(in oklab, var(--opp-primary) 55%, transparent), transparent 60%),
+      linear-gradient(215deg var(--in-oklab), color-mix(in oklab, var(--opp-primary) 72%, transparent) 0%, color-mix(in oklab, var(--opp-dark) 86%, transparent) 78%);
+  }
+
+  .home-backdrop__seam {
+    position: absolute;
+    inset-block: -12%;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    background: linear-gradient(180deg, transparent, var(--alcott-cyan), #ffffff, var(--opp-primary), transparent);
+    transform: translateX(-50%) rotate(6deg);
+    opacity: 0.34;
+  }
+
+  .home-backdrop__wm {
+    position: absolute;
+    inset-block-start: 46%;
+    translate: 0 -50%;
+    inline-size: clamp(260px, 32vw, 480px);
+    mix-blend-mode: screen;
+  }
+
+  .home-backdrop__wm--left {
+    inset-inline-start: -4%;
+    opacity: 0.032;
+    filter: grayscale(100%) brightness(0) invert(1);
+  }
+
+  .home-backdrop__wm--right {
+    inset-inline-end: -4%;
+    opacity: 0.065;
+    filter: grayscale(100%) brightness(1.35) contrast(1.08);
   }
 
   @media (max-width: 900px), (max-height: 680px) {
@@ -115,7 +176,8 @@
 
   .stage-watermark--left {
     inset-inline-start: -3%;
-    filter: brightness(0) invert(1);
+    opacity: 0.05;
+    filter: grayscale(100%) brightness(0) invert(1);
     mix-blend-mode: screen;
   }
 

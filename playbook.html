@@ -2,26 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Playbook — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Animated Alcott Wildcats playbook with 4 court skins: 5-Out motion, 0–4 second break, 2-3 zone, and 5-Out backcut.">
+  <meta name="description" content="Full-screen interactive Alcott Wildcats coaching whiteboard and animated plays.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/playbook.css">
   <script src="js/features.js"></script>
 </head>
-<body class="pb-body" data-skin="wildcat">
-  <div class="pb-backdrop" aria-hidden="true">
-    <div class="pb-backdrop__half pb-backdrop__half--left">
-      <img src="assets/wildcat-mascot.png" alt="" class="pb-backdrop__wm">
-    </div>
-    <div class="pb-backdrop__half pb-backdrop__half--right"></div>
-    <div class="pb-backdrop__seam"></div>
-  </div>
-
+<body class="pb-body">
   <header class="site-header">
     <div class="site-header__inner">
       <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
@@ -38,82 +30,60 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="index.html" class="site-nav__link">Home</a>
+        <a href="rules.html" class="site-nav__link">NBL Rules</a>
         <a href="schedule.html" class="site-nav__link">Schedule</a>
         <a href="standings.html" class="site-nav__link">Standings</a>
-        <a href="roster.html" class="site-nav__link" data-feature="roster">Roster</a>
         <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
         <a href="playbook.html" class="site-nav__link" aria-current="page" data-feature="playbook">Playbook</a>
       </nav>
     </div>
   </header>
 
-  <main class="pb-main">
-    <h1 class="visually-hidden">Alcott Wildcats Playbook</h1>
+  <!-- COMPACT SINGLE-ROW PLAYBOOK CONTROLS BELOW HEADER -->
+  <div class="pb-bar" role="toolbar" aria-label="Playbook controls">
+    <!-- PLAY / MODE SELECTOR -->
+    <div class="pb-modes" role="tablist" aria-label="Playbook mode" id="playSelect"></div>
 
-    <!-- TOP COMMAND BAR: 4 PLAYS (LEFT) + 4 COURT SKINS (RIGHT) -->
-    <div class="pb-topbar">
-      <div class="pb-plays" role="tablist" aria-label="Choose a play" id="playSelect"></div>
+    <!-- 4 MINIMAL COURT CONTROLS ONLY -->
+    <div class="pb-tools" aria-label="Court controls">
+      <!-- 1. Half / Full Court Toggle -->
+      <button type="button" class="pb-tool" id="btnCourtToggle" aria-pressed="false" title="Toggle Half / Full Court">
+        <span id="courtToggleLabel">1/2</span>
+      </button>
 
-      <div class="skin-bar" role="radiogroup" aria-label="Court skin">
-        <span class="skin-bar__label">COURT SKIN</span>
-        <div class="skin-pills" id="skinSelect">
-          <button type="button" role="radio" aria-checked="true" class="skin-pill is-active" data-skin="wildcat">
-            <i class="swatch swatch--wildcat" aria-hidden="true"></i>Wildcat Gym
-          </button>
-          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="night2k">
-            <i class="swatch swatch--night2k" aria-hidden="true"></i>2K Night
-          </button>
-          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="blacktop">
-            <i class="swatch swatch--blacktop" aria-hidden="true"></i>Blacktop
-          </button>
-          <button type="button" role="radio" aria-checked="false" class="skin-pill" data-skin="arcade">
-            <i class="swatch swatch--arcade" aria-hidden="true"></i>Retro Arcade
-          </button>
-        </div>
-      </div>
+      <!-- 2. Rotate 90° Right (tall rectangle + clockwise arrow) -->
+      <button type="button" class="pb-tool pb-tool--icon" id="btnRotate" aria-label="Rotate court 90 degrees right" title="Rotate 90° right">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="5" width="9" height="14" rx="1.5"/>
+          <path d="M16 7a5 5 0 0 1 4 5v2"/>
+          <polyline points="17.5 11.5 20 14.5 22.5 11.5"/>
+        </svg>
+      </button>
+
+      <!-- 3. Defense On/Off Switch -->
+      <button type="button" class="pb-tool pb-defense-toggle" id="btnDefense" role="switch" aria-checked="false" aria-pressed="false" title="Toggle Defense On / Off">
+        <span class="pb-defense-toggle__label">Defense</span>
+        <span class="pb-switch" aria-hidden="true"><span class="pb-switch__thumb"></span></span>
+      </button>
+
+      <!-- 4. Normal Ball vs Buc-ee's Red/Yellow Striped Ball -->
+      <button type="button" class="pb-tool pb-tool--ball" id="btnBall" aria-pressed="false" title="Toggle Normal / Buc-ee's Ball">
+        <span class="ball-swatch ball-swatch--normal" id="ballSwatch" aria-hidden="true"></span>
+      </button>
     </div>
+  </div>
 
-    <!-- ZERO-SCROLL STAGE: COURT (LEFT) + STEP DECK (RIGHT) -->
-    <section class="pb-stage" aria-labelledby="playName">
-      <div class="court-panel">
-        <div class="court-frame">
-          <svg id="court" class="court" role="img" aria-labelledby="playName stepTitle"></svg>
-        </div>
-        <ul class="pb-legend" aria-label="Diagram legend">
-          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--cut"/></svg>Cut</li>
-          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--pass"/></svg>Pass</li>
-          <li><svg viewBox="0 0 36 12" aria-hidden="true"><polyline points="2,6 6,2 10,10 14,2 18,10 22,2 26,10 34,6" class="lg lg--dribble"/></svg>Dribble</li>
-          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="30" y2="6" class="lg lg--screen"/><line x1="31" y1="1" x2="31" y2="11" class="lg lg--screen"/></svg>Screen</li>
-          <li><svg viewBox="0 0 36 12" aria-hidden="true"><line x1="2" y1="6" x2="34" y2="6" class="lg lg--fill"/></svg>Fill</li>
-          <li class="pb-legend__def"><span aria-hidden="true">✕</span>Defender</li>
-        </ul>
-      </div>
+  <!-- FULL-SCREEN COURT (~90% OF VIEWPORT) -->
+  <main class="pb-canvas-wrap">
+    <svg id="court" class="pb-court" role="application" aria-label="Interactive basketball court"></svg>
 
-      <aside class="step-panel">
-        <div class="step-panel__head">
-          <div class="step-panel__title-row">
-            <h2 class="step-panel__play" id="playName">—</h2>
-            <span class="play-tag" id="playTag">OFFENSE</span>
-          </div>
-          <p class="step-panel__summary" id="playSummary"></p>
-        </div>
-
-        <div class="step-now" aria-live="polite">
-          <span class="step-now__count" id="stepCount">STEP 1 / 1</span>
-          <h3 class="step-now__title" id="stepTitle">—</h3>
-          <p class="step-now__cue" id="stepCue"></p>
-        </div>
-
-        <div class="step-controls">
-          <button type="button" class="ctrl" id="btnPrev" aria-label="Previous step">◀</button>
-          <button type="button" class="ctrl ctrl--play" id="btnPlay">Pause</button>
-          <button type="button" class="ctrl" id="btnNext" aria-label="Next step">▶</button>
-          <button type="button" class="ctrl" id="btnReplay" aria-label="Replay from the start">↺</button>
-        </div>
-
-        <ol class="step-list" id="stepList"></ol>
-      </aside>
-    </section>
+    <!-- MINIMAL FLOATING PLAYBACK PILL (ONLY IN ANIMATED PLAY MODES) -->
+    <div class="pb-playback is-hidden" id="playbackBar">
+      <button type="button" class="pb-pbtn" id="btnPrev" aria-label="Previous step">◀</button>
+      <button type="button" class="pb-pbtn pb-pbtn--play" id="btnPlay">Pause</button>
+      <button type="button" class="pb-pbtn" id="btnNext" aria-label="Next step">▶</button>
+      <button type="button" class="pb-pbtn" id="btnReplay" aria-label="Replay">↺</button>
+    </div>
   </main>
 
   <script src="js/common.js"></script>

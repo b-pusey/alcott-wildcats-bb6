@@ -2,6 +2,19 @@
 // DIVISION STANDINGS — TEAMSNAP SYNCED RANKINGS + SIDECAR GAME HISTORY CANVAS
 // ============================================================================
 
+const TEAM_ACCENTS = {
+  Alcott: "#38bdf8",
+  Burley: "#f97316",
+  Coonley: "#f59e0b",
+  "Daystar Academy": "#eab308",
+  Hamilton: "#ef4444",
+  Hawthorne: "#06b6d4",
+  NPES: "#14b8a6",
+  RPMS: "#a855f7",
+  "Sacred Heart": "#f43f5e",
+  Waters: "#10b981"
+};
+
 const stState = {
   ranked: [],
   scheduleGames: [],
@@ -15,9 +28,18 @@ function winPct(t) {
   return val === 1 ? "1.000" : val.toFixed(3).replace(/^0/, "");
 }
 
+function teamAccent(school) {
+  return TEAM_ACCENTS[school] || getOpponentMeta(school).accent || "#38bdf8";
+}
+
+function teamMascotSrc(school) {
+  if (school === "Alcott") return "assets/wildcat-mascot.png";
+  return getOpponentMeta(school).img;
+}
+
 function teamMascotHTML(school) {
   if (school === "Alcott") {
-    return `<img src="assets/wildcat-mascot.png" alt="" width="30" height="30">`;
+    return `<img src="assets/wildcat-mascot.png" alt="Alcott Wildcats mascot" width="44" height="44">`;
   }
   const opp = getOpponentMeta(school);
   return renderMascotSVG(opp);
@@ -70,53 +92,73 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   stState.ranked = rawTeams.map((t, idx) => ({ ...t, rank: idx + 1 }));
-  renderStandingsTable();
+
+  const alcott = stState.ranked.find((t) => t.school === "Alcott");
+  if (alcott) {
+    const rec = alcott.ties ? `${alcott.wins}–${alcott.losses}–${alcott.ties}` : `${alcott.wins}–${alcott.losses}`;
+    const el = document.getElementById("alcottRankRec");
+    if (el) el.textContent = `#${alcott.rank} · ${rec}`;
+  }
+
+  renderStandingsGrid();
   wireDrawer();
 });
 
-function renderStandingsTable() {
-  const tbody = document.getElementById("standingsBody");
-  tbody.innerHTML = "";
+function renderStandingsGrid() {
+  const grid = document.getElementById("standingsGrid");
+  grid.innerHTML = "";
 
   stState.ranked.forEach((t) => {
-    const tr = document.createElement("tr");
-    tr.className = `st-row ${t.school === "Alcott" ? "is-alcott" : ""} ${stState.selectedSchool === t.school ? "is-selected" : ""}`;
-    tr.tabIndex = 0;
-    tr.setAttribute("role", "button");
-    tr.setAttribute("aria-label", `View ${t.school} game history`);
+    const isAlcott = t.school === "Alcott";
+    const accent = teamAccent(t.school);
+    const wmSrc = teamMascotSrc(t.school);
+    const rankCls = t.rank <= 3 ? ` st-rank--${t.rank}` : "";
 
-    tr.innerHTML = `
-      <td class="col-rk"><span class="st-rk">${t.rank}</span></td>
-      <td class="col-team">
-        <div class="st-team-cell">
-          <span class="st-mascot" aria-hidden="true">${teamMascotHTML(t.school)}</span>
-          <div>
-            <span class="st-school">${escapeHTML(t.school)}</span>
-            <span class="st-mascot-label">${escapeHTML(teamMascotLabel(t.school))}</span>
-            ${t.school === "Alcott" ? `<span class="st-you-pill">US</span>` : ""}
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `st-card${isAlcott ? " is-alcott" : ""}${stState.selectedSchool === t.school ? " is-selected" : ""}`;
+    card.style.setProperty("--team-accent", accent);
+    card.setAttribute("aria-label", `Rank ${t.rank} ${t.school} ${teamMascotLabel(t.school)}, ${t.wins} wins ${t.losses} losses — view game history`);
+
+    card.innerHTML = `
+      <img src="${wmSrc}" alt="" class="st-card__wm${isAlcott ? " st-card__wm--alcott" : ""}" aria-hidden="true">
+      <div class="st-card__left">
+        <span class="st-rank${rankCls}">${t.rank}</span>
+        <span class="st-mascot${isAlcott ? " st-mascot--alcott" : ""}" aria-hidden="true">${teamMascotHTML(t.school)}</span>
+        <div class="st-identity">
+          <div class="st-school-row">
+            <span class="st-school">${escapeHTML(t.school.toUpperCase())}</span>
           </div>
+          <span class="st-mascot-label">${escapeHTML(teamMascotLabel(t.school))}</span>
         </div>
-      </td>
-      <td class="col-num"><span class="st-num">${t.wins}</span></td>
-      <td class="col-num"><span class="st-num">${t.losses}</span></td>
-      <td class="col-num"><span class="st-num">${t.ties}</span></td>
-      <td class="col-pct"><span class="st-pct">${winPct(t)}</span></td>
-      <td class="col-chev"><span class="st-chev" aria-hidden="true">›</span></td>`;
+      </div>
+      <div class="st-card__right">
+        <div class="st-stat">
+          <span class="st-stat__label">W</span>
+          <strong class="st-stat__val">${t.wins}</strong>
+        </div>
+        <div class="st-stat">
+          <span class="st-stat__label">L</span>
+          <strong class="st-stat__val">${t.losses}</strong>
+        </div>
+        <div class="st-stat">
+          <span class="st-stat__label">T</span>
+          <strong class="st-stat__val">${t.ties}</strong>
+        </div>
+        <span class="st-divider" aria-hidden="true"></span>
+        <div class="st-stat st-stat--pct">
+          <span class="st-stat__label">WIN %</span>
+          <strong class="st-stat__val">${winPct(t)}</strong>
+        </div>
+        <span class="st-card__chev" aria-hidden="true">›</span>
+      </div>`;
 
-    const open = () => openTeamDrawer(t);
-    tr.addEventListener("click", open);
-    tr.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        open();
-      }
-    });
-    tbody.appendChild(tr);
+    card.addEventListener("click", () => openTeamDrawer(t));
+    grid.appendChild(card);
   });
 }
 
 function buildTeamHistory(team) {
-  // Combine any synced division game history with scheduled/completed Alcott matchups
   const items = [];
   team.history.forEach((h) => items.push(h));
 
@@ -165,9 +207,20 @@ function buildTeamHistory(team) {
 
 function openTeamDrawer(team) {
   stState.selectedSchool = team.school;
-  renderStandingsTable();
+  renderStandingsGrid();
 
-  document.getElementById("drawerMascot").innerHTML = teamMascotHTML(team.school);
+  const isAlcott = team.school === "Alcott";
+  const drawer = document.getElementById("teamDrawer");
+  drawer.style.setProperty("--team-accent", teamAccent(team.school));
+
+  const wm = document.getElementById("drawerWatermark");
+  wm.src = teamMascotSrc(team.school);
+  wm.className = `team-drawer__wm${isAlcott ? " team-drawer__wm--alcott" : ""}`;
+
+  const mascotEl = document.getElementById("drawerMascot");
+  mascotEl.className = `team-drawer__mascot${isAlcott ? " is-alcott" : ""}`;
+  mascotEl.innerHTML = teamMascotHTML(team.school);
+
   document.getElementById("drawerRank").textContent = `RANK #${team.rank} · NBL B6B`;
   document.getElementById("drawerTeamName").textContent = `${team.school.toUpperCase()} ${teamMascotLabel(team.school).toUpperCase()}`;
   document.getElementById("drawerStats").innerHTML = `
@@ -199,7 +252,6 @@ function openTeamDrawer(team) {
       .join("");
   }
 
-  const drawer = document.getElementById("teamDrawer");
   const scrim = document.getElementById("drawerScrim");
   scrim.classList.remove("is-hidden");
   drawer.classList.add("is-open");
@@ -208,7 +260,7 @@ function openTeamDrawer(team) {
 
 function closeTeamDrawer() {
   stState.selectedSchool = null;
-  renderStandingsTable();
+  renderStandingsGrid();
   const drawer = document.getElementById("teamDrawer");
   const scrim = document.getElementById("drawerScrim");
   drawer.classList.remove("is-open");
