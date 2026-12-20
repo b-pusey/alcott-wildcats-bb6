@@ -438,8 +438,17 @@ const FULL_RIGHT_SPOTS = [
   { name: "UNDER HOOP", dot: [1258, 390], lbl: [1220, 390] }
 ];
 
+const FULL_MIDCOURT_SPOTS = [
+  { name: "L OUTLET", dot: [535, 150], lbl: [535, 114] },
+  { name: "R OUTLET", dot: [535, 630], lbl: [535, 666] },
+  { name: "L SIDELINE", dot: [700, 118], lbl: [700, 82] },
+  { name: "R SIDELINE", dot: [700, 662], lbl: [700, 698] },
+  { name: "L FILL LANE", dot: [865, 150], lbl: [865, 114] },
+  { name: "R FILL LANE", dot: [865, 630], lbl: [865, 666] }
+];
+
 function drawSpotsLayer(parent) {
-  // Transparent dashed circles are ALWAYS visible on every spot (half court + both ends of full court)
+  // Transparent dashed circles are ALWAYS visible on every spot (half court + both ends & midcourt of full court)
   const dotsLayer = el("g", { id: "spotCirclesLayer" }, parent);
   // Spot name pills toggle cleanly on/off with the SPOTS switch
   const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
@@ -467,6 +476,11 @@ function drawSpotsLayer(parent) {
       el("circle", { cx: 1400 - dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
       drawLabel(name, lx, ly, true);
     });
+    FULL_MIDCOURT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+      el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
+      drawLabel(name, lx, ly, true);
+    });
+    drawLabel("HALFCOURT", 700, 502, true);
     return;
   }
 
