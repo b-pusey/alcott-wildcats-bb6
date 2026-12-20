@@ -24,7 +24,7 @@ function buildSeasonPractices() {
     id: "377590825",
     start: "2026-12-31T09:00:00-06:00",
     end: "2026-12-31T12:00:00-06:00",
-    timeLabel: "9:00 AM–12:00 PM",
+    timeLabel: "Time TBD",
     location: "The Ray · 2235 N Sheffield Ave",
     isAltLocation: true,
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ray+Meyer+Fitness+and+Recreation+Center+2235+N+Sheffield+Ave+Chicago+IL"
