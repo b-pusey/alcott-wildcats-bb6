@@ -64,34 +64,55 @@ const PLAYS = [
     name: "Beat 2-3 Zone",
     court: "half",
     defaultDef: true,
-    // 3-Out 2-In vs 2-3 Zone: 3 on top perimeter (no corners), 4 & 5 on baseline in the gaps outside the blocks.
-    // 1 passes to 3 -> 1 cuts to screen ball-side gap for 4 -> 4 flashes to FT line & catches ->
-    // 5 & 1 crash the rim as zone collapses -> weak-side wing (2) hangs back wide open for 3.
+    // 4-Out / 1-In vs 2-3 Zone:
+    // 1 passes right to 2, curl-cuts through paint & fills left wing while 4 fills top & 5 (floater) creeps up the seam.
+    // Ball reverses 2 -> 4 -> 1 to shift the 2-3 left -> 5 flashes wide open into the paint gap & catches ->
+    // middle defender steps up -> sneaky 3 creeps in from the left corner onto the block between the bottom defenders for the bounce pass!
     steps: [
       {
-        pos: { 1: [500, 595], 2: [195, 470], 3: [805, 470], 5: [340, 130], 4: [660, 130] },
+        // Step 0: 4-Out / 1-In setup vs 2-3 Zone (5 lurks in short corner; 3 tucked sneaky in left corner)
+        pos: { 1: H.top, 2: H.rw, 4: H.lw, 3: H.lc, 5: [675, 265] },
         ball: "1",
-        def: [[405, 475], [595, 475], [275, 220], [500, 225], [725, 220]]
+        def: [[415, 470], [585, 470], [265, 225], [500, 225], [730, 225]]
       },
       {
-        ball: "3",
-        def: [[475, 460], [670, 455], [365, 225], [535, 225], [745, 245]]
-      },
-      {
-        pos: { 1: [675, 245], 4: H.nail },
-        ball: "4",
-        moves: { 1: "cut", 4: "cut" },
-        curves: { 1: [635, 415], 4: [615, 290] },
-        def: [[455, 445], [600, 445], [385, 235], [520, 315], [715, 255]]
-      },
-      {
-        pos: { 5: [435, 185], 1: [595, 170], 2: [175, 435] },
-        moves: { 5: "cut", 1: "cut", 2: "fill" },
-        def: [[445, 415], [575, 415], [405, 265], [510, 310], [615, 265]]
-      },
-      {
+        // Step 1: 1 passes right to 2, curl-cuts into paint gap; 4 fills top; 5 floater creeps up to right elbow
+        pos: { 1: [485, 295], 4: H.top, 5: [635, 385] },
         ball: "2",
-        def: [[375, 425], [555, 415], [385, 285], [505, 295], [605, 260]]
+        moves: { 1: "cut", 4: "fill", 5: "cut" },
+        curves: { 1: [635, 435], 5: [685, 330] },
+        def: [[485, 460], [685, 445], [345, 225], [535, 245], [760, 245]]
+      },
+      {
+        // Step 2: 1 loops out to fill open left wing; 2 reverses ball to 4 at top; 5 floats across the high post
+        pos: { 1: H.lw, 5: [470, 410] },
+        ball: "4",
+        moves: { 1: "fill", 5: "fill" },
+        curves: { 1: [315, 345], 5: [565, 425] },
+        def: [[420, 470], [590, 470], [290, 230], [500, 235], [725, 230]]
+      },
+      {
+        // Step 3: 4 reverses left to 1 (shifting the 2-3 left); 5 flashes wide open into the middle paint gap
+        pos: { 5: [495, 345] },
+        ball: "1",
+        moves: { 5: "cut" },
+        curves: { 5: [460, 375] },
+        def: [[305, 445], [495, 455], [225, 255], [485, 225], [655, 235]]
+      },
+      {
+        // Step 4: 1 hits 5 wide open in the paint -> middle defender steps UP -> sneaky 3 creeps off left corner toward block gap
+        pos: { 3: [315, 195] },
+        ball: "5",
+        moves: { 3: "cut" },
+        curves: { 3: [200, 155] },
+        def: [[335, 425], [510, 435], [225, 265], [495, 290], [645, 240]]
+      },
+      {
+        // Step 5: 5 delivers bounce pass to sneaky 3 cutting onto the block right between the bottom defenders!
+        pos: { 3: [405, 210] },
+        ball: "3",
+        moves: { 3: "cut" },
+        def: [[345, 415], [515, 425], [255, 260], [490, 290], [625, 240]]
       }
     ]
   },
