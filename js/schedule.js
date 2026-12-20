@@ -249,9 +249,7 @@ function renderPracticesPanel() {
       badgeHtml = `<span class="rsvp-mini">${c.in} IN${c.out ? ` · ${c.out} OUT` : ""}</span>`;
     }
 
-    const altLocHtml = p.isAltLocation
-      ? `<span class="pc-loc is-alt-loc">★ ${escapeHTML(p.shortLocation || p.location)}</span>`
-      : "";
+    const locHtml = `<span class="pc-loc ${p.isAltLocation ? "is-alt-loc" : ""}">${p.isAltLocation ? "★ " : ""}${escapeHTML(p.shortLocation || p.location)}</span>`;
 
     item.innerHTML = `
       <div class="pc-date">
@@ -260,7 +258,7 @@ function renderPracticesPanel() {
       </div>
       <div class="pc-meta">
         <span class="pc-time">${escapeHTML(timeText)} ${badgeHtml}</span>
-        ${altLocHtml}
+        ${locHtml}
       </div>`;
 
     item.addEventListener("click", () => {
