@@ -93,9 +93,10 @@ def sync_rsvps(token: str, now_iso: str) -> None:
     schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
     game_ids = [str(g["id"]) for g in schedule.get("games", []) if not g.get("canceled")]
 
-    # Map TeamSnap member_id -> opaque roster ID (p01..p11) in memory only; never write full names
+    # Map TeamSnap member_id -> opaque roster ID (p01..p12) in memory only; never write full names
     members = items_to_dicts(ts_get(f"/members/search?team_id={TEAM_ID}", token))
     member_to_id = {}
+    jersey_by_id = {}
     for m in members:
         if m.get("is_non_player"):
             continue
@@ -103,6 +104,23 @@ def sync_rsvps(token: str, now_iso: str) -> None:
         pid = key_to_id.get(k)
         if pid:
             member_to_id[m["id"]] = pid
+            raw_num = str(m.get("jersey_number") or "").strip()
+            if raw_num.isdigit():
+                jersey_by_id[pid] = int(raw_num)
+
+    # Sync numeric jersey_number updates from TeamSnap into data/roster.json (zero PII)
+    roster_changed = False
+    for p in roster.get("players", []):
+        synced_num = jersey_by_id.get(p["id"])
+        if synced_num is not None and p.get("number") != synced_num:
+            p["number"] = synced_num
+            roster_changed = True
+    if jersey_by_id and roster.get("placeholderNumbers"):
+        roster["placeholderNumbers"] = False
+        roster_changed = True
+    if roster_changed:
+        ROSTER_PATH.write_text(json.dumps(roster, indent=2) + "\n", encoding="utf-8")
+        print(f"Updated {ROSTER_PATH.name} jersey numbers ({len(jersey_by_id)} synced).")
 
     # Pull availabilities for all scheduled games in one query per event (clean & exact)
     game_id_set = set(game_ids)
