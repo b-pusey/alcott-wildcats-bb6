@@ -642,6 +642,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (pb.ballNode) drawBallGraphic(pb.ballNode);
   });
 
+  // 5. Full Screen Court Mode (preserves all active play/court/defense/ball settings)
+  const enterFullscreen = () => {
+    document.body.classList.add("is-fullscreen");
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  };
+  const exitFullscreen = () => {
+    document.body.classList.remove("is-fullscreen");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+  document.getElementById("btnFullscreen")?.addEventListener("click", enterFullscreen);
+  document.getElementById("btnExitFullscreen")?.addEventListener("click", exitFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) {
+      document.body.classList.remove("is-fullscreen");
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("is-fullscreen")) {
+      exitFullscreen();
+    }
+  });
+
   // Animated playback controls
   document.getElementById("btnPrev").addEventListener("click", () => {
     pb.playing = false;
