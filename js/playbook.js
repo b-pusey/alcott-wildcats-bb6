@@ -408,6 +408,8 @@ function makeDraggable(node, getPos, setPos) {
 
 const HALF_SPOT_LABELS = [
   { name: "TOP OF KEY", dot: H.top, lbl: [500, 642] },
+  { name: "L SLOT", dot: [322, 558], lbl: [298, 602] },
+  { name: "R SLOT", dot: [678, 558], lbl: [702, 602] },
   { name: "L WING", dot: H.lw, lbl: [155, 480] },
   { name: "R WING", dot: H.rw, lbl: [845, 480] },
   { name: "L CORNER", dot: H.lc, lbl: [108, 102] },
@@ -424,6 +426,8 @@ const HALF_SPOT_LABELS = [
 
 const FULL_RIGHT_SPOTS = [
   { name: "TOP OF KEY", dot: [945, 390], lbl: [905, 390] },
+  { name: "L SLOT", dot: [978, 265], lbl: [932, 255] },
+  { name: "R SLOT", dot: [978, 515], lbl: [932, 525] },
   { name: "L WING", dot: [1050, 170], lbl: [1050, 132] },
   { name: "R WING", dot: [1050, 610], lbl: [1050, 648] },
   { name: "L CORNER", dot: [1295, 78], lbl: [1295, 54] },
