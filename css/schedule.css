@@ -681,18 +681,146 @@
 
   .gdet-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.28fr 0.92fr;
     gap: 0.55rem;
+    align-items: stretch;
   }
 
-  .pdet-cta--ghost {
-    background: rgba(14, 36, 77, 0.75);
-    border-color: rgba(148, 163, 184, 0.3);
+  /* Matchup-inspired split-arena primary CTA for Game Day */
+  .gdet-gameday-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.56rem 0.85rem;
+    border-radius: 0.72rem;
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    box-shadow:
+      0 10px 24px -10px color-mix(in oklab, var(--opp, #1d74f5) 65%, rgba(29, 116, 245, 0.7)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    text-decoration: none;
     color: #ffffff;
+    isolation: isolate;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: #ffffff;
+      box-shadow:
+        0 14px 30px -10px color-mix(in oklab, var(--opp, #1d74f5) 85%, rgba(56, 189, 248, 0.9)),
+        0 0 18px -4px rgba(56, 189, 248, 0.55);
+
+      .gdet-gameday-btn__arrow {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  .gdet-gameday-btn__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #06132b;
+  }
+
+  .gdet-gameday-btn__half {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gdet-gameday-btn__half--left {
+    clip-path: polygon(0 0, 58% 0, 46% 100%, 0 100%);
+    background: linear-gradient(135deg, #004799 0%, #1d74f5 100%);
+  }
+
+  .gdet-gameday-btn__half--right {
+    clip-path: polygon(58% 0, 100% 0, 100% 100%, 46% 100%);
+    background: linear-gradient(225deg, var(--opp, #0e7490) 0%, var(--opp-dark, #083344) 100%);
+  }
+
+  .gdet-gameday-btn__slash {
+    position: absolute;
+    inset-block: -20%;
+    inset-inline-start: 52%;
+    inline-size: 2px;
+    background: linear-gradient(180deg, transparent, #ffffff, var(--wildcat-gold), transparent);
+    transform: translateX(-50%) rotate(14deg);
+    opacity: 0.7;
+  }
+
+  .gdet-gameday-btn__content {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .gdet-gameday-btn__badge {
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
+    border-radius: 50%;
+    padding: 2px;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    border: 1.5px solid var(--alcott-cyan);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .gdet-gameday-btn__label {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  }
+
+  .gdet-gameday-btn__opp {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+    }
+  }
+
+  .gdet-gameday-btn__arrow {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--wildcat-gold);
+    line-height: 1;
+    transition: transform 0.16s ease;
+  }
+
+  .pdet-cta--rsvp {
+    background: rgba(14, 36, 77, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    color: #e2e8f0;
+    padding: 0.56rem 0.7rem;
 
     &:hover {
       border-color: var(--alcott-cyan);
       background: rgba(29, 116, 245, 0.25);
+      color: #ffffff;
     }
   }
 
