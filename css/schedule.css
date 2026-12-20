@@ -833,11 +833,22 @@
     background: #141922;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     isolation: isolate;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    transition: border-color 0.16s ease;
 
     &:hover {
-      border-color: var(--alcott-cyan);
-      box-shadow: 0 10px 26px -12px rgba(56, 189, 248, 0.55);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+  }
+
+  .vmap__viewport {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &.is-dragging {
+      cursor: grabbing;
     }
   }
 
@@ -845,10 +856,10 @@
     position: absolute;
     inset-inline-start: 50%;
     inset-block-start: 50%;
-    inline-size: 768px;
+    inline-size: 1280px;
     block-size: 768px;
     display: grid;
-    grid-template-columns: repeat(3, 256px);
+    grid-template-columns: repeat(5, 256px);
     grid-template-rows: repeat(3, 256px);
     pointer-events: none;
     filter: grayscale(1) invert(0.92) contrast(1.12) brightness(0.95);
@@ -865,7 +876,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(3, 8, 20, 0.55) 100%);
+    background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 8, 20, 0.5) 100%);
   }
 
   /* Glowing Alcott Blue Teardrop Pin with Wildcat Logo */
@@ -873,7 +884,6 @@
     position: absolute;
     inset-inline-start: 50%;
     inset-block-start: 50%;
-    translate: -50% -100%;
     z-index: 3;
     pointer-events: none;
     display: grid;
@@ -924,21 +934,77 @@
     position: absolute;
     inset-block-start: 0.48rem;
     inset-inline-end: 0.52rem;
-    z-index: 4;
+    z-index: 5;
     font-family: var(--font-mono);
     font-size: 0.6rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    padding: 0.2rem 0.55rem;
+    padding: 0.22rem 0.6rem;
     border-radius: 999px;
-    background: rgba(3, 8, 20, 0.82);
+    background: rgba(3, 8, 20, 0.85);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(56, 189, 248, 0.42);
     color: #e0f2fe;
     max-inline-size: calc(100% - 1rem);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: rgba(0, 83, 159, 0.92);
+      border-color: var(--alcott-cyan);
+      color: #ffffff;
+    }
+  }
+
+  /* Standard + / - / Recenter Map Controls */
+  .vmap__controls {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: rgba(3, 8, 20, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  }
+
+  .vmap__ctrl {
+    inline-size: 1.7rem;
+    block-size: 1.55rem;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #e2e8f0;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.2);
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    &:last-child {
+      border-block-end: none;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(29, 116, 245, 0.45);
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  .vmap__ctrl--reset {
+    font-size: 0.82rem;
+    color: var(--alcott-cyan);
   }
 
   .vmap__attr {
