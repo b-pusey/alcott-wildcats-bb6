@@ -494,16 +494,16 @@
     flex: 1;
     min-block-size: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     align-content: start;
-    gap: 0.36rem 0.5rem;
+    gap: 0.38rem;
     overflow-y: auto;
     scrollbar-gutter: stable;
   }
 
   .sched-deck[data-filter-state="practice"] .practices-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.44rem 0.65rem;
+    grid-template-columns: 1fr;
+    gap: 0.44rem;
   }
 
   .prac-month-head {
