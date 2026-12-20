@@ -125,6 +125,8 @@
     background: rgba(3, 8, 20, 0.65);
     color: var(--wildcat-gold);
     border: 1px solid rgba(251, 191, 36, 0.45);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .stats-note {
@@ -345,15 +347,15 @@
     }
 
     .stat-tile__name {
-      font-size: 1.45rem;
+      font-size: 1.24rem;
     }
 
     .stat-metric {
-      min-inline-size: 3.1rem;
+      min-inline-size: 2.8rem;
     }
 
     .stat-metric__val {
-      font-size: 1.95rem;
+      font-size: 1.72rem;
     }
   }
 }

@@ -213,7 +213,29 @@
   }
 
   @media (max-width: 960px) {
-    .sched-deck {
+    .sched-deck,
+    .sched-deck[data-filter-state="game"],
+    .sched-deck[data-filter-state="practice"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sched-panel {
+      max-inline-size: 100%;
+    }
+
+    .pdet-map {
+      flex: none;
+      block-size: 180px;
+    }
+
+    .pdet-roster {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem 0.45rem;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .pdet-roster {
       grid-template-columns: 1fr;
     }
   }
@@ -1697,6 +1719,42 @@
       inline-size: 100%;
       padding: 0.68rem 1rem;
       font-size: 0.76rem;
+    }
+  }
+
+  /* ---------- MOBILE GAMES & PRACTICES SPOTLIGHT POLISH ---------- */
+  @media (max-width: 960px) {
+    .pdet-map {
+      flex: none;
+      block-size: 180px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pdet-hero__main,
+    .pdet-hero--game .pdet-hero__main {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    .gdet-matchup {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 0.55rem;
+    }
+
+    .gdet-when {
+      grid-column: 1 / -1;
+      text-align: left;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 0.65rem;
+    }
+
+    .pdet-roster {
+      grid-template-columns: 1fr;
+      gap: 0.34rem;
     }
   }
 }

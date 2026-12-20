@@ -889,6 +889,10 @@ function bindControls() {
 
   btnGames.addEventListener("click", () => setFilter("game"));
   btnPractices.addEventListener("click", () => setFilter("practice"));
+  const urlFilter = new URLSearchParams(location.search).get("filter");
+  if (urlFilter === "game" || urlFilter === "practice") {
+    setFilter(urlFilter);
+  }
   const clear = () => state.filter !== "all" && setFilter("all");
   btnClear.addEventListener("click", clear);
   btnClear.addEventListener("keydown", (e) => {
