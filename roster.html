@@ -48,59 +48,135 @@
   </header>
 
   <main class="roster-main">
-    <!-- LEFT: GIANT NBA JAM TRADING CARD HERO -->
-    <section class="arcade-hero" aria-label="Selected player trading card">
-      <article class="jam-card" id="heroCard" aria-live="polite">
-        <div class="jam-card__top">
-          <span class="jam-card__brand">ALCOTT WILDCATS</span>
-          <span class="jam-card__pose-pill" id="heroPoseBadge">SPINNING</span>
-        </div>
+    <!-- LEFT 50%: 3D FLIPPABLE NBA JAM BASKETBALL CARD -->
+    <section class="arcade-hero" aria-label="Selected player basketball card">
+      <div class="card-scene">
+        <div class="card-flipper" id="cardFlipper">
+          <!-- FRONT FACE -->
+          <article class="jam-card jam-card--front" id="heroCard" aria-live="polite">
+            <div class="jam-card__top">
+              <span class="jam-card__brand">ALCOTT WILDCATS</span>
+              <span class="jam-card__pose-pill" id="heroPoseBadge">CROSSOVER</span>
+            </div>
 
-        <div class="jam-card__stage">
-          <img
-            id="heroPoseImg"
-            class="jam-card__portrait"
-            src="assets/roster/pose-spin.webp"
-            alt="Alcott Wildcats pixel-art player action pose"
-            width="768"
-            height="1024"
-          >
-          <div class="jam-card__stage-shade" aria-hidden="true"></div>
-          <span class="jam-card__fire-tag" aria-hidden="true">ON FIRE!</span>
-          <div class="jam-card__number" id="heroNumber" aria-hidden="true"></div>
-        </div>
+            <div class="jam-card__stage" id="heroStage" title="Click card to flip">
+              <div class="jam-card__sprite-wrap" id="heroSpriteWrap">
+                <img
+                  id="heroPoseImg"
+                  class="jam-card__portrait"
+                  src="assets/roster/anim-dribble.gif"
+                  alt="Alcott Wildcats animated pixel-art player pose"
+                  width="448"
+                  height="756"
+                >
+                <span class="jersey-stamp jersey-stamp--front" id="heroJerseyStamp" aria-hidden="true">3</span>
+              </div>
+              <div class="jam-card__stage-shade" aria-hidden="true"></div>
+              <span class="jam-card__fire-tag" aria-hidden="true">ON FIRE!</span>
+              <span class="jam-card__tap-hint" aria-hidden="true">TAP TO FLIP ↻</span>
+              <div class="jam-card__number" id="heroNumber" aria-hidden="true"></div>
+            </div>
 
-        <div class="jam-card__nameplate">
-          <h2 class="jam-card__player-name" id="heroPlayerName">LOADING…</h2>
-          <span class="jam-card__team-sub">ALCOTT WILDCATS · 6TH GRADE</span>
-        </div>
+            <div class="jam-card__nameplate">
+              <h2 class="jam-card__player-name" id="heroPlayerName">LOADING…</h2>
+              <span class="jam-card__team-sub">ALCOTT WILDCATS · 6TH GRADE</span>
+            </div>
 
-        <div class="jam-card__controls">
-          <button type="button" class="arcade-btn arcade-btn--nav" id="btnPrevPlayer" aria-label="Previous player">
-            <span aria-hidden="true">◀</span>
-          </button>
-          <button type="button" class="arcade-btn arcade-btn--pose" id="btnSwitchPose">
-            <span>SWITCH POSE</span>
-            <span aria-hidden="true">🎲</span>
-          </button>
-          <button type="button" class="arcade-btn arcade-btn--nav" id="btnNextPlayer" aria-label="Next player">
-            <span aria-hidden="true">▶</span>
-          </button>
+            <div class="jam-card__controls">
+              <button type="button" class="arcade-btn arcade-btn--nav" id="btnPrevPlayer" aria-label="Previous player">
+                <span aria-hidden="true">◀</span>
+              </button>
+              <button type="button" class="arcade-btn arcade-btn--pose" id="btnSwitchPose">
+                <span>SWITCH POSE</span>
+                <span aria-hidden="true">🎲</span>
+              </button>
+              <button type="button" class="arcade-btn arcade-btn--flip" id="btnFlipFront">
+                <span>FLIP CARD</span>
+                <span aria-hidden="true">↻</span>
+              </button>
+              <button type="button" class="arcade-btn arcade-btn--nav" id="btnNextPlayer" aria-label="Next player">
+                <span aria-hidden="true">▶</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- BACK FACE (90s UPPER DECK / NBA JAM BASKETBALL CARD BACK) -->
+          <article class="jam-card jam-card--back" id="heroCardBack" aria-label="Basketball card back">
+            <img src="assets/wildcat-mascot.png" alt="" class="card-back__watermark" aria-hidden="true">
+
+            <header class="card-back__header">
+              <div class="card-back__edition">
+                <span class="card-back__eyebrow">2026–27 EDITION</span>
+                <span class="card-back__club">ALCOTT WILDCATS</span>
+              </div>
+              <div class="card-back__cardno">
+                <span class="card-back__cardno-label">CARD</span>
+                <div class="card-back__cardno-svg" id="backCardNumber" aria-hidden="true"></div>
+              </div>
+            </header>
+
+            <div class="card-back__body" id="heroBackBody" title="Click card to flip back">
+              <div class="back-headshot-frame">
+                <div class="back-headshot-wrap">
+                  <img
+                    id="backHeadshotImg"
+                    class="back-headshot-img"
+                    src="assets/roster/headshot-back.webp"
+                    alt="Alcott Wildcats pixel-art player headshot"
+                    width="640"
+                    height="640"
+                  >
+                  <span class="jersey-stamp jersey-stamp--back" id="backJerseyStamp" aria-hidden="true">3</span>
+                </div>
+              </div>
+
+              <div class="card-back__nameplate">
+                <h2 class="card-back__player-name" id="backPlayerName">LOADING…</h2>
+                <span class="card-back__series">OFFICIAL WILDCATS COLLECTOR CARD</span>
+              </div>
+
+              <dl class="card-back__details">
+                <div class="card-back__row">
+                  <dt>TEAM</dt>
+                  <dd>ALCOTT WILDCATS</dd>
+                </div>
+                <div class="card-back__row">
+                  <dt>DIVISION</dt>
+                  <dd>NBL · 6TH GRADE</dd>
+                </div>
+                <div class="card-back__row">
+                  <dt>HOME COURT</dt>
+                  <dd>ALCOTT GYM</dd>
+                </div>
+                <div class="card-back__row">
+                  <dt>SIGNATURE MOVE</dt>
+                  <dd id="backSignatureMove">CROSSOVER</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="card-back__controls">
+              <button type="button" class="arcade-btn arcade-btn--flip-back" id="btnFlipBack">
+                <span>FLIP TO FRONT</span>
+                <span aria-hidden="true">↻</span>
+              </button>
+            </div>
+          </article>
         </div>
-      </article>
+      </div>
     </section>
 
-    <!-- RIGHT: 11-PLAYER SELECT PLAYER ARCADE GRID -->
+    <!-- RIGHT 50%: SINGLE-COLUMN 11-PLAYER SELECT LIST -->
     <section class="arcade-select" aria-labelledby="selectPlayerTitle">
       <header class="arcade-select__header">
         <div class="arcade-select__title-wrap">
           <h1 id="selectPlayerTitle" class="arcade-select__title">SELECT <span>PLAYER</span></h1>
           <span class="arcade-select__count" id="rosterCount">11 WILDCATS</span>
         </div>
-        <span class="arcade-select__hint">TAP CARD OR ◀ ▶</span>
+        <span class="arcade-select__hint">TAP PLAYER · ◀ ▶ · F TO FLIP</span>
       </header>
 
-      <div class="roster-grid" id="rosterGrid" role="listbox" aria-label="Alcott Wildcats players"></div>
+      <div class="roster-list" id="rosterGrid" role="listbox" aria-label="Alcott Wildcats players"></div>
     </section>
   </main>
 

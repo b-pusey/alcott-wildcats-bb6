@@ -1,18 +1,39 @@
 // ============================================================================
-// ALCOTT WILDCATS — 16-BIT NBA JAM / BOUNCY HOOPS ARCADE ROSTER
+// ALCOTT WILDCATS — 16-BIT NBA JAM / TECMO BOWL ARCADE ROSTER
 // Zero youth PII: reads ONLY first, 1-letter lastInitial, and jersey number
 // from data/roster.json. No stats, no fluff.
 // ============================================================================
 
 const POSES = [
-  { id: "spin", label: "SPINNING", img: "assets/roster/pose-spin.webp" },
-  { id: "dribble", label: "CROSSOVER", img: "assets/roster/pose-dribble.webp" },
-  { id: "shoot", label: "JUMPER", img: "assets/roster/pose-shoot.webp" },
-  { id: "hold", label: "THUMBS UP", img: "assets/roster/pose-hold.webp" }
+  {
+    id: "dribble",
+    label: "CROSSOVER",
+    img: "assets/roster/anim-dribble.gif",
+    stampX: "51%",
+    stampY: "56.5%",
+    stampSize: "clamp(1.25rem, 1.9vw, 1.7rem)"
+  },
+  {
+    id: "spin",
+    label: "FINGER SPIN",
+    img: "assets/roster/anim-spin.gif",
+    stampX: "50%",
+    stampY: "53.5%",
+    stampSize: "clamp(1.25rem, 1.9vw, 1.7rem)"
+  },
+  {
+    id: "shoot",
+    label: "JUMPER",
+    img: "assets/roster/anim-shoot.gif",
+    stampX: "51%",
+    stampY: "49.5%",
+    stampSize: "clamp(1.15rem, 1.7vw, 1.55rem)"
+  }
 ];
 
 let players = [];
 let activeIndex = 0;
+let isFlipped = false;
 const playerPoseIndex = new Map();
 let svgUid = 0;
 
@@ -26,7 +47,6 @@ function renderArcadeNumberSVG(num, variant = "fire") {
   const gradId = `jamGrad_${variant}_${uid}`;
   const label = `#${num}`;
   const isFire = variant === "fire";
-  const isHero = isFire;
 
   const stops = isFire
     ? `
@@ -53,7 +73,6 @@ function renderArcadeNumberSVG(num, variant = "fire") {
           ${stops}
         </linearGradient>
       </defs>
-      <!-- Deep 3D pixel extrusion shadow -->
       <text
         x="90" y="78"
         text-anchor="middle"
@@ -61,11 +80,10 @@ function renderArcadeNumberSVG(num, variant = "fire") {
         font-size="${fontSize}"
         fill="#040915"
         stroke="#040915"
-        stroke-width="${isHero ? 15 : 13}"
+        stroke-width="${isFire ? 15 : 13}"
         stroke-linejoin="round"
         transform="translate(5, 7)"
       >${escapeHTML(label)}</text>
-      <!-- Mid bevel extrusion -->
       <text
         x="90" y="78"
         text-anchor="middle"
@@ -73,11 +91,10 @@ function renderArcadeNumberSVG(num, variant = "fire") {
         font-size="${fontSize}"
         fill="${extrudeColor}"
         stroke="${extrudeColor}"
-        stroke-width="${isHero ? 11 : 9}"
+        stroke-width="${isFire ? 11 : 9}"
         stroke-linejoin="round"
         transform="translate(2.5, 3.5)"
       >${escapeHTML(label)}</text>
-      <!-- Outer dark arcade pixel border -->
       <text
         x="90" y="78"
         text-anchor="middle"
@@ -85,10 +102,9 @@ function renderArcadeNumberSVG(num, variant = "fire") {
         font-size="${fontSize}"
         fill="none"
         stroke="#040915"
-        stroke-width="${isHero ? 11 : 9}"
+        stroke-width="${isFire ? 11 : 9}"
         stroke-linejoin="round"
       >${escapeHTML(label)}</text>
-      <!-- Bright beveled gradient face -->
       <text
         x="90" y="78"
         text-anchor="middle"
@@ -108,11 +124,13 @@ function getPoseForPlayer(player) {
   return POSES[idx % POSES.length];
 }
 
-function preloadPoses() {
+function preloadAssets() {
   POSES.forEach((pose) => {
     const img = new Image();
     img.src = pose.img;
   });
+  const headshot = new Image();
+  headshot.src = "assets/roster/headshot-back.webp";
 }
 
 function triggerPop(el, className) {
@@ -122,34 +140,66 @@ function triggerPop(el, className) {
   el.classList.add(className);
 }
 
+function setFlipped(nextFlipped) {
+  isFlipped = Boolean(nextFlipped);
+  const flipper = document.getElementById("cardFlipper");
+  if (flipper) {
+    flipper.classList.toggle("is-flipped", isFlipped);
+  }
+}
+
 function renderHero(animateCard = false, animatePose = false) {
   const player = players[activeIndex];
   if (!player) return;
 
   const pose = getPoseForPlayer(player);
   const displayName = publicName(player).toUpperCase();
+  const numStr = String(player.number);
 
-  const heroCard = document.getElementById("heroCard");
+  // Front face
+  const cardScene = document.querySelector(".card-scene");
+  const spriteWrap = document.getElementById("heroSpriteWrap");
   const heroImg = document.getElementById("heroPoseImg");
+  const heroStamp = document.getElementById("heroJerseyStamp");
   const heroPoseBadge = document.getElementById("heroPoseBadge");
   const heroNumber = document.getElementById("heroNumber");
   const heroPlayerName = document.getElementById("heroPlayerName");
 
   heroImg.src = pose.img;
-  heroImg.alt = `${publicName(player)} — ${pose.label} pixel-art pose`;
+  heroImg.alt = `${publicName(player)} — ${pose.label} animated pixel-art pose`;
   heroPoseBadge.textContent = pose.label;
   heroNumber.innerHTML = renderArcadeNumberSVG(player.number, "fire");
   heroPlayerName.textContent = displayName;
 
-  if (animateCard) triggerPop(heroCard, "is-popping");
-  if (animatePose) triggerPop(heroImg, "is-switching");
+  if (heroStamp) {
+    heroStamp.textContent = numStr;
+    heroStamp.style.setProperty("--stamp-x", pose.stampX);
+    heroStamp.style.setProperty("--stamp-y", pose.stampY);
+    heroStamp.style.setProperty("--stamp-size", pose.stampSize);
+  }
+
+  // Back face
+  const backCardNumber = document.getElementById("backCardNumber");
+  const backJerseyStamp = document.getElementById("backJerseyStamp");
+  const backPlayerName = document.getElementById("backPlayerName");
+  const backSignatureMove = document.getElementById("backSignatureMove");
+  const backHeadshotImg = document.getElementById("backHeadshotImg");
+
+  if (backCardNumber) backCardNumber.innerHTML = renderArcadeNumberSVG(player.number, "fire");
+  if (backJerseyStamp) backJerseyStamp.textContent = numStr;
+  if (backPlayerName) backPlayerName.textContent = displayName;
+  if (backSignatureMove) backSignatureMove.textContent = pose.label;
+  if (backHeadshotImg) backHeadshotImg.alt = `${publicName(player)} — Alcott Wildcats collector card headshot`;
+
+  if (animateCard && !isFlipped) triggerPop(cardScene, "is-popping");
+  if (animatePose) triggerPop(spriteWrap, "is-switching");
 }
 
-function renderGrid() {
-  const grid = document.getElementById("rosterGrid");
-  if (!grid) return;
+function renderList() {
+  const list = document.getElementById("rosterGrid");
+  if (!list) return;
 
-  const tilesMarkup = players
+  list.innerHTML = players
     .map((p, idx) => {
       const isSelected = idx === activeIndex;
       const pose = getPoseForPlayer(p);
@@ -166,30 +216,19 @@ function renderGrid() {
           <span class="player-tile__num" aria-hidden="true">
             ${renderArcadeNumberSVG(p.number, isSelected ? "fire" : "chrome")}
           </span>
-          <span class="player-tile__info">
-            <span class="player-tile__name">${escapeHTML(name)}</span>
-            <span class="player-tile__pose">${escapeHTML(pose.label)}</span>
-          </span>
+          <span class="player-tile__name">${escapeHTML(name)}</span>
+          <span class="player-tile__pose">${escapeHTML(pose.label)}</span>
         </button>
       `;
     })
     .join("");
-
-  const crestTile = `
-    <div class="roster-crest-tile" aria-hidden="true">
-      <img src="assets/wildcat-mascot.png" alt="" class="roster-crest-tile__img" width="48" height="48">
-      <span class="roster-crest-tile__label">ALCOTT<br>WILDCATS</span>
-    </div>
-  `;
-
-  grid.innerHTML = tilesMarkup + crestTile;
 }
 
 function selectPlayer(index) {
   if (!players.length) return;
   activeIndex = ((index % players.length) + players.length) % players.length;
   renderHero(true, false);
-  renderGrid();
+  renderList();
 }
 
 function cycleActivePose() {
@@ -198,16 +237,20 @@ function cycleActivePose() {
   const current = playerPoseIndex.get(player.id) ?? 0;
   playerPoseIndex.set(player.id, (current + 1) % POSES.length);
   renderHero(false, true);
-  renderGrid();
+  renderList();
 }
 
 function bindEvents() {
-  const grid = document.getElementById("rosterGrid");
+  const list = document.getElementById("rosterGrid");
   const btnPrev = document.getElementById("btnPrevPlayer");
   const btnNext = document.getElementById("btnNextPlayer");
   const btnPose = document.getElementById("btnSwitchPose");
+  const btnFlipFront = document.getElementById("btnFlipFront");
+  const btnFlipBack = document.getElementById("btnFlipBack");
+  const heroStage = document.getElementById("heroStage");
+  const heroBackBody = document.getElementById("heroBackBody");
 
-  grid?.addEventListener("click", (e) => {
+  list?.addEventListener("click", (e) => {
     const tile = e.target.closest(".player-tile");
     if (!tile) return;
     const idx = Number(tile.dataset.index);
@@ -220,23 +263,31 @@ function bindEvents() {
   btnNext?.addEventListener("click", () => selectPlayer(activeIndex + 1));
   btnPose?.addEventListener("click", () => cycleActivePose());
 
+  btnFlipFront?.addEventListener("click", () => setFlipped(true));
+  btnFlipBack?.addEventListener("click", () => setFlipped(false));
+  heroStage?.addEventListener("click", () => setFlipped(true));
+  heroBackBody?.addEventListener("click", () => setFlipped(false));
+
   document.addEventListener("keydown", (e) => {
     if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-    if (e.key === "ArrowLeft") {
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
       selectPlayer(activeIndex - 1);
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
       selectPlayer(activeIndex + 1);
     } else if (e.key === "r" || e.key === "R") {
       e.preventDefault();
       cycleActivePose();
+    } else if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      setFlipped(!isFlipped);
     }
   });
 }
 
 async function initRoster() {
-  preloadPoses();
+  preloadAssets();
   bindEvents();
 
   try {
@@ -251,7 +302,7 @@ async function initRoster() {
 
     activeIndex = 0;
     renderHero(false, false);
-    renderGrid();
+    renderList();
   } catch (err) {
     console.error("Failed to load roster:", err);
     const heroName = document.getElementById("heroPlayerName");
