@@ -12,10 +12,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const games = schedule.games
     .filter((g) => !g.canceled)
-    .sort((a, b) => new Date(a.start) - new Date(b.start));
+    .sort((a, b) => (a.isTbc || !a.start ? Infinity : new Date(a.start)) - (b.isTbc || !b.start ? Infinity : new Date(b.start)));
 
   const now = new Date();
-  const next = games.find((g) => new Date(g.end) > now) || games[0];
+  const next = games.find((g) => !g.isTbc && g.end && new Date(g.end) > now)
+    || games.find((g) => !g.isTbc && g.start)
+    || games[0];
   if (next) renderNextMatchup(next, standings.teams || {});
 
   const statsMeta = document.getElementById("dockStatsMeta");
@@ -34,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const leagueCount = games.filter((g) => !g.isScrimmage).length;
   const scrimmageCount = games.filter((g) => g.isScrimmage).length;
   const countLabel = scrimmageCount
-    ? `${leagueCount} Games · ${scrimmageCount} Scrimmage`
+    ? `${leagueCount} Games · ${scrimmageCount} Scrimmage${scrimmageCount === 1 ? "" : "s"}`
     : `${leagueCount} Games`;
   document.getElementById("dockScheduleMeta").textContent =
     `${countLabel} · Full List & Mascot Calendar`;

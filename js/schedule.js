@@ -298,12 +298,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.roster = roster.players || [];
   state.gameRsvp = rsvp.games || {};
   state.practiceRsvp = rsvp.practices || {};
+  const sortByStart = (a, b) =>
+    (a.isTbc || !a.start ? Infinity : new Date(a.start)) -
+    (b.isTbc || !b.start ? Infinity : new Date(b.start));
+
   state.games = schedule.games
     .filter((g) => !g.canceled)
     .map((g) => ({ ...g, eventType: "game" }))
-    .sort((a, b) => new Date(a.start) - new Date(b.start));
+    .sort(sortByStart);
   state.practices = buildSeasonPractices();
-  state.allEvents = [...state.games, ...state.practices].sort((a, b) => new Date(a.start) - new Date(b.start));
+  state.allEvents = [...state.games, ...state.practices].sort(sortByStart);
 
   document.getElementById("countGames").textContent = state.games.length;
   document.getElementById("countPractices").textContent = state.practices.length;
@@ -326,7 +330,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 function getNextUpcoming(list) {
   const now = new Date();
-  return list.find((ev) => new Date(ev.end) > now) || list[0];
+  return list.find((ev) => !ev.isTbc && ev.end && new Date(ev.end) > now)
+    || list.find((ev) => !ev.isTbc && ev.start)
+    || list[0];
 }
 
 function updateHeaderCount() {
@@ -348,12 +354,14 @@ function renderGamesPanel() {
   state.games.forEach((g) => {
     const opp = getOpponentMeta(g.opponent);
     const rec = teamRecord(opp.school);
+    const isTbc = Boolean(g.isTbc || !g.start);
     const isNext = nextGame && g.id === nextGame.id;
-    const isPast = new Date(g.end) < new Date();
+    const isPast = !isTbc && g.end && new Date(g.end) < new Date();
     const isSelected = state.filter === "game" && state.selectedGameId === g.id;
     const href = `game.html?id=${g.id}`;
-    const dayStr = fmtDate(g.start, { weekday: "short" }).toUpperCase();
-    const mdStr = fmtDate(g.start, { month: "short", day: "2-digit" }).toUpperCase();
+    const dayStr = isTbc ? "DATE" : fmtDate(g.start, { weekday: "short" }).toUpperCase();
+    const mdStr = isTbc ? (g.dateLabel || "TBC") : fmtDate(g.start, { month: "short", day: "2-digit" }).toUpperCase();
+    const timeStr = isTbc ? (g.timeLabel || "TBC") : fmtTime(g.start);
 
     const row = document.createElement("div");
     row.className = `game-item ${isNext ? "is-next" : ""} ${isPast ? "is-past" : ""} ${isSelected ? "is-selected" : ""}`;
@@ -375,7 +383,7 @@ function renderGamesPanel() {
         <span class="gi-mascot-name">${escapeHTML(opp.mascot)}</span>
         ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
       </div>
-      <span class="gi-time">${fmtTime(g.start)}</span>
+      <span class="gi-time">${escapeHTML(timeStr)}</span>
       <a class="gi-loc" href="${g.mapsUrl}" target="_blank" rel="noopener">${escapeHTML(g.location)} ↗</a>
       <span class="gi-chev" aria-hidden="true">›</span>`;
 
@@ -426,13 +434,14 @@ function renderGameDetailPanel() {
   const rec = teamRecord(opp.school);
   const now = new Date();
   const nextGame = getNextUpcoming(state.games);
+  const isTbc = Boolean(g.isTbc || !g.start);
   const isNext = nextGame && g.id === nextGame.id;
-  const isPast = new Date(g.end) < now;
+  const isPast = !isTbc && g.end && new Date(g.end) < now;
 
-  const dateLong = fmtDate(g.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
-  const timeText = fmtTime(g.start);
-  const arriveText = g.arrival ? `Arrive ${fmtTime(g.arrival)}` : "";
-  const countdown = isPast ? "COMPLETED" : formatCountdown(g.start);
+  const dateLong = isTbc ? (g.dateLabel || "TBC") : fmtDate(g.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+  const timeText = isTbc ? (g.timeLabel || "TBC") : fmtTime(g.start);
+  const arriveText = !isTbc && g.arrival ? `Arrive ${fmtTime(g.arrival)}` : "";
+  const countdown = isTbc ? "DATE & TIME TBC" : isPast ? "COMPLETED" : formatCountdown(g.start);
   const statusPill = g.isScrimmage
     ? "SCRIMMAGE"
     : isNext
@@ -689,6 +698,7 @@ function renderCalendar() {
 
   CALENDAR_MONTHS.forEach((m, idx) => {
     const monthGames = state.games.filter((g) => {
+      if (g.isTbc || !g.start) return false;
       const k = getChicagoDateKey(g.start);
       return k.startsWith(`${m.year}-${String(m.month + 1).padStart(2, "0")}`);
     }).length;
@@ -713,6 +723,7 @@ function renderCalendar() {
 
   const eventsByDate = new Map();
   state.allEvents.forEach((ev) => {
+    if (ev.isTbc || !ev.start) return;
     if (state.filter !== "all" && ev.eventType !== state.filter) return;
     const key = getChicagoDateKey(ev.start);
     if (!eventsByDate.has(key)) eventsByDate.set(key, []);
