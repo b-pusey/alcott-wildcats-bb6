@@ -1,18 +1,27 @@
 /* ============================================================================
-   ALCOTT WILDCATS — 16-BIT NBA JAM / TECMO BOWL ARCADE ROSTER
-   50/50 Split · Looping Action GIFs · On-Jersey Numbers · 3D Flip Card
+   ALCOTT WILDCATS — 1993 NBA JAM HOLOGRAPHIC TRADING CARD ROSTER
+   Topps Chrome / Skybox 3D Foil Card + Hustle Diagonal Pro Roster Grid
    ============================================================================ */
+
+@property --glare-size {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 54%;
+}
+
+@property --holo-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 118deg;
+}
 
 @layer components {
   :root {
-    --font-pixel: "Press Start 2P", ui-monospace, monospace;
     --font-arcade: "Bungee", "Oswald", system-ui, sans-serif;
-    --jam-gold: #fbbf24;
-    --jam-orange: #f97316;
-    --jam-cyan: #38bdf8;
-    --jam-ice: #bae6fd;
-    --jam-ink: #040915;
-    --jam-royal: #0c3b8a;
+    --foil-border: #38bdf8;
+    --foil-glow: rgba(56, 189, 248, 0.42);
+    --foil-accent: #7dd3fc;
+    --card-ink: #030814;
   }
 
   .roster-body {
@@ -23,7 +32,7 @@
     flex-direction: column;
   }
 
-  @media (max-width: 860px), (max-height: 680px) {
+  @media (max-width: 960px), (max-height: 720px) {
     .roster-body {
       block-size: auto;
       min-block-size: 100dvh;
@@ -32,75 +41,142 @@
     }
   }
 
-  /* ---------- FULL-BLEED PIXEL ARENA BACKDROP + CRT SCANLINES ---------- */
+  /* ---------- PRO-ARENA MIDNIGHT BACKDROP ---------- */
   .roster-backdrop {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     overflow: clip;
+    background:
+      radial-gradient(ellipse at 24% 38%, rgba(0, 83, 159, 0.34) 0%, transparent 56%),
+      radial-gradient(ellipse at 78% 68%, rgba(29, 116, 245, 0.18) 0%, transparent 52%),
+      linear-gradient(170deg, #07142e 0%, #030917 55%, #02050d 100%);
   }
 
-  .roster-backdrop__art {
+  .roster-backdrop__beams {
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(
+        from 205deg at 22% 0%,
+        transparent 0deg,
+        rgba(56, 189, 248, 0.08) 14deg,
+        transparent 28deg,
+        transparent 52deg,
+        rgba(251, 191, 36, 0.05) 64deg,
+        transparent 78deg
+      );
+  }
+
+  .roster-backdrop__grid {
     position: absolute;
     inset: 0;
-    background: url("../assets/roster/arena-pixel-bg.webp") center / cover no-repeat;
-    transform: scale(1.02);
-    filter: saturate(1.12) contrast(1.06);
+    opacity: 0.07;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.5) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 82%);
   }
 
   .roster-backdrop__vignette {
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(ellipse at 26% 50%, rgba(251, 191, 36, 0.14) 0%, transparent 48%),
-      radial-gradient(ellipse at 76% 46%, rgba(56, 189, 248, 0.16) 0%, transparent 54%),
-      linear-gradient(180deg, rgba(3, 8, 22, 0.72) 0%, rgba(5, 13, 34, 0.64) 48%, rgba(2, 6, 18, 0.88) 100%);
+    background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(2, 5, 13, 0.72) 100%);
   }
 
-  .roster-backdrop__scanlines {
-    position: absolute;
-    inset: 0;
-    opacity: 0.16;
-    background-image: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.55) 0px,
-      rgba(0, 0, 0, 0.55) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-    animation: scanlineShimmer 9s linear infinite;
-  }
-
-  /* ---------- MAIN 50% / 50% SPLIT ARCADE DECK ---------- */
+  /* ---------- MAIN 2-COLUMN LAYOUT (~46% LEFT CARD / ~54% RIGHT GRID) ---------- */
   .roster-main {
     flex: 1;
     min-block-size: 0;
     inline-size: 100%;
     max-inline-size: 1380px;
     margin-inline: auto;
-    padding: clamp(0.65rem, 1.5dvh, 1.15rem) clamp(0.9rem, 2.2vw, 1.85rem) clamp(0.75rem, 1.7dvh, 1.25rem);
+    padding: clamp(0.6rem, 1.4dvh, 1.1rem) clamp(0.9rem, 2.2vw, 1.85rem) clamp(0.75rem, 1.6dvh, 1.2rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(1rem, 2.2vw, 2rem);
+    grid-template-columns: minmax(380px, 46%) minmax(0, 54%);
+    gap: clamp(1rem, 2vw, 1.85rem);
     align-items: stretch;
   }
 
-  /* ---------- LEFT 50%: 3D FLIP-OVER BASKETBALL CARD ---------- */
-  .arcade-hero {
+  /* ==========================================================================
+     LEFT COLUMN: 3D HOLOGRAPHIC COLLECTIBLE TRADING CARD + DOCK
+     ========================================================================== */
+  .card-column {
     min-block-size: 0;
     min-inline-size: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(0.55rem, 1.2dvh, 0.8rem);
+    justify-items: center;
+    align-items: center;
+  }
+
+  .card-stage {
+    --mx: 50%;
+    --my: 50%;
+    --rx: 0deg;
+    --ry: 0deg;
+    --glare-size: 52%;
+    --holo-angle: 118deg;
+    --holo-opacity: 0.16;
+
+    position: relative;
+    block-size: 100%;
+    max-block-size: 620px;
+    aspect-ratio: 3 / 4.25;
+    max-inline-size: 100%;
+    perspective: 1400px;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     justify-content: center;
   }
 
-  .card-scene {
+  .card-stage.is-hovering {
+    --glare-size: 66%;
+    --holo-opacity: 0.42;
+  }
+
+  /* Collector Foil Finishes */
+  .card-stage[data-foil="prism"] {
+    --foil-border: #38bdf8;
+    --foil-glow: rgba(56, 189, 248, 0.44);
+    --foil-accent: #bae6fd;
+  }
+
+  .card-stage[data-foil="gold"] {
+    --foil-border: #fbbf24;
+    --foil-glow: rgba(251, 191, 36, 0.5);
+    --foil-accent: #fef08a;
+  }
+
+  .card-stage[data-foil="fire"] {
+    --foil-border: #f97316;
+    --foil-glow: rgba(249, 115, 22, 0.58);
+    --foil-accent: #fed7aa;
+  }
+
+  .card-tilt {
     inline-size: 100%;
-    max-inline-size: 468px;
     block-size: 100%;
-    min-block-size: 0;
-    perspective: 1400px;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.22s ease-out;
+    will-change: transform;
+  }
+
+  .card-stage.is-hovering .card-tilt {
+    transition: transform 0.06s linear;
+  }
+
+  .card-stage.is-dealing .card-tilt {
+    animation: cardDeal 0.34s cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+
+  .card-stage.is-roulette .card-tilt {
+    animation: cardRouletteTick 0.11s ease-in-out;
   }
 
   .card-flipper {
@@ -108,238 +184,241 @@
     inline-size: 100%;
     block-size: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Fallback ease-out before spring linear() per Modern Web Guidance */
+    transition: transform 0.62s ease-out;
+    transition: transform 0.62s linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+    );
   }
 
   .card-flipper.is-flipped {
     transform: rotateY(180deg);
   }
 
-  /* Strict 3D backface hit-testing so hidden face never intercepts clicks */
-  .card-flipper:not(.is-flipped) .jam-card--front {
+  /* CRITICAL 3D BACKFACE HIT-TESTING GATE */
+  .card-flipper:not(.is-flipped) .card-face--front {
     pointer-events: auto;
     z-index: 2;
   }
 
-  .card-flipper:not(.is-flipped) .jam-card--back {
+  .card-flipper:not(.is-flipped) .card-face--back {
     pointer-events: none;
     z-index: 1;
   }
 
-  .card-flipper.is-flipped .jam-card--front {
+  .card-flipper.is-flipped .card-face--front {
     pointer-events: none;
     z-index: 1;
   }
 
-  .card-flipper.is-flipped .jam-card--back {
+  .card-flipper.is-flipped .card-face--back {
     pointer-events: auto;
     z-index: 2;
   }
 
-  .jam-card {
+  /* Shared Card Face Chrome Frame */
+  .card-face {
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    display: flex;
-    flex-direction: column;
-    border-radius: 1.15rem;
-    padding: 0.65rem;
-    background:
-      linear-gradient(160deg, rgba(16, 39, 86, 0.95) 0%, rgba(6, 15, 38, 0.98) 58%, rgba(12, 22, 52, 0.99) 100%);
-    border: 3px solid var(--jam-gold);
-    box-shadow:
-      0 0 0 2px var(--jam-ink),
-      0 0 0 5px rgba(56, 189, 248, 0.65),
-      0 0 38px rgba(249, 115, 22, 0.36),
-      0 22px 44px -16px rgba(0, 0, 0, 0.9);
+    border-radius: 1.05rem;
     overflow: hidden;
-    animation: fireAura 3.4s ease-in-out infinite alternate;
+    background: #061026;
+    border: 2.5px solid var(--foil-border);
+    box-shadow:
+      0 0 0 2px var(--card-ink),
+      0 0 0 4px rgba(255, 255, 255, 0.12),
+      0 0 36px -6px var(--foil-glow),
+      0 26px 48px -18px rgba(0, 0, 0, 0.92);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .jam-card::before {
-    content: "";
+  /* Holographic Refractor & Glare Overlays (strictly pointer-events: none) */
+  .card-holo,
+  .card-glare {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    border-radius: inherit;
+    z-index: 6;
+  }
+
+  .card-holo {
+    opacity: var(--holo-opacity);
+    mix-blend-mode: color-dodge;
+    transition: opacity 0.28s ease;
     background:
-      linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, transparent 28%, transparent 72%, rgba(56, 189, 248, 0.1) 100%);
+      repeating-linear-gradient(
+        var(--holo-angle),
+        rgba(56, 189, 248, 0.45) 0%,
+        rgba(129, 140, 248, 0.35) 14%,
+        rgba(244, 114, 182, 0.3) 26%,
+        rgba(251, 191, 36, 0.38) 40%,
+        rgba(52, 211, 153, 0.35) 54%,
+        rgba(56, 189, 248, 0.45) 68%
+      );
+    background-size: 220% 220%;
+    background-position: var(--mx) var(--my);
+    mask-image: radial-gradient(circle at var(--mx) var(--my), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 48%, rgba(0, 0, 0, 0.12) 100%);
+    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 48%, rgba(0, 0, 0, 0.12) 100%);
   }
 
-  .jam-card--back {
-    transform: rotateY(180deg);
+  .card-stage[data-foil="gold"] .card-holo {
     background:
-      radial-gradient(circle at 50% 22%, rgba(29, 116, 245, 0.25) 0%, transparent 56%),
-      linear-gradient(175deg, #0d214a 0%, #07122b 58%, #040a1a 100%);
-    border-color: var(--jam-cyan);
-    box-shadow:
-      0 0 0 2px var(--jam-ink),
-      0 0 0 5px rgba(251, 191, 36, 0.7),
-      0 0 38px rgba(56, 189, 248, 0.34),
-      0 22px 44px -16px rgba(0, 0, 0, 0.9);
+      repeating-linear-gradient(
+        var(--holo-angle),
+        rgba(254, 240, 138, 0.6) 0%,
+        rgba(251, 191, 36, 0.45) 18%,
+        rgba(217, 119, 6, 0.35) 36%,
+        rgba(255, 255, 255, 0.52) 52%,
+        rgba(251, 191, 36, 0.48) 70%
+      );
+    background-size: 220% 220%;
+    background-position: var(--mx) var(--my);
   }
 
-  .card-scene.is-popping .jam-card--front {
-    animation: jamCardPop 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), fireAura 3.4s ease-in-out infinite alternate;
+  .card-stage[data-foil="fire"] .card-holo {
+    opacity: calc(var(--holo-opacity) + 0.1);
+    background:
+      repeating-linear-gradient(
+        var(--holo-angle),
+        rgba(254, 215, 170, 0.62) 0%,
+        rgba(249, 115, 22, 0.56) 20%,
+        rgba(220, 38, 38, 0.48) 40%,
+        rgba(251, 191, 36, 0.6) 58%,
+        rgba(249, 115, 22, 0.52) 76%
+      );
+    background-size: 220% 220%;
+    background-position: var(--mx) var(--my);
   }
 
-  /* ---------- CARD FRONT ---------- */
-  .jam-card__top {
+  .card-holo--back {
+    opacity: calc(var(--holo-opacity) * 0.55);
+  }
+
+  .card-glare {
+    background: radial-gradient(
+      circle var(--glare-size) at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.08) 38%,
+      transparent 72%
+    );
+    mix-blend-mode: overlay;
+    transition: --glare-size 0.25s ease;
+  }
+
+  /* ---------- FRONT FACE ---------- */
+  .card-face--front {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.18rem 0.3rem 0.45rem;
-    position: relative;
-    z-index: 2;
+    flex-direction: column;
   }
 
-  .jam-card__brand {
-    font-family: var(--font-pixel);
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-    color: var(--jam-ice);
-    text-shadow: 2px 2px 0 var(--jam-ink);
-  }
-
-  .jam-card__pose-pill {
-    font-family: var(--font-pixel);
-    font-size: 0.54rem;
-    letter-spacing: 0.06em;
-    color: var(--jam-ink);
-    background: linear-gradient(180deg, #fde68a 0%, var(--jam-gold) 55%, var(--jam-orange) 100%);
-    padding: 0.3rem 0.56rem;
-    border-radius: 0.35rem;
-    border: 2px solid var(--jam-ink);
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
-    white-space: nowrap;
-  }
-
-  /* Animated GIF Stage + Pixel-Locked Sprite Wrapper */
-  .jam-card__stage {
-    position: relative;
-    flex: 1;
-    min-block-size: 0;
-    border-radius: 0.78rem;
-    overflow: hidden;
+  .card-front__media {
+    position: absolute;
+    inset: 0;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0b1938 68%, #040915 100%);
-    border: 2px solid rgba(56, 189, 248, 0.65);
-    box-shadow:
-      inset 0 0 0 2px rgba(4, 9, 21, 0.85),
-      inset 0 -30px 45px rgba(4, 9, 21, 0.72);
+    z-index: 1;
   }
 
-  /* Locked to exact 448x756 sprite aspect ratio so on-jersey number never drifts */
-  .jam-card__sprite-wrap {
-    position: relative;
-    inline-size: 100%;
-    aspect-ratio: 448 / 756;
-    flex-shrink: 0;
-    transform: translateY(-2%);
-  }
-
-  .jam-card__portrait {
+  .card-front__img {
     inline-size: 100%;
     block-size: 100%;
-    object-fit: fill;
+    object-fit: cover;
+    object-position: center 22%;
     display: block;
     user-select: none;
   }
 
-  .jam-card__sprite-wrap.is-switching {
-    animation: poseSwapPop 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
-  }
-
-  /* ON-JERSEY PRINTED NUMBER (Front GIF & Back Headshot) */
-  .jersey-stamp {
-    position: absolute;
-    left: var(--stamp-x, 50%);
-    top: var(--stamp-y, 56%);
-    transform: translate(-50%, -50%);
-    font-family: var(--font-arcade);
-    font-size: var(--stamp-size, clamp(1.35rem, 2.2vw, 1.95rem));
-    line-height: 1;
-    letter-spacing: 0.02em;
-    color: #ffffff;
-    -webkit-text-stroke: 2px #07225c;
-    paint-order: stroke fill;
-    text-shadow:
-      1px 1px 0 #041338,
-      -1px -1px 0 #041338,
-      1px -1px 0 #041338,
-      -1px 1px 0 #041338,
-      0 2px 3px rgba(4, 9, 21, 0.85);
-    pointer-events: none;
-    user-select: none;
-    z-index: 2;
-  }
-
-  .jersey-stamp--back {
-    left: 50%;
-    top: 88.5%;
-    font-size: clamp(1.4rem, 2.1vw, 1.95rem);
-    -webkit-text-stroke: 2.5px #07225c;
-  }
-
-  .jam-card__stage-shade {
+  .card-front__vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(4, 9, 21, 0.16) 0%, transparent 22%, transparent 66%, rgba(4, 9, 21, 0.86) 100%);
+      linear-gradient(180deg, rgba(3, 8, 20, 0.62) 0%, transparent 18%, transparent 62%, rgba(3, 8, 20, 0.92) 100%);
+  }
+
+  /* Top Metallic Card Trim */
+  .card-front__trim {
+    position: relative;
     z-index: 3;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.72rem;
+    background: linear-gradient(180deg, rgba(4, 11, 28, 0.88) 0%, rgba(4, 11, 28, 0.35) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
 
-  .jam-card__fire-tag {
-    position: absolute;
-    inset-block-start: 0.55rem;
-    inset-inline-start: 0.55rem;
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    letter-spacing: 0.05em;
-    color: #fff7ed;
-    background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);
-    padding: 0.26rem 0.5rem;
-    border-radius: 0.3rem;
-    border: 2px solid var(--jam-ink);
-    box-shadow:
-      2px 2px 0 var(--jam-ink),
-      0 0 14px rgba(249, 115, 22, 0.75);
-    z-index: 4;
+  .card-front__club {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
   }
 
-  .jam-card__tap-hint {
-    position: absolute;
-    inset-block-start: 0.55rem;
-    inset-inline-end: 0.55rem;
+  .card-front__crest {
+    inline-size: 24px;
+    block-size: 24px;
+    object-fit: contain;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    border-radius: 50%;
+    padding: 2px;
+    border: 1.5px solid var(--foil-border);
+    filter: brightness(1.15);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  }
+
+  .card-front__edition {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.66rem;
     font-weight: 800;
     letter-spacing: 0.08em;
-    color: var(--jam-ice);
-    background: rgba(4, 9, 21, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.48);
-    padding: 0.2rem 0.48rem;
-    border-radius: 0.35rem;
-    z-index: 4;
+    color: var(--foil-accent);
+    background: rgba(3, 8, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 0.18rem 0.46rem;
+    border-radius: 0.3rem;
   }
 
-  /* Massive 3D Beveled NBA Jam Corner Jersey Number Badge */
-  .jam-card__number {
-    position: absolute;
-    inset-block-end: 0.22rem;
-    inset-inline-start: 0.4rem;
-    inline-size: clamp(128px, 13vw, 170px);
-    block-size: clamp(76px, 9.5dvh, 98px);
-    z-index: 4;
+  /* Sleek Diagonal-Cut Bottom Nameplate (Hustle Academy Slash) */
+  .card-front__plate {
+    position: relative;
+    z-index: 3;
+    margin-block-start: auto;
     pointer-events: none;
-    filter:
-      drop-shadow(0 5px 0 rgba(4, 9, 21, 0.95))
-      drop-shadow(0 0 18px rgba(249, 115, 22, 0.65));
+    padding-block-start: 1.55rem;
+    background: linear-gradient(95deg, var(--foil-border) 0%, #ffffff 32%, var(--foil-border) 68%, #00539f 100%);
+    clip-path: polygon(0 24%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .card-front__plate-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 0.85rem 0.75rem;
+    background: linear-gradient(155deg, rgba(9, 23, 54, 0.97) 0%, rgba(3, 8, 20, 0.99) 100%);
+    clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .card-front__num {
+    inline-size: clamp(78px, 6.8vw, 96px);
+    block-size: clamp(50px, 4.8vw, 62px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 0 rgba(2, 6, 16, 0.95));
   }
 
   .jam-num-svg {
@@ -348,194 +427,123 @@
     overflow: visible;
   }
 
-  /* Bold Pixel Nameplate */
-  .jam-card__nameplate {
-    margin-block-start: 0.52rem;
-    padding: 0.48rem 0.7rem;
-    border-radius: 0.65rem;
-    background: linear-gradient(180deg, rgba(14, 36, 77, 0.92) 0%, rgba(4, 11, 28, 0.96) 100%);
-    border: 2px solid rgba(56, 189, 248, 0.48);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    text-align: center;
-    position: relative;
-    z-index: 2;
+  .card-front__identity {
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
   }
 
-  .jam-card__player-name {
-    font-family: var(--font-pixel);
-    font-size: clamp(0.92rem, 1.3vw, 1.18rem);
-    line-height: 1.35;
+  .card-front__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.38rem, 1.85vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1;
     letter-spacing: 0.04em;
     color: #ffffff;
-    text-shadow:
-      0 3px 0 var(--jam-ink),
-      0 0 16px rgba(56, 189, 248, 0.45);
-    text-transform: uppercase;
-  }
-
-  .jam-card__team-sub {
-    display: block;
-    margin-block-start: 0.18rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    color: var(--jam-gold);
-    text-transform: uppercase;
-  }
-
-  /* Front Arcade Controls: Prev | Switch Pose | Flip Card | Next */
-  .jam-card__controls {
-    margin-block-start: 0.52rem;
-    display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
-    gap: 0.42rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  .arcade-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-block-size: 2.6rem;
-    padding-inline: 0.45rem;
-    border-radius: 0.58rem;
-    border: 2px solid var(--jam-ink);
-    font-family: var(--font-pixel);
-    text-transform: uppercase;
-    transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
-    user-select: none;
+    text-shadow: 0 2px 0 rgba(2, 6, 16, 0.95);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .arcade-btn--pose {
-    font-size: 0.54rem;
-    letter-spacing: 0.03em;
-    color: var(--jam-ink);
-    background: linear-gradient(180deg, #fef08a 0%, #fbbf24 52%, #f97316 100%);
-    box-shadow:
-      0 4px 0 #7c2d12,
-      0 6px 14px rgba(0, 0, 0, 0.55),
-      inset 0 2px 0 rgba(255, 255, 255, 0.65);
+  .card-front__sub {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--foil-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .arcade-btn--pose:hover,
-  .arcade-btn--flip:hover,
-  .arcade-btn--flip-back:hover,
-  .arcade-btn--nav:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-  }
-
-  .arcade-btn--pose:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #7c2d12;
-  }
-
-  .arcade-btn--flip,
-  .arcade-btn--flip-back {
-    font-size: 0.54rem;
-    letter-spacing: 0.03em;
-    color: var(--jam-ink);
-    background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 56%, #0284c7 100%);
-    box-shadow:
-      0 4px 0 #082f49,
-      0 6px 14px rgba(0, 0, 0, 0.5),
-      inset 0 2px 0 rgba(255, 255, 255, 0.65);
-  }
-
-  .arcade-btn--flip:active,
-  .arcade-btn--flip-back:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #082f49;
-  }
-
-  .arcade-btn--flip-back {
-    inline-size: 100%;
+  .card-front__flip-tag {
+    align-self: flex-end;
+    font-family: var(--font-mono);
     font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 0.18rem 0.42rem;
+    border-radius: 0.3rem;
   }
 
-  .arcade-btn--nav {
-    font-size: 0.8rem;
-    color: #ffffff;
-    background: linear-gradient(180deg, #1d74f5 0%, #00539f 65%, #0e244d 100%);
-    box-shadow:
-      0 4px 0 #040915,
-      inset 0 2px 0 rgba(186, 230, 253, 0.4);
-  }
-
-  .arcade-btn--nav:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #040915;
-  }
-
-  /* ---------- CARD BACK (90s UPPER DECK / NBA JAM COLLECTOR BACK) ---------- */
-  .card-back__watermark {
-    position: absolute;
-    inset-inline-end: -28px;
-    inset-block-end: 42px;
-    inline-size: 185px;
-    block-size: 185px;
-    object-fit: contain;
-    opacity: 0.08;
-    pointer-events: none;
-    user-select: none;
+  /* ---------- BACK FACE: 90s TOPPS CHROME / UPPER DECK COLLECTOR BACK ---------- */
+  .card-face--back {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+      linear-gradient(168deg, #0e234e 0%, #07122b 52%, #030816 100%);
   }
 
   .card-back__header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.45rem 0.65rem;
-    border-radius: 0.65rem;
-    background: linear-gradient(90deg, rgba(0, 83, 159, 0.85) 0%, rgba(14, 36, 77, 0.92) 100%);
-    border: 2px solid rgba(251, 191, 36, 0.65);
+    gap: 0.62rem;
+    padding: 0.62rem 0.78rem;
+    background: linear-gradient(95deg, rgba(0, 83, 159, 0.9) 0%, rgba(11, 25, 56, 0.96) 100%);
+    border-bottom: 2px solid var(--foil-border);
     position: relative;
-    z-index: 2;
+    z-index: 3;
   }
 
-  .card-back__edition {
+  .card-back__badge {
+    font-family: var(--font-arcade);
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--card-ink);
+    background: linear-gradient(180deg, #ffffff 0%, var(--foil-accent) 45%, var(--foil-border) 100%);
+    padding: 0.36rem 0.56rem;
+    border-radius: 0.4rem;
+    border: 1.5px solid var(--card-ink);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+    flex-shrink: 0;
+  }
+
+  .card-back__title-block {
+    min-inline-size: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.16rem;
+    gap: 0.1rem;
   }
 
-  .card-back__eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    color: var(--jam-gold);
+  .card-back__name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .card-back__club {
-    font-family: var(--font-pixel);
-    font-size: 0.64rem;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-    text-shadow: 2px 2px 0 var(--jam-ink);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--foil-accent);
   }
 
-  .card-back__cardno {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .card-back__cardno-label {
-    font-family: var(--font-pixel);
-    font-size: 0.48rem;
-    color: var(--jam-ice);
-    letter-spacing: 0.06em;
-  }
-
-  .card-back__cardno-svg {
-    inline-size: 74px;
-    block-size: 44px;
-    filter: drop-shadow(0 2px 0 rgba(4, 9, 21, 0.9));
+  .card-back__crest {
+    inline-size: 34px;
+    block-size: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 100%);
+    border-radius: 50%;
+    padding: 2px;
+    border: 1.5px solid var(--foil-border);
+    filter: brightness(1.12);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
   }
 
   .card-back__body {
@@ -543,456 +551,774 @@
     min-block-size: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-    gap: 0.55rem;
-    padding: 0.65rem 0.35rem 0.45rem;
+    justify-content: space-between;
+    gap: 0.52rem;
+    padding: 0.65rem 0.72rem;
     cursor: pointer;
     position: relative;
-    z-index: 2;
+    z-index: 3;
   }
 
-  .back-headshot-frame {
-    inline-size: min(230px, 56%);
-    padding: 0.32rem;
-    border-radius: 0.85rem;
-    background: linear-gradient(145deg, var(--jam-gold) 0%, var(--jam-orange) 45%, var(--jam-cyan) 100%);
-    box-shadow:
-      0 0 0 2px var(--jam-ink),
-      0 14px 28px -10px rgba(0, 0, 0, 0.85);
+  .card-back__upper {
+    display: grid;
+    grid-template-columns: 44% minmax(0, 1fr);
+    gap: 0.72rem;
+    align-items: stretch;
   }
 
-  .back-headshot-wrap {
-    position: relative;
-    inline-size: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 0.6rem;
-    overflow: hidden;
-    border: 2px solid var(--jam-ink);
-    background: #0c3b8a;
+  .card-back__portrait-frame {
+    border-radius: 0.65rem;
+    padding: 0.2rem;
+    background: linear-gradient(145deg, var(--foil-border) 0%, rgba(255, 255, 255, 0.6) 45%, #00539f 100%);
+    box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.85);
+    display: flex;
   }
 
-  .back-headshot-img {
+  .card-back__portrait {
     inline-size: 100%;
     block-size: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
-    display: block;
+    border-radius: 0.48rem;
+    border: 1.5px solid var(--card-ink);
+    background: #061026;
   }
 
-  .card-back__nameplate {
-    inline-size: 100%;
-    text-align: center;
-    padding: 0.45rem 0.7rem;
+  .card-back__vitals-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.48rem 0.58rem;
     border-radius: 0.6rem;
-    background: rgba(4, 11, 28, 0.86);
-    border: 2px solid rgba(251, 191, 36, 0.52);
+    background: rgba(3, 8, 20, 0.74);
+    border: 1px solid rgba(148, 163, 184, 0.22);
   }
 
-  .card-back__player-name {
-    font-family: var(--font-pixel);
-    font-size: clamp(0.92rem, 1.3vw, 1.18rem);
-    line-height: 1.35;
-    color: #fef08a;
-    text-shadow: 0 3px 0 var(--jam-ink);
-    text-transform: uppercase;
-  }
-
-  .card-back__series {
-    display: block;
-    margin-block-start: 0.18rem;
+  .card-back__section-label {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 800;
     letter-spacing: 0.14em;
-    color: var(--jam-cyan);
+    color: var(--foil-accent);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    padding-bottom: 0.22rem;
   }
 
-  .card-back__details {
-    inline-size: 100%;
+  .card-back__vitals {
     display: grid;
-    gap: 0.38rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 0.68rem;
-    background: rgba(4, 11, 28, 0.76);
-    border: 1px solid rgba(56, 189, 248, 0.36);
+    gap: 0.22rem;
   }
 
-  .card-back__row {
+  .vital-row {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding-block: 0.2rem;
-    border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+    gap: 0.4rem;
+    font-size: 0.74rem;
   }
 
-  .card-back__row:last-child {
-    border-bottom: none;
-  }
-
-  .card-back__row dt {
+  .vital-row dt {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-  }
-
-  .card-back__row dd {
-    font-family: var(--font-display);
-    font-size: 0.92rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: #ffffff;
-    text-align: right;
-  }
-
-  .card-back__controls {
-    margin-block-start: 0.45rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  /* ---------- RIGHT 50%: SINGLE-COLUMN 11-PLAYER LIST ---------- */
-  .arcade-select {
-    min-block-size: 0;
-    min-inline-size: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: clamp(0.55rem, 1.2dvh, 0.85rem);
-  }
-
-  .arcade-select__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.58rem 1rem;
-    border-radius: 0.85rem;
-    background: rgba(6, 16, 40, 0.86);
-    backdrop-filter: blur(10px);
-    border: 2px solid rgba(56, 189, 248, 0.45);
-    box-shadow:
-      0 4px 0 rgba(4, 9, 21, 0.85),
-      0 12px 28px -12px rgba(0, 0, 0, 0.8);
-  }
-
-  .arcade-select__title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    flex-wrap: wrap;
-  }
-
-  .arcade-select__title {
-    font-family: var(--font-pixel);
-    font-size: clamp(0.8rem, 1.2vw, 1.04rem);
-    line-height: 1.3;
-    letter-spacing: 0.05em;
-    color: #ffffff;
-    text-shadow: 3px 3px 0 var(--jam-ink);
-  }
-
-  .arcade-select__title span {
-    color: var(--jam-gold);
-  }
-
-  .arcade-select__count {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--jam-cyan);
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    padding: 0.2rem 0.56rem;
-    border-radius: 999px;
-  }
-
-  .arcade-select__hint {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--text-muted);
   }
 
-  /* Single-column list of all 11 players (fits cleanly inside 100dvh, scrollable if tight) */
-  .roster-list {
-    min-block-size: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-auto-rows: minmax(54px, 1fr);
-    gap: 0.42rem;
-    overflow-y: auto;
-    padding-inline-end: 0.25rem;
-    padding-block-end: 0.2rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(56, 189, 248, 0.45) transparent;
+  .vital-row dd {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #f8fafc;
+    text-align: right;
   }
 
-  .player-tile {
+  /* Middle: Wildcats Team Edition Collector Box */
+  .card-back__edition-box {
     position: relative;
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.68rem;
+    border-radius: 0.62rem;
+    background:
+      linear-gradient(150deg, rgba(14, 36, 77, 0.72) 0%, rgba(4, 11, 28, 0.9) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    overflow: hidden;
+  }
+
+  .card-back__edition-wm {
+    position: absolute;
+    inset-inline-end: -14px;
+    inset-block-end: -14px;
+    inline-size: 112px;
+    block-size: 112px;
+    object-fit: contain;
+    opacity: 0.08;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .card-back__edition-title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--wildcat-gold);
+  }
+
+  .card-back__bio {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    line-height: 1.38;
+    color: var(--text-secondary);
+  }
+
+  .card-back__goals {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    margin-block-start: 0.1rem;
+  }
+
+  .card-back__goals-label {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--foil-accent);
+  }
+
+  .card-back__goals-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.26rem;
+  }
+
+  .goal-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.18rem 0.25rem;
+    border-radius: 0.32rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    background: rgba(3, 8, 20, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    white-space: nowrap;
+  }
+
+  /* Collector Spec + CSS Barcode Strip */
+  .card-back__spec {
+    padding: 0.55rem 0.68rem;
+    border-radius: 0.62rem;
+    background:
+      linear-gradient(180deg, rgba(14, 36, 77, 0.62) 0%, rgba(3, 8, 20, 0.88) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+
+  .card-back__spec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-back__series {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--wildcat-gold);
+  }
+
+  .card-back__city {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+  }
+
+  .card-back__identity-line {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-align: center;
+    padding-block: 0.28rem;
+    border-block: 1px dashed rgba(148, 163, 184, 0.24);
+  }
+
+  .card-back__barcode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-block-start: 0.1rem;
+  }
+
+  .card-back__barcode {
+    flex: 1;
+    block-size: 24px;
+    border-radius: 0.2rem;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #f8fafc 0px, #f8fafc 2px,
+        transparent 2px, transparent 4px,
+        #f8fafc 4px, #f8fafc 5px,
+        transparent 5px, transparent 8px,
+        #f8fafc 8px, #f8fafc 11px,
+        transparent 11px, transparent 13px,
+        #f8fafc 13px, #f8fafc 14px,
+        transparent 14px, transparent 18px,
+        #f8fafc 18px, #f8fafc 21px,
+        transparent 21px, transparent 23px
+      );
+    opacity: 0.78;
+  }
+
+  .card-back__serial {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .card-back__footer {
+    padding: 0 0.78rem 0.72rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  /* ---------- TACTILE CONTROL DOCK BELOW CARD ---------- */
+  .card-dock {
+    inline-size: 100%;
+    max-inline-size: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .card-dock__row--main {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
+    gap: 0.42rem;
+  }
+
+  .dock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    min-block-size: 2.45rem;
+    padding-inline: 0.6rem;
+    border-radius: 0.58rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    background: rgba(11, 25, 56, 0.86);
+    color: #ffffff;
+    box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.75);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, filter 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .dock-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--alcott-cyan);
+    background: rgba(18, 43, 94, 0.94);
+  }
+
+  .dock-btn:active {
+    transform: translateY(1px);
+  }
+
+  .dock-btn--flip,
+  .dock-btn--flip-back {
+    background: linear-gradient(180deg, #1d74f5 0%, #00539f 100%);
+    border-color: rgba(125, 211, 252, 0.65);
+  }
+
+  .dock-btn--flip-back {
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+  }
+
+  .dock-btn--random {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border-color: rgba(254, 240, 138, 0.72);
+    color: #030814;
+  }
+
+  .dock-btn--random:hover {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    border-color: #fef08a;
+  }
+
+  .dock-btn--nav {
+    font-size: 0.82rem;
+    padding-inline: 0;
+  }
+
+  .card-dock__row--tech {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    padding: 0.18rem;
+    border-radius: 0.55rem;
+    background: rgba(6, 16, 38, 0.85);
+    border: 1px solid var(--hairline);
+    gap: 0.16rem;
+  }
+
+  .tech-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.28rem 0.52rem;
+    border-radius: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .tech-pill:hover {
+    color: #ffffff;
+  }
+
+  .tech-pill.is-active {
+    background: rgba(56, 189, 248, 0.2);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+  }
+
+  .tech-pill[data-foil-btn="gold"].is-active {
+    background: rgba(251, 191, 36, 0.22);
+    color: #fef08a;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65);
+  }
+
+  .tech-pill[data-foil-btn="fire"].is-active {
+    background: rgba(249, 115, 22, 0.25);
+    color: #fed7aa;
+    box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.72);
+  }
+
+  .tech-pill--sfx {
+    background: rgba(6, 16, 38, 0.85);
+    border: 1px solid var(--hairline);
+    padding: 0.34rem 0.56rem;
+  }
+
+  .tech-pill--sfx[aria-pressed="true"] {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+
+  /* ==========================================================================
+     RIGHT COLUMN (~54%): HUSTLE-STYLE DIAGONAL PRO ROSTER GRID
+     ========================================================================== */
+  .squad-column {
     min-block-size: 0;
     min-inline-size: 0;
     display: grid;
-    grid-template-columns: 82px minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(0.6rem, 1.3dvh, 0.9rem);
+  }
+
+  .squad-header {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.34rem 0.9rem 0.34rem 0.6rem;
-    border-radius: 0.75rem;
-    text-align: left;
-    background: linear-gradient(155deg, rgba(13, 33, 74, 0.86) 0%, rgba(5, 13, 32, 0.92) 100%);
-    backdrop-filter: blur(8px);
-    border: 2px solid rgba(56, 189, 248, 0.34);
-    box-shadow:
-      0 3px 0 rgba(4, 9, 21, 0.88),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    justify-content: space-between;
+    gap: 0.5rem 0.9rem;
+    padding: 0.58rem 0.95rem;
+    border-radius: 0.8rem;
+    background: rgba(9, 22, 50, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--hairline-strong);
   }
 
-  .player-tile:hover {
-    transform: translateX(3px);
-    border-color: var(--jam-cyan);
-    background: linear-gradient(155deg, rgba(20, 52, 112, 0.94) 0%, rgba(8, 20, 48, 0.96) 100%);
-    box-shadow:
-      0 4px 0 rgba(4, 9, 21, 0.92),
-      0 0 18px rgba(56, 189, 248, 0.28);
-  }
-
-  .player-tile[aria-selected="true"] {
-    border-color: var(--jam-gold);
-    background:
-      radial-gradient(circle at 12% 50%, rgba(249, 115, 22, 0.3) 0%, transparent 55%),
-      linear-gradient(155deg, rgba(24, 52, 108, 0.96) 0%, rgba(11, 22, 52, 0.98) 100%);
-    box-shadow:
-      0 0 0 2px var(--jam-ink),
-      0 0 0 3px rgba(251, 191, 36, 0.68),
-      0 0 22px rgba(249, 115, 22, 0.38),
-      0 4px 0 rgba(4, 9, 21, 0.95);
-    transform: translateX(4px);
-  }
-
-  .player-tile__num {
-    inline-size: 100%;
-    block-size: 46px;
+  .squad-header__left,
+  .squad-header__right {
     display: flex;
     align-items: center;
-    justify-content: center;
-    filter: drop-shadow(0 3px 0 rgba(4, 9, 21, 0.92));
+    gap: 0.65rem;
+    flex-wrap: wrap;
   }
 
-  .player-tile[aria-selected="true"] .player-tile__num {
-    filter:
-      drop-shadow(0 3px 0 rgba(4, 9, 21, 0.95))
-      drop-shadow(0 0 10px rgba(249, 115, 22, 0.55));
-  }
-
-  .player-tile__name {
+  .squad-header__title {
     font-family: var(--font-display);
-    font-size: clamp(1.08rem, 1.3vw, 1.32rem);
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+  }
+
+  .squad-header__title span {
+    color: var(--alcott-cyan);
+  }
+
+  .squad-header__count {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--wildcat-gold);
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px;
+  }
+
+  .sort-toggle {
+    display: inline-flex;
+    padding: 0.16rem;
+    border-radius: 0.48rem;
+    background: rgba(3, 8, 20, 0.78);
+    border: 1px solid var(--hairline);
+    gap: 0.14rem;
+  }
+
+  .sort-btn {
+    padding: 0.24rem 0.52rem;
+    border-radius: 0.36rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .sort-btn:hover {
+    color: #ffffff;
+  }
+
+  .sort-btn.is-active {
+    background: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.52);
+  }
+
+  .squad-header__hint {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  /* 2-Column Diagonal Pro Roster Grid */
+  .roster-grid {
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(82px, 1fr);
+    gap: clamp(0.5rem, 1.05dvh, 0.72rem);
+    overflow-y: auto;
+    padding: 0.15rem 0.22rem 0.2rem 0.1rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.42) transparent;
+  }
+
+  /* Unclipped real <button> so :focus-visible outline renders cleanly */
+  .roster-tile {
+    position: relative;
+    min-block-size: 82px;
+    min-inline-size: 0;
+    border-radius: 0.78rem;
+    border: 1.5px solid rgba(56, 189, 248, 0.26);
+    background: linear-gradient(135deg, rgba(11, 27, 62, 0.92) 0%, rgba(5, 13, 32, 0.96) 100%);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 38% minmax(0, 62%);
+    align-items: stretch;
+    text-align: left;
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.85);
+    transition: transform 0.15s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+
+  .roster-tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.75);
+    background: linear-gradient(135deg, rgba(18, 44, 98, 0.96) 0%, rgba(7, 18, 44, 0.98) 100%);
+    box-shadow:
+      0 12px 26px -12px rgba(0, 0, 0, 0.9),
+      0 0 18px -4px rgba(56, 189, 248, 0.35);
+  }
+
+  .roster-tile[aria-selected="true"] {
+    border-color: var(--wildcat-gold);
+    background:
+      radial-gradient(circle at 86% 24%, rgba(251, 191, 36, 0.18) 0%, transparent 55%),
+      linear-gradient(135deg, rgba(18, 46, 102, 0.98) 0%, rgba(7, 18, 44, 0.99) 100%);
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.55),
+      0 0 24px -4px rgba(56, 189, 248, 0.45),
+      0 12px 26px -12px rgba(0, 0, 0, 0.92);
+  }
+
+  .roster-tile[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 16px;
+    block-size: 16px;
+    background: linear-gradient(225deg, var(--wildcat-gold) 0%, var(--wildcat-gold) 50%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Left ~38%: Diagonal-Clipped Pixel Portrait */
+  .roster-tile__media {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, rgba(29, 116, 245, 0.38) 0%, #040915 88%);
+    clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+  }
+
+  .roster-tile__portrait {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transition: transform 0.22s ease;
+  }
+
+  .roster-tile:hover .roster-tile__portrait,
+  .roster-tile[aria-selected="true"] .roster-tile__portrait {
+    transform: scale(1.06);
+  }
+
+  /* Right ~62%: High-Contrast Name + Diagonal Jersey Band + HT/Grade */
+  .roster-tile__body {
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.22rem;
+    padding: 0.45rem 0.72rem 0.45rem 0.25rem;
+  }
+
+  .roster-tile__name {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.2vw, 1.18rem);
+    font-weight: 700;
     line-height: 1.05;
+    letter-spacing: 0.04em;
     color: #ffffff;
     text-transform: uppercase;
-    text-shadow: 0 2px 0 rgba(4, 9, 21, 0.9);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .player-tile[aria-selected="true"] .player-tile__name {
+  .roster-tile[aria-selected="true"] .roster-tile__name {
     color: #fef08a;
   }
 
-  .player-tile__pose {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--jam-ice);
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.36);
-    padding: 0.18rem 0.5rem;
-    border-radius: 0.35rem;
-    white-space: nowrap;
+  .roster-tile__band {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 0.14rem 0.62rem 0.14rem 0.46rem;
+    background: linear-gradient(95deg, #00539f 0%, #0e244d 100%);
+    border-left: 3px solid var(--alcott-cyan);
+    transform: skewX(-12deg);
   }
 
-  .player-tile[aria-selected="true"] .player-tile__pose {
-    color: var(--jam-ink);
-    background: var(--jam-gold);
-    border-color: var(--jam-ink);
+  .roster-tile[aria-selected="true"] .roster-tile__band {
+    background: linear-gradient(95deg, #f59e0b 0%, #ea580c 100%);
+    border-left-color: #fef08a;
+  }
+
+  .roster-tile__num {
+    font-family: var(--font-arcade);
+    font-size: 0.92rem;
+    line-height: 1.05;
+    color: #ffffff;
+    transform: skewX(12deg);
+    text-shadow: 0 1px 0 rgba(3, 8, 20, 0.85);
+  }
+
+  .roster-tile[aria-selected="true"] .roster-tile__num {
+    color: #030814;
+    text-shadow: none;
+  }
+
+  .roster-tile__meta {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ---------- ANIMATIONS ---------- */
-  @keyframes fireAura {
+  @keyframes cardDeal {
     0% {
-      box-shadow:
-        0 0 0 2px var(--jam-ink),
-        0 0 0 5px rgba(56, 189, 248, 0.65),
-        0 0 28px rgba(249, 115, 22, 0.32),
-        0 22px 44px -16px rgba(0, 0, 0, 0.9);
+      transform: scale(0.95) rotateY(-8deg);
+    }
+    55% {
+      transform: scale(1.02) rotateY(2deg);
     }
     100% {
-      box-shadow:
-        0 0 0 2px var(--jam-ink),
-        0 0 0 5px rgba(251, 191, 36, 0.78),
-        0 0 46px rgba(249, 115, 22, 0.56),
-        0 22px 44px -16px rgba(0, 0, 0, 0.9);
+      transform: scale(1) rotateY(0deg);
     }
   }
 
-  @keyframes jamCardPop {
+  @keyframes cardRouletteTick {
     0% {
-      transform: scale(0.965);
+      transform: scale(0.975);
     }
-    55% {
-      transform: scale(1.018);
+    50% {
+      transform: scale(1.015);
     }
     100% {
       transform: scale(1);
     }
   }
 
-  @keyframes poseSwapPop {
-    0% {
-      transform: translateY(-2%) scale(0.93);
-      opacity: 0.55;
-    }
-    60% {
-      transform: translateY(-2%) scale(1.025);
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-2%) scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes scanlineShimmer {
-    0% {
-      background-position: 0 0;
-    }
-    100% {
-      background-position: 0 40px;
-    }
-  }
-
-  /* ---------- MOBILE RESPONSIVE (<= 860px, 390x844 ZERO HORIZONTAL OVERFLOW) ---------- */
-  @media (max-width: 860px), (max-height: 680px) {
+  /* ---------- RESPONSIVE (TABLET <= 960px, MOBILE 390x844 ZERO OVERFLOW) ---------- */
+  @media (max-width: 960px), (max-height: 720px) {
     .roster-main {
       grid-template-columns: minmax(0, 1fr);
-      padding: 0.8rem 0.8rem 2rem;
-      gap: 1rem;
+      padding: 0.85rem 0.9rem 2.2rem;
+      gap: 1.15rem;
     }
 
-    .card-scene {
-      max-inline-size: 440px;
-      block-size: clamp(560px, 74dvh, 650px);
+    .card-stage {
+      inline-size: min(370px, 100%);
+      block-size: auto;
+      max-block-size: none;
     }
 
-    .roster-list {
+    .roster-grid {
       overflow-y: visible;
-      padding-inline-end: 0;
+      padding: 0;
       grid-auto-rows: auto;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .roster-main {
-      padding: 0.65rem 0.7rem 1.75rem;
-      gap: 0.85rem;
+      padding: 0.7rem 0.75rem 2rem;
+      gap: 1rem;
     }
 
-    .card-scene {
-      block-size: 560px;
+    .card-stage {
+      inline-size: min(344px, 100%);
     }
 
-    .jam-card {
-      padding: 0.55rem;
-      border-radius: 1rem;
+    .card-dock {
+      max-inline-size: 360px;
     }
 
-    .jam-card__number {
-      inline-size: 118px;
-      block-size: 70px;
+    .dock-btn {
+      font-size: 0.8rem;
+      padding-inline: 0.45rem;
     }
 
-    .jam-card__player-name,
-    .card-back__player-name {
-      font-size: 0.88rem;
+    .squad-header {
+      padding: 0.55rem 0.75rem;
     }
 
-    .jam-card__controls {
-      grid-template-columns: 2.35rem minmax(0, 1fr) minmax(0, 1fr) 2.35rem;
-      gap: 0.32rem;
-    }
-
-    .arcade-btn {
-      min-block-size: 2.45rem;
-      padding-inline: 0.3rem;
-    }
-
-    .arcade-btn--pose,
-    .arcade-btn--flip {
-      font-size: 0.46rem;
-    }
-
-    .back-headshot-frame {
-      inline-size: 168px;
-    }
-
-    .jersey-stamp--back {
-      font-size: 1.35rem;
-    }
-
-    .arcade-select__header {
-      padding: 0.52rem 0.75rem;
-    }
-
-    .arcade-select__hint {
+    .squad-header__hint {
       display: none;
     }
 
-    .player-tile {
-      grid-template-columns: 66px minmax(0, 1fr) auto;
+    .roster-grid {
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
-      padding: 0.38rem 0.65rem 0.38rem 0.45rem;
     }
 
-    .player-tile__num {
-      block-size: 42px;
+    .roster-tile {
+      min-block-size: 80px;
     }
 
-    .player-tile__name {
-      font-size: 1rem;
+    .card-back__upper {
+      grid-template-columns: 42% minmax(0, 1fr);
+      gap: 0.55rem;
     }
 
-    .player-tile__pose {
-      font-size: 0.56rem;
-      padding: 0.14rem 0.38rem;
+    .card-back__body {
+      padding: 0.52rem 0.58rem;
+      gap: 0.42rem;
     }
 
-    .player-tile:hover,
-    .player-tile[aria-selected="true"] {
-      transform: none;
+    .card-back__bio {
+      font-size: 0.64rem;
+      line-height: 1.32;
+    }
+
+    .goal-chip {
+      font-size: 0.52rem;
+      padding: 0.15rem 0.2rem;
+    }
+
+    .card-front__plate-inner {
+      gap: 0.45rem;
+      padding: 0.8rem 0.65rem 0.65rem;
+    }
+
+    .card-front__sub {
+      font-size: 0.54rem;
+      letter-spacing: 0.055em;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .roster-backdrop__scanlines,
-    .jam-card,
-    .card-scene.is-popping .jam-card--front,
-    .jam-card__sprite-wrap.is-switching {
-      animation: none;
+    .card-tilt,
+    .card-flipper,
+    .card-holo,
+    .card-glare,
+    .roster-tile,
+    .roster-tile__portrait {
+      transition: none !important;
+      animation: none !important;
     }
 
-    .card-flipper {
-      transition: none;
+    .card-tilt {
+      transform: none !important;
     }
   }
 }

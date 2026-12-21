@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arcade Roster — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball 16-bit arcade player select roster.">
+  <title>Roster — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball — 2026–27 Collectible Trading Card Roster.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/roster.css">
   <script src="js/features.js"></script>
 </head>
 <body class="roster-body">
-  <!-- Full-bleed pixel-art arcade arena backdrop + midnight vignette + subtle CRT scanlines -->
+  <!-- Deep Midnight Pro-Arena Backdrop -->
   <div class="roster-backdrop" aria-hidden="true">
-    <div class="roster-backdrop__art"></div>
+    <div class="roster-backdrop__beams"></div>
+    <div class="roster-backdrop__grid"></div>
     <div class="roster-backdrop__vignette"></div>
-    <div class="roster-backdrop__scanlines"></div>
   </div>
 
   <header class="site-header">
@@ -48,132 +48,213 @@
   </header>
 
   <main class="roster-main">
-    <!-- LEFT 50%: 3D FLIPPABLE NBA JAM BASKETBALL CARD -->
-    <section class="arcade-hero" aria-label="Selected player basketball card">
-      <div class="card-scene">
-        <div class="card-flipper" id="cardFlipper">
-          <!-- FRONT FACE -->
-          <article class="jam-card jam-card--front" id="heroCard" aria-live="polite">
-            <div class="jam-card__top">
-              <span class="jam-card__brand">ALCOTT WILDCATS</span>
-              <span class="jam-card__pose-pill" id="heroPoseBadge">CROSSOVER</span>
-            </div>
-
-            <div class="jam-card__stage" id="heroStage" title="Click card to flip">
-              <div class="jam-card__sprite-wrap" id="heroSpriteWrap">
+    <!-- LEFT COLUMN (~46%): 3D HOLOGRAPHIC COLLECTIBLE BASKETBALL CARD + TACTILE DOCK -->
+    <section class="card-column" aria-label="Selected player trading card">
+      <div class="card-stage" id="cardStage" data-foil="prism">
+        <div class="card-tilt" id="cardTilt">
+          <div class="card-flipper" id="cardFlipper">
+            <!-- FRONT FACE: ACTION SHOT TRADING CARD -->
+            <article class="card-face card-face--front" id="cardFront" aria-live="polite">
+              <div class="card-front__media" id="cardFrontHit" title="Click card to flip">
                 <img
-                  id="heroPoseImg"
-                  class="jam-card__portrait"
-                  src="assets/roster/anim-dribble.gif"
-                  alt="Alcott Wildcats animated pixel-art player pose"
-                  width="448"
-                  height="756"
+                  id="heroActionImg"
+                  class="card-front__img"
+                  src="assets/roster/jam-dunk.webp"
+                  alt="Alcott Wildcats 16-bit action shot"
+                  width="720"
+                  height="960"
                 >
+                <div class="card-front__vignette" aria-hidden="true"></div>
               </div>
-              <div class="jam-card__stage-shade" aria-hidden="true"></div>
-              <span class="jam-card__fire-tag" aria-hidden="true">ON FIRE!</span>
-              <span class="jam-card__tap-hint" aria-hidden="true">TAP TO FLIP ↻</span>
-              <div class="jam-card__number" id="heroNumber" aria-hidden="true"></div>
-            </div>
 
-            <div class="jam-card__nameplate">
-              <h2 class="jam-card__player-name" id="heroPlayerName">LOADING…</h2>
-              <span class="jam-card__team-sub">ALCOTT WILDCATS · 6TH GRADE</span>
-            </div>
+              <!-- Top Metallic Card Trim -->
+              <header class="card-front__trim">
+                <div class="card-front__club">
+                  <img src="assets/wildcat-mascot.png" alt="" class="card-front__crest" width="22" height="22">
+                  <span>ALCOTT WILDCATS</span>
+                </div>
+                <span class="card-front__edition" id="heroEdition">2026–27 · #01/11</span>
+              </header>
 
-            <div class="jam-card__controls">
-              <button type="button" class="arcade-btn arcade-btn--nav" id="btnPrevPlayer" aria-label="Previous player">
-                <span aria-hidden="true">◀</span>
-              </button>
-              <button type="button" class="arcade-btn arcade-btn--pose" id="btnSwitchPose">
-                <span>SWITCH POSE</span>
-                <span aria-hidden="true">🎲</span>
-              </button>
-              <button type="button" class="arcade-btn arcade-btn--flip" id="btnFlipFront">
-                <span>FLIP CARD</span>
-                <span aria-hidden="true">↻</span>
-              </button>
-              <button type="button" class="arcade-btn arcade-btn--nav" id="btnNextPlayer" aria-label="Next player">
-                <span aria-hidden="true">▶</span>
-              </button>
-            </div>
-          </article>
-
-          <!-- BACK FACE (90s UPPER DECK / NBA JAM BASKETBALL CARD BACK) -->
-          <article class="jam-card jam-card--back" id="heroCardBack" aria-label="Basketball card back">
-            <img src="assets/wildcat-mascot.png" alt="" class="card-back__watermark" aria-hidden="true">
-
-            <header class="card-back__header">
-              <div class="card-back__edition">
-                <span class="card-back__eyebrow">2026–27 EDITION</span>
-                <span class="card-back__club">ALCOTT WILDCATS</span>
-              </div>
-              <div class="card-back__cardno">
-                <span class="card-back__cardno-label">CARD</span>
-                <div class="card-back__cardno-svg" id="backCardNumber" aria-hidden="true"></div>
-              </div>
-            </header>
-
-            <div class="card-back__body" id="heroBackBody" title="Click card to flip back">
-              <div class="back-headshot-frame">
-                <div class="back-headshot-wrap">
-                  <img
-                    id="backHeadshotImg"
-                    class="back-headshot-img"
-                    src="assets/roster/back-3.webp"
-                    alt="Alcott Wildcats pixel-art player headshot"
-                    width="640"
-                    height="640"
-                  >
+              <!-- Sleek Diagonal-Cut Bottom Nameplate -->
+              <div class="card-front__plate">
+                <div class="card-front__plate-inner">
+                  <div class="card-front__num" id="heroNumber" aria-hidden="true"></div>
+                  <div class="card-front__identity">
+                    <h2 class="card-front__name" id="heroPlayerName">LOADING…</h2>
+                    <span class="card-front__sub">ALCOTT WILDCATS · 6TH GRADE</span>
+                  </div>
+                  <span class="card-front__flip-tag" aria-hidden="true">FLIP ↻</span>
                 </div>
               </div>
 
-              <div class="card-back__nameplate">
-                <h2 class="card-back__player-name" id="backPlayerName">LOADING…</h2>
+              <!-- Pointer-events-none Holographic Refractor & Glare Layers -->
+              <div class="card-holo" aria-hidden="true"></div>
+              <div class="card-glare" aria-hidden="true"></div>
+            </article>
+
+            <!-- BACK FACE: 90s TOPPS CHROME / UPPER DECK COLLECTOR CARD BACK -->
+            <article class="card-face card-face--back" id="cardBack" aria-label="Trading card back">
+              <header class="card-back__header">
+                <div class="card-back__badge" id="backNumberBadge">#3</div>
+                <div class="card-back__title-block">
+                  <h2 class="card-back__name" id="backPlayerName">LOADING…</h2>
+                  <span class="card-back__club">ALCOTT WILDCATS</span>
+                </div>
+                <img src="assets/wildcat-mascot.png" alt="" class="card-back__crest" width="32" height="32">
+              </header>
+
+              <div class="card-back__body" id="cardBackHit" title="Click card to flip back">
+                <!-- Upper Split: Pixel Portrait + Player Vitals (Zero PII) -->
+                <div class="card-back__upper">
+                  <div class="card-back__portrait-frame">
+                    <img
+                      id="backPortraitImg"
+                      class="card-back__portrait"
+                      src="assets/roster/jam-portrait.webp"
+                      alt="Alcott Wildcats pixel-art player portrait"
+                      width="512"
+                      height="512"
+                    >
+                  </div>
+
+                  <div class="card-back__vitals-wrap">
+                    <span class="card-back__section-label">PLAYER INFO</span>
+                    <dl class="card-back__vitals">
+                      <div class="vital-row">
+                        <dt>HEIGHT</dt>
+                        <dd>5&prime;0&Prime;</dd>
+                      </div>
+                      <div class="vital-row">
+                        <dt>GRADE</dt>
+                        <dd>6th</dd>
+                      </div>
+                      <div class="vital-row">
+                        <dt>TEAM</dt>
+                        <dd>Alcott Wildcats</dd>
+                      </div>
+                      <div class="vital-row">
+                        <dt>LEAGUE</dt>
+                        <dd>NBL · B6B</dd>
+                      </div>
+                      <div class="vital-row">
+                        <dt>HOME</dt>
+                        <dd>Alcott Gym</dd>
+                      </div>
+                      <div class="vital-row">
+                        <dt>SEASON</dt>
+                        <dd>2026–27</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                <!-- Middle: 90s Topps/Upper Deck Wildcats Team Edition Collector Box -->
+                <div class="card-back__edition-box">
+                  <img src="assets/wildcat-mascot.png" alt="" class="card-back__edition-wm" aria-hidden="true">
+                  <span class="card-back__edition-title">WILDCATS TEAM EDITION</span>
+                  <p class="card-back__bio">
+                    Alcott Wildcats 6th Grade Boys competing in Chicago&rsquo;s NBL B-League. Built on 5-Out Pass &amp; Cut motion, unselfish ball movement, and relentless full-court pressure.
+                  </p>
+                  <div class="card-back__goals">
+                    <span class="card-back__goals-label">2026–27 TEAM GOALS</span>
+                    <div class="card-back__goals-chips">
+                      <span class="goal-chip">40+ PTS</span>
+                      <span class="goal-chip">20+ REB</span>
+                      <span class="goal-chip">10+ AST</span>
+                      <span class="goal-chip">10+ STL</span>
+                      <span class="goal-chip">8+ PUTBACKS</span>
+                      <span class="goal-chip">&lt;10 TOV</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Lower Collector Spec + CSS Barcode -->
+                <div class="card-back__spec">
+                  <div class="card-back__spec-top">
+                    <span class="card-back__series" id="backSeriesText">SERIES 1 · CARD 01 OF 11</span>
+                    <span class="card-back__city">CHICAGO, IL</span>
+                  </div>
+                  <p class="card-back__identity-line">5-OUT MOTION · FULL-COURT PRESS</p>
+                  <div class="card-back__barcode-row" aria-hidden="true">
+                    <div class="card-back__barcode"></div>
+                    <span class="card-back__serial" id="backSerialCode">AW-2627-003</span>
+                  </div>
+                </div>
               </div>
 
-              <dl class="card-back__details">
-                <div class="card-back__row">
-                  <dt>TEAM</dt>
-                  <dd>ALCOTT WILDCATS</dd>
-                </div>
-                <div class="card-back__row">
-                  <dt>DIVISION</dt>
-                  <dd>NBL · 6TH GRADE</dd>
-                </div>
-                <div class="card-back__row">
-                  <dt>HOME COURT</dt>
-                  <dd>ALCOTT GYM</dd>
-                </div>
-                <div class="card-back__row">
-                  <dt>SIGNATURE MOVE</dt>
-                  <dd id="backSignatureMove">CROSSOVER</dd>
-                </div>
-              </dl>
-            </div>
+              <div class="card-back__footer">
+                <button type="button" class="dock-btn dock-btn--flip-back" id="btnFlipBack">
+                  <span aria-hidden="true">↻</span>
+                  <span>FLIP TO FRONT</span>
+                </button>
+              </div>
 
-            <div class="card-back__controls">
-              <button type="button" class="arcade-btn arcade-btn--flip-back" id="btnFlipBack">
-                <span>FLIP TO FRONT</span>
-                <span aria-hidden="true">↻</span>
-              </button>
-            </div>
-          </article>
+              <div class="card-holo card-holo--back" aria-hidden="true"></div>
+              <div class="card-glare" aria-hidden="true"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- TACTILE CONTROL DOCK BELOW CARD -->
+      <div class="card-dock" aria-label="Card controls">
+        <div class="card-dock__row card-dock__row--main">
+          <button type="button" class="dock-btn dock-btn--nav" id="btnPrev" aria-label="Previous player">
+            <span aria-hidden="true">◀</span>
+          </button>
+          <button type="button" class="dock-btn dock-btn--flip" id="btnFlip">
+            <span>FLIP CARD</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <button type="button" class="dock-btn dock-btn--random" id="btnRandom">
+            <span aria-hidden="true">🎲</span>
+            <span>RANDOM</span>
+          </button>
+          <button type="button" class="dock-btn dock-btn--nav" id="btnNext" aria-label="Next player">
+            <span aria-hidden="true">▶</span>
+          </button>
+        </div>
+
+        <div class="card-dock__row card-dock__row--tech">
+          <div class="pill-group" role="group" aria-label="Card foil finish">
+            <button type="button" class="tech-pill is-active" data-foil-btn="prism" aria-pressed="true">PRISM</button>
+            <button type="button" class="tech-pill" data-foil-btn="gold" aria-pressed="false">GOLD</button>
+            <button type="button" class="tech-pill" data-foil-btn="fire" aria-pressed="false">ON FIRE</button>
+          </div>
+
+          <div class="pill-group" role="group" aria-label="Action pose">
+            <button type="button" class="tech-pill is-active" data-pose-btn="dunk" aria-pressed="true">DUNK</button>
+            <button type="button" class="tech-pill" data-pose-btn="crossover" aria-pressed="false">DRIVE</button>
+            <button type="button" class="tech-pill" data-pose-btn="jumper" aria-pressed="false">JUMPER</button>
+          </div>
+
+          <button type="button" class="tech-pill tech-pill--sfx" id="btnSfx" aria-pressed="false" title="Toggle retro arcade sound effects">
+            <span aria-hidden="true">🔇</span>
+            <span>SFX</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT 50%: SINGLE-COLUMN 11-PLAYER SELECT LIST -->
-    <section class="arcade-select" aria-labelledby="selectPlayerTitle">
-      <header class="arcade-select__header">
-        <div class="arcade-select__title-wrap">
-          <h1 id="selectPlayerTitle" class="arcade-select__title">SELECT <span>PLAYER</span></h1>
-          <span class="arcade-select__count" id="rosterCount">11 WILDCATS</span>
+    <!-- RIGHT COLUMN (~54%): HUSTLE-STYLE DIAGONAL PRO ROSTER GRID -->
+    <section class="squad-column" aria-labelledby="squadTitle">
+      <header class="squad-header">
+        <div class="squad-header__left">
+          <h1 id="squadTitle" class="squad-header__title">2026–27 <span>SQUAD</span></h1>
+          <span class="squad-header__count" id="rosterCount">11 PLAYERS</span>
         </div>
-        <span class="arcade-select__hint">TAP PLAYER · ◀ ▶ · F TO FLIP</span>
+
+        <div class="squad-header__right">
+          <div class="sort-toggle" role="group" aria-label="Sort roster">
+            <button type="button" class="sort-btn is-active" data-sort="number" aria-pressed="true"># NUM</button>
+            <button type="button" class="sort-btn" data-sort="alpha" aria-pressed="false">A–Z</button>
+          </div>
+          <span class="squad-header__hint">← → Browse · Space Flip</span>
+        </div>
       </header>
 
-      <div class="roster-list" id="rosterGrid" role="listbox" aria-label="Alcott Wildcats players"></div>
+      <div class="roster-grid" id="rosterGrid" role="listbox" aria-label="Alcott Wildcats players"></div>
     </section>
   </main>
 
