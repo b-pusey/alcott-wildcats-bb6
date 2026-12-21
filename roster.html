@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=4">
-  <link rel="stylesheet" href="css/roster.css?v=4">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/roster.css?v=7">
   <script src="js/features.js"></script>
 </head>
 <body class="roster-body">
@@ -50,30 +50,36 @@
   <main class="roster-main">
     <!-- LEFT COLUMN (~46%): 3D HOLOGRAPHIC COLLECTIBLE BASKETBALL CARD + TACTILE DOCK -->
     <section class="card-column" aria-label="Selected player trading card">
-      <div class="card-stage" id="cardStage" data-foil="prism">
+      <div class="card-stage" id="cardStage" data-on-fire="false">
         <div class="card-tilt" id="cardTilt">
           <div class="card-flipper" id="cardFlipper">
             <!-- FRONT FACE: ACTION SHOT TRADING CARD -->
             <article class="card-face card-face--front" id="cardFront" aria-live="polite">
               <div class="card-front__media" id="cardFrontHit" title="Click card to flip">
-                <img
-                  id="heroActionImg"
-                  class="card-front__img"
-                  src="assets/roster/jam-dunk.webp"
-                  alt="Alcott Wildcats 16-bit action shot"
+                <canvas
+                  id="heroActionCanvas"
+                  class="card-front__canvas"
                   width="720"
                   height="960"
-                >
+                  role="img"
+                  aria-label="Alcott Wildcats 16-bit action shot"
+                ></canvas>
                 <div class="card-front__vignette" aria-hidden="true"></div>
               </div>
+
+              <!-- 16-Bit Pixel-Art Flames, Smoke & Embers Layer (Above Media, Below Nameplate & Trim) -->
+              <canvas class="card-fire-canvas" id="fireCanvas" width="110" height="154" aria-hidden="true"></canvas>
 
               <!-- Top Metallic Card Trim -->
               <header class="card-front__trim">
                 <div class="card-front__club">
-                  <img src="assets/wildcat-mascot.png" alt="" class="card-front__crest" width="22" height="22">
+                  <img src="assets/wildcat-mascot.png" alt="" class="card-front__crest" width="24" height="24">
                   <span>ALCOTT WILDCATS</span>
                 </div>
-                <span class="card-front__edition" id="heroEdition">2026–27 · #01/11</span>
+                <div class="card-front__trim-right">
+                  <span class="card-front__fire-badge" id="cardFireBadge" aria-hidden="true">🔥 ON FIRE!</span>
+                  <span class="card-front__edition" id="heroEdition">2026–27 · #01/11</span>
+                </div>
               </header>
 
               <!-- Sleek Diagonal-Cut Bottom Nameplate -->
@@ -101,21 +107,21 @@
                   <h2 class="card-back__name" id="backPlayerName">LOADING…</h2>
                   <span class="card-back__club">ALCOTT WILDCATS</span>
                 </div>
-                <img src="assets/wildcat-mascot.png" alt="" class="card-back__crest" width="32" height="32">
+                <img src="assets/wildcat-mascot.png" alt="" class="card-back__crest" width="34" height="34">
               </header>
 
               <div class="card-back__body" id="cardBackHit" title="Click card to flip back">
-                <!-- Upper Split: Pixel Portrait + Player Vitals (Zero PII) -->
+                <!-- Upper Split: Chunky 16-Bit Pixel Portrait (Baked Jersey #) + Player Info -->
                 <div class="card-back__upper">
                   <div class="card-back__portrait-frame">
-                    <img
-                      id="backPortraitImg"
+                    <canvas
+                      id="backPortraitCanvas"
                       class="card-back__portrait"
-                      src="assets/roster/jam-portrait.webp"
-                      alt="Alcott Wildcats pixel-art player portrait"
-                      width="512"
-                      height="512"
-                    >
+                      width="580"
+                      height="580"
+                      role="img"
+                      aria-label="Alcott Wildcats pixel-art player portrait"
+                    ></canvas>
                   </div>
 
                   <div class="card-back__vitals-wrap">
@@ -149,7 +155,7 @@
                   </div>
                 </div>
 
-                <!-- Middle: 90s Topps/Upper Deck Wildcats Team Edition Collector Box -->
+                <!-- Wildcats Team Edition Collector Box (Zero PII, Zero Barcode Clutter) -->
                 <div class="card-back__edition-box">
                   <img src="assets/wildcat-mascot.png" alt="" class="card-back__edition-wm" aria-hidden="true">
                   <span class="card-back__edition-title">WILDCATS TEAM EDITION</span>
@@ -166,19 +172,6 @@
                       <span class="goal-chip">8+ PUTBACKS</span>
                       <span class="goal-chip">&lt;10 TOV</span>
                     </div>
-                  </div>
-                </div>
-
-                <!-- Lower Collector Spec + CSS Barcode -->
-                <div class="card-back__spec">
-                  <div class="card-back__spec-top">
-                    <span class="card-back__series" id="backSeriesText">SERIES 1 · CARD 01 OF 11</span>
-                    <span class="card-back__city">CHICAGO, IL</span>
-                  </div>
-                  <p class="card-back__identity-line">5-OUT MOTION · FULL-COURT PRESS</p>
-                  <div class="card-back__barcode-row" aria-hidden="true">
-                    <div class="card-back__barcode"></div>
-                    <span class="card-back__serial" id="backSerialCode">AW-2627-003</span>
                   </div>
                 </div>
               </div>
@@ -217,22 +210,25 @@
         </div>
 
         <div class="card-dock__row card-dock__row--tech">
-          <div class="pill-group" role="group" aria-label="Card foil finish">
-            <button type="button" class="tech-pill is-active" data-foil-btn="prism" aria-pressed="true">PRISM</button>
-            <button type="button" class="tech-pill" data-foil-btn="gold" aria-pressed="false">GOLD</button>
-            <button type="button" class="tech-pill" data-foil-btn="fire" aria-pressed="false">ON FIRE</button>
-          </div>
-
-          <div class="pill-group" role="group" aria-label="Action pose">
+          <div class="pill-group pill-group--poses" role="group" aria-label="Action pose">
             <button type="button" class="tech-pill is-active" data-pose-btn="dunk" aria-pressed="true">DUNK</button>
             <button type="button" class="tech-pill" data-pose-btn="crossover" aria-pressed="false">DRIVE</button>
             <button type="button" class="tech-pill" data-pose-btn="jumper" aria-pressed="false">JUMPER</button>
+            <button type="button" class="tech-pill" data-pose-btn="layup" aria-pressed="false">LAYUP</button>
+            <button type="button" class="tech-pill" data-pose-btn="pass" aria-pressed="false">PASS</button>
+            <button type="button" class="tech-pill" data-pose-btn="spin" aria-pressed="false">SPIN</button>
           </div>
 
-          <button type="button" class="tech-pill tech-pill--sfx" id="btnSfx" aria-pressed="false" title="Toggle retro arcade sound effects">
-            <span aria-hidden="true">🔇</span>
-            <span>SFX</span>
-          </button>
+          <div class="pill-group pill-group--fx">
+            <button type="button" class="tech-pill tech-pill--fire" id="btnOnFire" aria-pressed="false" title="Toggle burning NBA Jam ON FIRE mode">
+              <span aria-hidden="true">🔥</span>
+              <span>ON FIRE</span>
+            </button>
+            <button type="button" class="tech-pill tech-pill--sfx" id="btnSfx" aria-pressed="false" title="Toggle retro arcade sound effects">
+              <span aria-hidden="true">🔇</span>
+              <span>SFX</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -258,7 +254,7 @@
     </section>
   </main>
 
-  <script src="js/common.js?v=4"></script>
-  <script src="js/roster.js?v=4"></script>
+  <script src="js/common.js"></script>
+  <script src="js/roster.js?v=7"></script>
 </body>
 </html>
