@@ -178,6 +178,24 @@
       "canceled": false,
       "scoreFor": null,
       "scoreAgainst": null
+    },
+    {
+      "id": "scrimmage-oscar-mayer-tbc",
+      "isScrimmage": true,
+      "isTbc": true,
+      "start": null,
+      "arrival": null,
+      "end": null,
+      "dateLabel": "TBC",
+      "timeLabel": "TBC",
+      "homeAway": "Away",
+      "opponent": "Oscar Mayer",
+      "divisionCode": "SCRIMMAGE",
+      "location": "Oscar Mayer (Belden & Racine)",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Oscar+Mayer+Magnet+School+2250+N+Clifton+Ave+Chicago+IL",
+      "canceled": false,
+      "scoreFor": null,
+      "scoreAgainst": null
     }
   ]
 }

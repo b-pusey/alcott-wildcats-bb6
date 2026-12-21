@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const games = schedule.games
     .filter((g) => !g.canceled)
-    .sort((a, b) => new Date(a.start) - new Date(b.start));
+    .sort((a, b) => (a.isTbc || !a.start ? Infinity : new Date(a.start)) - (b.isTbc || !b.start ? Infinity : new Date(b.start)));
   const id = new URLSearchParams(location.search).get("id");
   const idx = Math.max(0, games.findIndex((g) => g.id === id));
   const game = games[idx];
@@ -47,16 +47,19 @@ function renderMatchup(game, idx, total, gameStats, standings) {
   body.style.setProperty("--opp-accent", opp.accent);
   body.style.setProperty("--opp-glow", opp.glow);
 
+  const isTbc = Boolean(game.isTbc || !game.start);
   document.title = `Alcott vs. ${opp.school} ${opp.mascot} — ${game.isScrimmage ? "Scrimmage" : `Game ${idx + 1}`}`;
   document.getElementById("gameHeading").textContent = `Alcott Wildcats vs. ${opp.school} ${opp.mascot}`;
   document.getElementById("gameEyebrow").textContent = game.isScrimmage ? "SCRIMMAGE" : `GAME ${idx + 1} / ${total}`;
-  document.getElementById("gameDate").textContent = fmtDate(game.start, {
-    weekday: "short",
-    month: "short",
-    day: "numeric"
-  });
-  document.getElementById("gameTime").textContent = fmtTime(game.start);
-  document.getElementById("gameArrival").textContent = `(Arrive ${fmtTime(game.arrival)})`;
+  document.getElementById("gameDate").textContent = isTbc
+    ? (game.dateLabel || "Date TBC")
+    : fmtDate(game.start, {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    });
+  document.getElementById("gameTime").textContent = isTbc ? (game.timeLabel || "Time TBC") : fmtTime(game.start);
+  document.getElementById("gameArrival").textContent = !isTbc && game.arrival ? `(Arrive ${fmtTime(game.arrival)})` : "";
   document.getElementById("gameLocation").textContent = game.location;
   document.getElementById("gameLocationLink").href = game.mapsUrl;
 
@@ -85,7 +88,7 @@ function renderMatchup(game, idx, total, gameStats, standings) {
     aScore.classList.toggle("is-winner", won);
     oScore.classList.toggle("is-winner", !won && oPts > aPts);
   } else {
-    statusEl.textContent = formatCountdown(game.start);
+    statusEl.textContent = isTbc ? "DATE & TIME TBC" : formatCountdown(game.start);
     aScore.textContent = "0";
     oScore.textContent = "0";
     aScore.classList.remove("is-hidden", "is-winner");
