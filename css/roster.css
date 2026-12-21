@@ -115,6 +115,27 @@
     transform: rotateY(180deg);
   }
 
+  /* Strict 3D backface hit-testing so hidden face never intercepts clicks */
+  .card-flipper:not(.is-flipped) .jam-card--front {
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .card-flipper:not(.is-flipped) .jam-card--back {
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .card-flipper.is-flipped .jam-card--front {
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .card-flipper.is-flipped .jam-card--back {
+    pointer-events: auto;
+    z-index: 2;
+  }
+
   .jam-card {
     position: absolute;
     inset: 0;

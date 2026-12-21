@@ -8,26 +8,22 @@ const POSES = [
   {
     id: "dribble",
     label: "CROSSOVER",
-    img: "assets/roster/anim-dribble.gif",
-    stampX: "51%",
-    stampY: "56.5%",
-    stampSize: "clamp(1.25rem, 1.9vw, 1.7rem)"
+    img: "assets/roster/anim-dribble.gif"
+  },
+  {
+    id: "dunk",
+    label: "MID-FLIGHT DUNK",
+    img: "assets/roster/anim-dunk.gif"
   },
   {
     id: "spin",
     label: "FINGER SPIN",
-    img: "assets/roster/anim-spin.gif",
-    stampX: "50%",
-    stampY: "53.5%",
-    stampSize: "clamp(1.25rem, 1.9vw, 1.7rem)"
+    img: "assets/roster/anim-spin.gif"
   },
   {
     id: "shoot",
     label: "JUMPER",
-    img: "assets/roster/anim-shoot.gif",
-    stampX: "51%",
-    stampY: "49.5%",
-    stampSize: "clamp(1.15rem, 1.7vw, 1.55rem)"
+    img: "assets/roster/anim-shoot.gif"
   }
 ];
 
@@ -129,8 +125,6 @@ function preloadAssets() {
     const img = new Image();
     img.src = pose.img;
   });
-  const headshot = new Image();
-  headshot.src = "assets/roster/headshot-back.webp";
 }
 
 function triggerPop(el, className) {
@@ -154,13 +148,11 @@ function renderHero(animateCard = false, animatePose = false) {
 
   const pose = getPoseForPlayer(player);
   const displayName = publicName(player).toUpperCase();
-  const numStr = String(player.number);
 
   // Front face
   const cardScene = document.querySelector(".card-scene");
   const spriteWrap = document.getElementById("heroSpriteWrap");
   const heroImg = document.getElementById("heroPoseImg");
-  const heroStamp = document.getElementById("heroJerseyStamp");
   const heroPoseBadge = document.getElementById("heroPoseBadge");
   const heroNumber = document.getElementById("heroNumber");
   const heroPlayerName = document.getElementById("heroPlayerName");
@@ -171,25 +163,19 @@ function renderHero(animateCard = false, animatePose = false) {
   heroNumber.innerHTML = renderArcadeNumberSVG(player.number, "fire");
   heroPlayerName.textContent = displayName;
 
-  if (heroStamp) {
-    heroStamp.textContent = numStr;
-    heroStamp.style.setProperty("--stamp-x", pose.stampX);
-    heroStamp.style.setProperty("--stamp-y", pose.stampY);
-    heroStamp.style.setProperty("--stamp-size", pose.stampSize);
-  }
-
-  // Back face
+  // Back face (pixel-baked jersey number portrait per player)
   const backCardNumber = document.getElementById("backCardNumber");
-  const backJerseyStamp = document.getElementById("backJerseyStamp");
   const backPlayerName = document.getElementById("backPlayerName");
   const backSignatureMove = document.getElementById("backSignatureMove");
   const backHeadshotImg = document.getElementById("backHeadshotImg");
 
   if (backCardNumber) backCardNumber.innerHTML = renderArcadeNumberSVG(player.number, "fire");
-  if (backJerseyStamp) backJerseyStamp.textContent = numStr;
   if (backPlayerName) backPlayerName.textContent = displayName;
   if (backSignatureMove) backSignatureMove.textContent = pose.label;
-  if (backHeadshotImg) backHeadshotImg.alt = `${publicName(player)} — Alcott Wildcats collector card headshot`;
+  if (backHeadshotImg) {
+    backHeadshotImg.src = `assets/roster/back-${player.number}.webp`;
+    backHeadshotImg.alt = `${publicName(player)} #${player.number} — Alcott Wildcats arena portrait`;
+  }
 
   if (animateCard && !isFlipped) triggerPop(cardScene, "is-popping");
   if (animatePose) triggerPop(spriteWrap, "is-switching");

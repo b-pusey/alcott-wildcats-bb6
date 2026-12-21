@@ -235,9 +235,37 @@
     justify-content: center;
     padding: 0.35rem;
     overflow: hidden;
+    background: #07132b;
+  }
+
+  .pb-canvas-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../assets/stats-bg.webp") center / cover no-repeat;
+    opacity: 0.19;
+    filter: saturate(0.85) contrast(1.05);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .pb-canvas-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(7, 19, 43, 0.22) 0%,
+      rgba(7, 19, 43, 0.62) 65%,
+      rgba(4, 11, 26, 0.86) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
   }
 
   .pb-court {
+    position: relative;
+    z-index: 1;
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: 100%;
@@ -260,6 +288,13 @@
   .c-board { stroke: #ffffff; stroke-width: 7; stroke-linecap: round; }
   .c-rim { fill: none; stroke: #ea580c; stroke-width: 5.5; }
   .c-spot { fill: rgba(255, 255, 255, 0.12); stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; stroke-dasharray: 5 5; }
+  .spot-zone {
+    fill-opacity: 0.34;
+    stroke-opacity: 0.78;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
   .spot-pill { fill: rgba(5, 12, 29, 0.84); stroke: rgba(56, 189, 248, 0.72); stroke-width: 1.8; }
   .spot-label {
     font-family: "JetBrains Mono", monospace;
