@@ -29,7 +29,7 @@
     schedule: true,
     standings: true,
     gameday: true,
-    roster: false,
+    roster: isDevMode,
     stats: true,
     playbook: true,
     statSheet: isDevMode,

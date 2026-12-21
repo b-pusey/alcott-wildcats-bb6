@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcade Roster — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball 16-bit arcade player select roster.">
+  <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/roster.css">
+  <script src="js/features.js"></script>
+</head>
+<body class="roster-body">
+  <!-- Full-bleed pixel-art arcade arena backdrop + midnight vignette + subtle CRT scanlines -->
+  <div class="roster-backdrop" aria-hidden="true">
+    <div class="roster-backdrop__art"></div>
+    <div class="roster-backdrop__vignette"></div>
+    <div class="roster-backdrop__scanlines"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
+        <div class="brand-lockup__mascot-wrap">
+          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
+        </div>
+        <div class="brand-lockup__text">
+          <div class="brand-lockup__eyebrow">
+            <span class="season-pill">2026–27 SEASON</span>
+            <span class="team-tag">6TH GRADE BOYS</span>
+          </div>
+          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" class="site-nav__link">Home</a>
+        <a href="schedule.html" class="site-nav__link">Schedule</a>
+        <a href="standings.html" class="site-nav__link">Standings</a>
+        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
+        <a href="roster.html" class="site-nav__link" aria-current="page" data-feature="roster">Roster</a>
+        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
+        <a href="rules.html" class="site-nav__link">NBL Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="roster-main">
+    <!-- LEFT: GIANT NBA JAM TRADING CARD HERO -->
+    <section class="arcade-hero" aria-label="Selected player trading card">
+      <article class="jam-card" id="heroCard" aria-live="polite">
+        <div class="jam-card__top">
+          <span class="jam-card__brand">ALCOTT WILDCATS</span>
+          <span class="jam-card__pose-pill" id="heroPoseBadge">SPINNING</span>
+        </div>
+
+        <div class="jam-card__stage">
+          <img
+            id="heroPoseImg"
+            class="jam-card__portrait"
+            src="assets/roster/pose-spin.webp"
+            alt="Alcott Wildcats pixel-art player action pose"
+            width="768"
+            height="1024"
+          >
+          <div class="jam-card__stage-shade" aria-hidden="true"></div>
+          <span class="jam-card__fire-tag" aria-hidden="true">ON FIRE!</span>
+          <div class="jam-card__number" id="heroNumber" aria-hidden="true"></div>
+        </div>
+
+        <div class="jam-card__nameplate">
+          <h2 class="jam-card__player-name" id="heroPlayerName">LOADING…</h2>
+          <span class="jam-card__team-sub">ALCOTT WILDCATS · 6TH GRADE</span>
+        </div>
+
+        <div class="jam-card__controls">
+          <button type="button" class="arcade-btn arcade-btn--nav" id="btnPrevPlayer" aria-label="Previous player">
+            <span aria-hidden="true">◀</span>
+          </button>
+          <button type="button" class="arcade-btn arcade-btn--pose" id="btnSwitchPose">
+            <span>SWITCH POSE</span>
+            <span aria-hidden="true">🎲</span>
+          </button>
+          <button type="button" class="arcade-btn arcade-btn--nav" id="btnNextPlayer" aria-label="Next player">
+            <span aria-hidden="true">▶</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- RIGHT: 11-PLAYER SELECT PLAYER ARCADE GRID -->
+    <section class="arcade-select" aria-labelledby="selectPlayerTitle">
+      <header class="arcade-select__header">
+        <div class="arcade-select__title-wrap">
+          <h1 id="selectPlayerTitle" class="arcade-select__title">SELECT <span>PLAYER</span></h1>
+          <span class="arcade-select__count" id="rosterCount">11 WILDCATS</span>
+        </div>
+        <span class="arcade-select__hint">TAP CARD OR ◀ ▶</span>
+      </header>
+
+      <div class="roster-grid" id="rosterGrid" role="listbox" aria-label="Alcott Wildcats players"></div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/roster.js"></script>
+</body>
+</html>
