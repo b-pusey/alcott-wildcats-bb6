@@ -431,49 +431,178 @@ function makeDraggable(node, getPos, setPos) {
 }
 
 const HALF_SPOT_LABELS = [
-  { name: "TOP OF KEY", dot: H.top, lbl: [500, 642] },
-  { name: "L SLOT", dot: [322, 558], lbl: [298, 602] },
-  { name: "R SLOT", dot: [678, 558], lbl: [702, 602] },
-  { name: "L WING", dot: H.lw, lbl: [155, 480] },
-  { name: "R WING", dot: H.rw, lbl: [845, 480] },
-  { name: "L CORNER", dot: H.lc, lbl: [108, 102] },
-  { name: "R CORNER", dot: H.rc, lbl: [892, 102] },
-  { name: "L SHORT CORNER", dot: [320, 150], lbl: [275, 106] },
-  { name: "R SHORT CORNER", dot: [680, 150], lbl: [725, 106] },
-  { name: "L ELBOW", dot: [394, 412], lbl: [338, 412] },
-  { name: "NAIL / FT", dot: H.nail, lbl: [500, 456] },
-  { name: "R ELBOW", dot: [606, 412], lbl: [662, 412] },
-  { name: "L BLOCK", dot: H.lblock, lbl: [318, 265] },
-  { name: "R BLOCK", dot: H.rblock, lbl: [682, 265] },
-  { name: "UNDER HOOP", dot: [500, 200], lbl: [500, 114] }
+  {
+    name: "TOP OF KEY", dot: H.top, lbl: [500, 638], color: "#d97706",
+    zone: "M 429 558 A 370 370 0 0 0 571 558 L 594 681 A 495 495 0 0 1 406 681 Z"
+  },
+  {
+    name: "L SLOT", dot: [322, 558], lbl: [315, 602], color: "#3b82f6",
+    zone: "M 304 509 A 370 370 0 0 0 417 555 L 389 677 A 495 495 0 0 1 238 615 Z"
+  },
+  {
+    name: "R SLOT", dot: [678, 558], lbl: [685, 602], color: "#3b82f6",
+    zone: "M 696 509 A 370 370 0 0 1 583 555 L 611 677 A 495 495 0 0 0 762 615 Z"
+  },
+  {
+    name: "L WING", dot: H.lw, lbl: [155, 482], color: "#84cc16",
+    zone: "M 152 322 A 370 370 0 0 0 293 502 L 223 605 L 44 515 L 44 295 Z"
+  },
+  {
+    name: "R WING", dot: H.rw, lbl: [845, 482], color: "#84cc16",
+    zone: "M 848 322 A 370 370 0 0 1 707 502 L 777 605 L 956 515 L 956 295 Z"
+  },
+  {
+    name: "L CORNER", dot: H.lc, lbl: [92, 92], color: "#14b8a6",
+    zone: "M 42 42 L 132 42 L 132 238 L 42 238 Z"
+  },
+  {
+    name: "R CORNER", dot: H.rc, lbl: [908, 92], color: "#14b8a6",
+    zone: "M 868 42 L 958 42 L 958 238 L 868 238 Z"
+  },
+  {
+    name: "L DUNKER", dot: [320, 145], lbl: [295, 96], color: "#ef4444",
+    zone: "M 145 44 L 386 44 L 386 184 L 220 184 Z"
+  },
+  {
+    name: "R DUNKER", dot: [680, 145], lbl: [705, 96], color: "#ef4444",
+    zone: "M 614 44 L 855 44 L 780 184 L 614 184 Z"
+  },
+  {
+    name: "L BLOCK", dot: H.lblock, lbl: [332, 235], color: "#0d9488",
+    zone: "M 275 190 L 388 190 L 388 278 L 275 278 Z"
+  },
+  {
+    name: "R BLOCK", dot: H.rblock, lbl: [668, 235], color: "#0d9488",
+    zone: "M 612 190 L 725 190 L 725 278 L 612 278 Z"
+  },
+  {
+    name: "L MIDPOST", dot: [350, 324], lbl: [332, 324], color: "#f97316",
+    zone: "M 275 282 L 388 282 L 388 366 L 275 366 Z"
+  },
+  {
+    name: "R MIDPOST", dot: [650, 324], lbl: [668, 324], color: "#f97316",
+    zone: "M 612 282 L 725 282 L 725 366 L 612 366 Z"
+  },
+  {
+    name: "L ELBOW", dot: [394, 412], lbl: [342, 412], color: "#64748b",
+    zone: "M 285 370 L 418 370 L 418 454 L 285 454 Z"
+  },
+  {
+    name: "R ELBOW", dot: [606, 412], lbl: [658, 412], color: "#64748b",
+    zone: "M 582 370 L 715 370 L 715 454 L 582 454 Z"
+  },
+  {
+    name: "NAIL / FT", dot: H.nail, lbl: [500, 456], color: "#a855f7",
+    zone: "M 422 408 A 78 78 0 0 0 578 408 Z"
+  },
+  {
+    name: "UNDER HOOP", dot: [500, 200], lbl: [500, 114], color: "#eab308",
+    zone: "M 428 148 L 428 164 A 72 72 0 0 0 572 164 L 572 148 Z"
+  }
 ];
 
 const FULL_RIGHT_SPOTS = [
-  { name: "TOP OF KEY", dot: [945, 390], lbl: [905, 390] },
-  { name: "L SLOT", dot: [978, 265], lbl: [932, 255] },
-  { name: "R SLOT", dot: [978, 515], lbl: [932, 525] },
-  { name: "L WING", dot: [1050, 170], lbl: [1050, 132] },
-  { name: "R WING", dot: [1050, 610], lbl: [1050, 648] },
-  { name: "L CORNER", dot: [1295, 78], lbl: [1295, 54] },
-  { name: "R CORNER", dot: [1295, 702], lbl: [1295, 726] },
-  { name: "L SHORT CORNER", dot: [1270, 215], lbl: [1270, 180] },
-  { name: "R SHORT CORNER", dot: [1270, 565], lbl: [1270, 600] },
-  { name: "L ELBOW", dot: [1092, 306], lbl: [1092, 272] },
-  { name: "NAIL / FT", dot: [1092, 390], lbl: [1042, 390] },
-  { name: "R ELBOW", dot: [1092, 474], lbl: [1092, 508] },
-  { name: "L BLOCK", dot: [1225, 290], lbl: [1225, 256] },
-  { name: "R BLOCK", dot: [1225, 490], lbl: [1225, 524] },
-  { name: "UNDER HOOP", dot: [1258, 390], lbl: [1220, 390] }
+  {
+    name: "TOP OF KEY", dot: [945, 390], lbl: [926, 390], color: "#d97706",
+    zone: "M 994 324 A 274 274 0 0 0 994 456 L 905 479 A 366 366 0 0 1 905 301 Z"
+  },
+  {
+    name: "L SLOT", dot: [978, 265], lbl: [945, 242], color: "#3b82f6",
+    zone: "M 1036 233 A 274 274 0 0 0 997 314 L 908 289 A 366 366 0 0 1 960 180 Z"
+  },
+  {
+    name: "R SLOT", dot: [978, 515], lbl: [945, 538], color: "#3b82f6",
+    zone: "M 1036 547 A 274 274 0 0 1 997 466 L 908 491 A 366 366 0 0 0 960 600 Z"
+  },
+  {
+    name: "L WING", dot: [1050, 170], lbl: [1055, 130], color: "#84cc16",
+    zone: "M 1194 124 A 274 274 0 0 0 1041 225 L 968 170 L 1035 40 L 1194 40 Z"
+  },
+  {
+    name: "R WING", dot: [1050, 610], lbl: [1055, 650], color: "#84cc16",
+    zone: "M 1194 656 A 274 274 0 0 1 1041 555 L 968 610 L 1035 740 L 1194 740 Z"
+  },
+  {
+    name: "L CORNER", dot: [1295, 78], lbl: [1292, 58], color: "#14b8a6",
+    zone: "M 1202 38 L 1362 38 L 1362 117 L 1202 117 Z"
+  },
+  {
+    name: "R CORNER", dot: [1295, 702], lbl: [1292, 722], color: "#14b8a6",
+    zone: "M 1202 663 L 1362 663 L 1362 742 L 1202 742 Z"
+  },
+  {
+    name: "L DUNKER", dot: [1270, 215], lbl: [1304, 186], color: "#ef4444",
+    zone: "M 1248 175 L 1360 126 L 1360 302 L 1248 302 Z"
+  },
+  {
+    name: "R DUNKER", dot: [1270, 565], lbl: [1304, 594], color: "#ef4444",
+    zone: "M 1248 605 L 1360 654 L 1360 478 L 1248 478 Z"
+  },
+  {
+    name: "L ELBOW", dot: [1092, 306], lbl: [1084, 272], color: "#64748b",
+    zone: "M 1058 232 L 1128 232 L 1128 326 L 1058 326 Z"
+  },
+  {
+    name: "NAIL / FT", dot: [1092, 390], lbl: [1046, 390], color: "#a855f7",
+    zone: "M 1096 330 A 60 60 0 0 0 1096 450 Z"
+  },
+  {
+    name: "R ELBOW", dot: [1092, 474], lbl: [1084, 508], color: "#64748b",
+    zone: "M 1058 454 L 1128 454 L 1128 548 L 1058 548 Z"
+  },
+  {
+    name: "L MIDPOST", dot: [1158, 298], lbl: [1158, 240], color: "#f97316",
+    zone: "M 1132 228 L 1188 228 L 1188 302 L 1132 302 Z"
+  },
+  {
+    name: "R MIDPOST", dot: [1158, 482], lbl: [1158, 540], color: "#f97316",
+    zone: "M 1132 478 L 1188 478 L 1188 552 L 1132 552 Z"
+  },
+  {
+    name: "L BLOCK", dot: [1225, 290], lbl: [1220, 272], color: "#0d9488",
+    zone: "M 1192 228 L 1244 228 L 1244 302 L 1192 302 Z"
+  },
+  {
+    name: "R BLOCK", dot: [1225, 490], lbl: [1220, 508], color: "#0d9488",
+    zone: "M 1192 478 L 1244 478 L 1244 552 L 1192 552 Z"
+  },
+  {
+    name: "UNDER HOOP", dot: [1258, 390], lbl: [1252, 390], color: "#eab308",
+    zone: "M 1298 338 L 1284 338 A 52 52 0 0 0 1284 442 L 1298 442 Z"
+  }
 ];
 
 const FULL_MIDCOURT_SPOTS = [
-  { name: "L OUTLET", dot: [535, 150], lbl: [535, 114] },
-  { name: "R OUTLET", dot: [535, 630], lbl: [535, 666] },
-  { name: "L SIDELINE", dot: [700, 118], lbl: [700, 82] },
-  { name: "R SIDELINE", dot: [700, 662], lbl: [700, 698] },
-  { name: "L FILL LANE", dot: [865, 150], lbl: [865, 114] },
-  { name: "R FILL LANE", dot: [865, 630], lbl: [865, 666] }
+  {
+    name: "L OUTLET", dot: [535, 150], lbl: [535, 108], color: "#06b6d4",
+    zone: "M 472 58 L 610 58 L 610 218 L 472 218 Z"
+  },
+  {
+    name: "R OUTLET", dot: [535, 630], lbl: [535, 672], color: "#06b6d4",
+    zone: "M 472 562 L 610 562 L 610 722 L 472 722 Z"
+  },
+  {
+    name: "L SIDELINE", dot: [700, 118], lbl: [700, 78], color: "#ec4899",
+    zone: "M 624 44 L 776 44 L 776 196 L 624 196 Z"
+  },
+  {
+    name: "R SIDELINE", dot: [700, 662], lbl: [700, 702], color: "#ec4899",
+    zone: "M 624 584 L 776 584 L 776 736 L 624 736 Z"
+  },
+  {
+    name: "L FILL LANE", dot: [865, 150], lbl: [858, 108], color: "#10b981",
+    zone: "M 790 58 L 928 58 L 928 218 L 790 218 Z"
+  },
+  {
+    name: "R FILL LANE", dot: [865, 630], lbl: [858, 672], color: "#10b981",
+    zone: "M 790 562 L 928 562 L 928 722 L 790 722 Z"
+  }
 ];
+
+const FULL_HALFCOURT_ZONE = {
+  color: "#38bdf8",
+  zone: "M 700 266 A 124 124 0 1 0 700 514 A 124 124 0 1 0 700 266 Z M 700 296 A 94 94 0 1 1 700 484 A 94 94 0 1 1 700 296 Z"
+};
 
 function drawSpotsLayer(parent) {
   // Transparent dashed circles are ALWAYS visible on every spot (half court + both ends & midcourt of full court)
@@ -481,40 +610,70 @@ function drawSpotsLayer(parent) {
   // Spot name pills toggle cleanly on/off with the SPOTS switch
   const layer = el("g", { id: "spotsLayer", style: pb.showSpots ? "" : "display:none" }, parent);
 
-  const drawLabel = (name, lx, ly, compact = false) => {
+  const drawLabel = (name, lx, ly, compact = false, borderColor = null) => {
     const g = el("g", { transform: `translate(${lx}, ${ly}) rotate(${-pb.rotation})` }, layer);
-    const fs = compact ? 11 : 13.5;
-    const h = compact ? 22 : 26;
-    const padX = Math.max(compact ? 60 : 76, name.length * (compact ? 7.4 : 9.2) + (compact ? 14 : 16));
-    el("rect", {
+    const fs = compact ? 10 : 13.5;
+    const h = compact ? 20 : 26;
+    const padX = Math.max(compact ? 54 : 76, name.length * (compact ? 6.6 : 9.2) + (compact ? 12 : 16));
+    const pillAttrs = {
       x: -padX / 2,
       y: -h / 2,
       width: padX,
       height: h,
       rx: h / 2,
       class: "spot-pill"
-    }, g);
+    };
+    if (borderColor) pillAttrs.style = `stroke:${borderColor}`;
+    el("rect", pillAttrs, g);
     const t = el("text", { x: 0, y: 0.5, class: "spot-label", style: compact ? `font-size:${fs}px` : "" }, g);
     t.textContent = name;
   };
 
   if (pb.court === "full") {
-    FULL_RIGHT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+    // Translucent colorful court-zone polygons on right half, mirrored left half, and midcourt
+    const zonesGroup = el("g", { id: "spotZonesGroup" }, layer);
+    const leftZones = el("g", { id: "fullLeftZones", transform: "translate(1400, 0) scale(-1, 1)" }, zonesGroup);
+    const rightZones = el("g", { id: "fullRightZones" }, zonesGroup);
+    FULL_RIGHT_SPOTS.forEach(({ zone, color }) => {
+      if (!zone) return;
+      el("path", { d: zone, fill: color, stroke: color, class: "spot-zone" }, rightZones);
+      el("path", { d: zone, fill: color, stroke: color, class: "spot-zone" }, leftZones);
+    });
+    FULL_MIDCOURT_SPOTS.forEach(({ zone, color }) => {
+      if (!zone) return;
+      el("path", { d: zone, fill: color, stroke: color, class: "spot-zone" }, zonesGroup);
+    });
+    el("path", {
+      d: FULL_HALFCOURT_ZONE.zone,
+      fill: FULL_HALFCOURT_ZONE.color,
+      stroke: FULL_HALFCOURT_ZONE.color,
+      "fill-rule": "evenodd",
+      class: "spot-zone"
+    }, zonesGroup);
+
+    FULL_RIGHT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly], color }) => {
       el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
       el("circle", { cx: 1400 - dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
-      drawLabel(name, lx, ly, true);
+      drawLabel(name, lx, ly, true, color);
     });
-    FULL_MIDCOURT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+    FULL_MIDCOURT_SPOTS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly], color }) => {
       el("circle", { cx: dx, cy: dy, r: 22, class: "c-spot" }, dotsLayer);
-      drawLabel(name, lx, ly, true);
+      drawLabel(name, lx, ly, true, color);
     });
-    drawLabel("HALFCOURT", 700, 502, true);
+    drawLabel("HALFCOURT", 700, 502, true, FULL_HALFCOURT_ZONE.color);
     return;
   }
 
-  HALF_SPOT_LABELS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly] }) => {
+  // Translucent colorful court-zone polygons rendered beneath spot label pills
+  const zonesGroup = el("g", { id: "spotZonesGroup" }, layer);
+  HALF_SPOT_LABELS.forEach(({ zone, color }) => {
+    if (!zone) return;
+    el("path", { d: zone, fill: color, stroke: color, class: "spot-zone" }, zonesGroup);
+  });
+
+  HALF_SPOT_LABELS.forEach(({ name, dot: [dx, dy], lbl: [lx, ly], color }) => {
     el("circle", { cx: dx, cy: dy, r: 28, class: "c-spot" }, dotsLayer);
-    drawLabel(name, lx, ly, false);
+    drawLabel(name, lx, ly, false, color);
   });
 }
 
@@ -540,9 +699,9 @@ function renderCourt() {
   if (pb.court === "full") drawFullCourt(stage);
   else drawHalfCourt(stage);
 
+  drawSpotsLayer(stage);
   pb.trailsG = el("g", {}, stage);
   pb.trailsG.style.display = pb.showOff ? "" : "none";
-  drawSpotsLayer(stage);
   const defLayer = el("g", { id: "defLayer" }, stage);
   const offLayer = el("g", { id: "offLayer" }, stage);
   const ballLayer = el("g", { id: "ballLayer" }, stage);
