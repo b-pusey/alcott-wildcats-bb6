@@ -3,22 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Game Day Stat Sheet — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball iPhone-first live game day stat sheet.">
+  <title>Team Stat Sheet — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball 1-tap live team stat sheet.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=2">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
-  <div class="sheet-bg" aria-hidden="true">
-    <div class="sheet-bg__glow sheet-bg__glow--left"></div>
-    <div class="sheet-bg__glow sheet-bg__glow--right"></div>
-  </div>
-
   <header class="site-header">
     <div class="site-header__inner">
       <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
@@ -46,24 +41,38 @@
   </header>
 
   <main class="sheet-main" id="sheetMain">
-    <!-- TOP BAR: GAME SELECTOR + STATUS -->
-    <section class="sheet-topbar" aria-label="Game selection">
-      <div class="sheet-topbar__row">
-        <div class="sheet-select-wrap">
-          <label for="gameSelect" class="visually-hidden">Select game</label>
-          <select id="gameSelect" class="sheet-select"></select>
+    <!-- COMPACT TOP BAR: GAME PICKER + SAVED + UNDO & SINGLE-LINE SCOREBOARD -->
+    <section class="sheet-top" aria-label="Game selector and live score">
+      <div class="sheet-top__row">
+        <label for="gameSelect" class="visually-hidden">Select game</label>
+        <select id="gameSelect" class="sheet-select"></select>
+        <span class="save-badge" id="saveIndicator" aria-live="polite">SAVED</span>
+        <button type="button" id="btnUndo" class="undo-btn" disabled>↶ UNDO</button>
+      </div>
+
+      <div class="score-strip" aria-label="Live score">
+        <div class="score-strip__alcott">
+          <span class="score-strip__team">ALCOTT</span>
+          <strong class="score-strip__pts" id="alcottScore">0</strong>
         </div>
-        <div class="sheet-topbar__meta">
-          <span class="save-pill" id="saveIndicator" aria-live="polite">AUTO-SAVED</span>
-          <a id="backToGameLink" href="game.html" class="sheet-mini-link">MATCHUP ›</a>
+
+        <span class="score-strip__vs" id="gameStateBadge">LIVE</span>
+
+        <div class="score-strip__opp">
+          <span class="score-strip__team score-strip__team--opp" id="oppNameLabel">OPP</span>
+          <strong class="score-strip__pts" id="oppScore">0</strong>
+          <div class="opp-btns" aria-label="Adjust opponent score">
+            <button type="button" class="tap-btn tap-btn--minus" data-opp="-1" aria-label="Subtract 1 opponent point">−</button>
+            <button type="button" class="tap-btn tap-btn--opp" data-opp="1" aria-label="Add 1 opponent point">+1</button>
+            <button type="button" class="tap-btn tap-btn--opp" data-opp="2" aria-label="Add 2 opponent points">+2</button>
+          </div>
         </div>
       </div>
-      <p class="sheet-game-sub" id="gameMetaLine">Loading schedule…</p>
     </section>
 
-    <!-- COMPLETE / 24-HOUR GRACE PERIOD / PERMANENT LOCK BANNER -->
+    <!-- 24-HOUR GRACE PERIOD / PERMANENT LOCK BANNER -->
     <section class="status-banner is-hidden" id="statusBanner" aria-live="polite">
-      <div class="status-banner__text">
+      <div class="status-banner__info">
         <span class="status-banner__dot" aria-hidden="true"></span>
         <strong id="statusBannerTitle">GAME COMPLETE</strong>
         <span id="statusBannerDetail"></span>
@@ -71,208 +80,143 @@
       <button type="button" id="btnReopenGame" class="status-banner__btn">REOPEN</button>
     </section>
 
-    <!-- COMPACT LIVE SCOREBOARD + TEAM GOALS BAR -->
-    <section class="scoreboard-card" aria-label="Live scoreboard and team goals">
-      <div class="scoreboard-row">
-        <div class="score-side score-side--alcott">
-          <span class="score-side__label">ALCOTT</span>
-          <strong class="score-side__val" id="alcottPts">0</strong>
+    <!-- 8-ROW PRACTICAL 1-TAP TEAM STAT LIST -->
+    <section class="stat-list" id="statList" aria-label="Team stat tracker">
+      <!-- 1. PTS -->
+      <div class="stat-row" data-row="pts">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">PTS</span>
+          <span class="stat-row__goal" data-goal="pts">30+ · auto</span>
         </div>
-
-        <div class="score-center">
-          <span class="score-center__badge" id="gameStateBadge">LIVE</span>
-          <span class="score-center__sep" aria-hidden="true">VS</span>
+        <div class="stat-row__val">
+          <strong id="valPts">0</strong>
         </div>
-
-        <div class="score-side score-side--opp">
-          <span class="score-side__label" id="oppNameLabel">OPPONENT</span>
-          <strong class="score-side__val" id="oppPts">0</strong>
-          <div class="opp-controls" aria-label="Adjust opponent score">
-            <button type="button" class="opp-btn opp-btn--minus" data-opp-delta="-1" aria-label="Subtract 1 opponent point">-1</button>
-            <button type="button" class="opp-btn" data-opp-delta="1" aria-label="Add 1 opponent point">+1</button>
-            <button type="button" class="opp-btn" data-opp-delta="2" aria-label="Add 2 opponent points">+2</button>
-            <button type="button" class="opp-btn" data-opp-delta="3" aria-label="Add 3 opponent points">+3</button>
-          </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="pts_sub" aria-label="Subtract 1 point">−</button>
+          <button type="button" class="tap-btn tap-btn--neutral" data-act="pts_add" aria-label="Add 1 manual point">+1</button>
         </div>
       </div>
 
-      <!-- TEAM GOALS LIVE BAR (ALL 8 METRICS) -->
-      <div class="goals-bar" id="goalsBar" aria-label="Team goals progress"></div>
-    </section>
-
-    <!-- ZERO-PII PLAYER SELECTOR BAR -->
-    <section class="player-section" aria-label="Select player">
-      <div class="section-head">
-        <h2 class="section-head__title">PLAYER</h2>
-        <span class="section-head__hint">Tap jersey, then tap stat</span>
-      </div>
-      <div class="player-bar" id="playerBar" role="radiogroup" aria-label="Roster players"></div>
-    </section>
-
-    <!-- IPHONE THUMB STAT PAD -->
-    <section class="stat-pad" id="statPad" aria-label="Stat tracking controls">
-      <div class="active-bar">
-        <div class="active-bar__who">
-          <span class="active-bar__badge" id="activePlayerBadge">#1</span>
-          <div class="active-bar__info">
-            <strong class="active-bar__name" id="activePlayerName">—</strong>
-            <span class="active-bar__line" id="activePlayerLine">0 PTS · 0 REB · 0 AST · 0 PF</span>
-          </div>
+      <!-- 2. FG% -->
+      <div class="stat-row" data-row="fg">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">FG%</span>
+          <span class="stat-row__goal" data-goal="fg">25%+</span>
         </div>
-        <button type="button" id="btnUndo" class="undo-btn" disabled>
-          <span aria-hidden="true">↶</span> UNDO
-        </button>
-      </div>
-
-      <!-- SHOOTING CONTROLS -->
-      <div class="pad-group">
-        <div class="pad-group__head">
-          <h3 class="pad-group__title">SHOOTING (FG% &amp; FT%)</h3>
-          <span class="pad-group__stat" id="shootingSummary">FG 0-0 (0%) · FT 0-0 (0%)</span>
+        <div class="stat-row__val">
+          <strong id="valFgPct">0%</strong>
+          <span class="stat-row__sub" id="valFgFrac">0/0</span>
         </div>
-
-        <div class="shot-grid">
-          <button type="button" class="stat-btn stat-btn--make" data-stat="fg2_make">
-            <span class="stat-btn__main">2PT MAKE</span>
-            <span class="stat-btn__sub">+2 PTS</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--miss" data-stat="fg2_miss">
-            <span class="stat-btn__main">2PT MISS</span>
-            <span class="stat-btn__sub">✕ FGA</span>
-          </button>
-
-          <button type="button" class="stat-btn stat-btn--make3" data-stat="fg3_make">
-            <span class="stat-btn__main">3PT MAKE</span>
-            <span class="stat-btn__sub">+3 PTS</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--miss" data-stat="fg3_miss">
-            <span class="stat-btn__main">3PT MISS</span>
-            <span class="stat-btn__sub">✕ 3PA</span>
-          </button>
-
-          <button type="button" class="stat-btn stat-btn--ftmake" data-stat="ft_make">
-            <span class="stat-btn__main">FT MAKE</span>
-            <span class="stat-btn__sub">+1 PT</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--miss" data-stat="ft_miss">
-            <span class="stat-btn__main">FT MISS</span>
-            <span class="stat-btn__sub">✕ FTA</span>
-          </button>
-        </div>
-
-        <!-- INTERACTIVE RECENT SHOT STRIP (TAP ✕ ↔ ◉ TO TOGGLE) -->
-        <div class="shot-strip-wrap">
-          <div class="shot-strip__head">
-            <span class="shot-strip__label">RECENT SHOTS</span>
-            <span class="shot-strip__hint">Tap any ✕ or ◉ to flip miss ↔ make</span>
-          </div>
-          <div class="shot-strip" id="shotStrip" aria-label="Recent shots log">
-            <span class="shot-strip__empty">No shots logged yet</span>
-          </div>
+        <div class="stat-row__btns stat-row__btns--3">
+          <button type="button" class="tap-btn tap-btn--make2" data-act="fg2" aria-label="Field goal 2-point make">+2</button>
+          <button type="button" class="tap-btn tap-btn--make3" data-act="fg3" aria-label="Field goal 3-point make">+3</button>
+          <button type="button" class="tap-btn tap-btn--miss" data-act="fg_miss" aria-label="Field goal miss">MISS</button>
         </div>
       </div>
 
-      <!-- HUSTLE & TEAM GOAL STATS -->
-      <div class="pad-group">
-        <div class="pad-group__head">
-          <h3 class="pad-group__title">HUSTLE &amp; TEAM GOALS</h3>
-          <label class="putback-toggle" title="When ON, tapping Putback also adds +2 FG make and +1 Offensive Rebound">
-            <input type="checkbox" id="putbackComboToggle" checked>
-            <span>Putback = +2 FG &amp; +1 OREB</span>
-          </label>
+      <!-- 3. FT% -->
+      <div class="stat-row" data-row="ft">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">FT%</span>
+          <span class="stat-row__goal" data-goal="ft">45%+</span>
         </div>
+        <div class="stat-row__val">
+          <strong id="valFtPct">0%</strong>
+          <span class="stat-row__sub" id="valFtFrac">0/0</span>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2wide">
+          <button type="button" class="tap-btn tap-btn--make2" data-act="ft_make" aria-label="Free throw make">MAKE +1</button>
+          <button type="button" class="tap-btn tap-btn--miss" data-act="ft_miss" aria-label="Free throw miss">MISS</button>
+        </div>
+      </div>
 
-        <div class="hustle-grid">
-          <button type="button" class="stat-btn stat-btn--reb" data-stat="oreb">
-            <span class="stat-btn__main">OFF REB</span>
-            <span class="stat-btn__sub">+1 REB</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--reb" data-stat="dreb">
-            <span class="stat-btn__main">DEF REB</span>
-            <span class="stat-btn__sub">+1 REB</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--putback" data-stat="putback">
-            <span class="stat-btn__main">PUTBACK</span>
-            <span class="stat-btn__sub" id="putbackBtnSub">+2 · +1 OREB</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--ast" data-stat="ast">
-            <span class="stat-btn__main">ASSIST</span>
-            <span class="stat-btn__sub">+1 AST</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--stl" data-stat="stl">
-            <span class="stat-btn__main">STEAL</span>
-            <span class="stat-btn__sub">+1 STL</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--tov" data-stat="tov">
-            <span class="stat-btn__main">TURNOVER</span>
-            <span class="stat-btn__sub">+1 TO</span>
-          </button>
-          <button type="button" class="stat-btn stat-btn--foul hustle-grid__wide" data-stat="foul">
-            <span class="stat-btn__main">PERSONAL FOUL</span>
-            <span class="stat-btn__sub">+1 PF</span>
-          </button>
+      <!-- 4. REB -->
+      <div class="stat-row" data-row="reb">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">REB</span>
+          <span class="stat-row__goal" data-goal="reb">20+</span>
+        </div>
+        <div class="stat-row__val">
+          <strong id="valReb">0</strong>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="reb_sub" aria-label="Subtract 1 rebound">−</button>
+          <button type="button" class="tap-btn tap-btn--plus" data-act="reb_add" aria-label="Add 1 rebound">+1</button>
+        </div>
+      </div>
+
+      <!-- 5. TOV -->
+      <div class="stat-row" data-row="tov">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">TOV</span>
+          <span class="stat-row__goal" data-goal="tov">&lt;10</span>
+        </div>
+        <div class="stat-row__val">
+          <strong id="valTov">0</strong>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="tov_sub" aria-label="Subtract 1 turnover">−</button>
+          <button type="button" class="tap-btn tap-btn--tov" data-act="tov_add" aria-label="Add 1 turnover">+1</button>
+        </div>
+      </div>
+
+      <!-- 6. AST -->
+      <div class="stat-row" data-row="ast">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">AST</span>
+          <span class="stat-row__goal" data-goal="ast">10+</span>
+        </div>
+        <div class="stat-row__val">
+          <strong id="valAst">0</strong>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="ast_sub" aria-label="Subtract 1 assist">−</button>
+          <button type="button" class="tap-btn tap-btn--plus" data-act="ast_add" aria-label="Add 1 assist">+1</button>
+        </div>
+      </div>
+
+      <!-- 7. STL -->
+      <div class="stat-row" data-row="stl">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">STL</span>
+          <span class="stat-row__goal" data-goal="stl">10+</span>
+        </div>
+        <div class="stat-row__val">
+          <strong id="valStl">0</strong>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="stl_sub" aria-label="Subtract 1 steal">−</button>
+          <button type="button" class="tap-btn tap-btn--plus" data-act="stl_add" aria-label="Add 1 steal">+1</button>
+        </div>
+      </div>
+
+      <!-- 8. PUT -->
+      <div class="stat-row" data-row="put">
+        <div class="stat-row__meta">
+          <span class="stat-row__name">PUT</span>
+          <span class="stat-row__goal" data-goal="put">8+ · +R +2</span>
+        </div>
+        <div class="stat-row__val">
+          <strong id="valPut">0</strong>
+        </div>
+        <div class="stat-row__btns stat-row__btns--2">
+          <button type="button" class="tap-btn tap-btn--minus" data-act="put_sub" aria-label="Subtract 1 putback">−</button>
+          <button type="button" class="tap-btn tap-btn--make2" data-act="put_add" aria-label="Add 1 putback (+1 rebound, +2 field goal)">+1</button>
         </div>
       </div>
     </section>
 
-    <!-- COLLAPSIBLE PLAYER BOX SCORE -->
-    <details class="sheet-accordion" id="boxScoreDetails">
-      <summary class="sheet-accordion__summary">
-        <span>PLAYER BOX SCORE</span>
-        <span class="sheet-accordion__meta" id="boxSummaryMeta">0 PTS · 0 REB</span>
-      </summary>
-      <div class="box-table-wrap">
-        <table class="box-table">
-          <thead>
-            <tr>
-              <th scope="col" class="col-player">PLAYER</th>
-              <th scope="col">PTS</th>
-              <th scope="col">REB</th>
-              <th scope="col">AST</th>
-              <th scope="col">STL</th>
-              <th scope="col">TO</th>
-              <th scope="col">PUT</th>
-              <th scope="col">FG</th>
-              <th scope="col">FT</th>
-              <th scope="col">PF</th>
-            </tr>
-          </thead>
-          <tbody id="boxTableBody"></tbody>
-          <tfoot id="boxTableFoot"></tfoot>
-        </table>
-      </div>
-    </details>
-
-    <!-- COLLAPSIBLE PLAY-BY-PLAY LOG -->
-    <details class="sheet-accordion" id="pbpDetails">
-      <summary class="sheet-accordion__summary">
-        <span>PLAY-BY-PLAY LOG</span>
-        <span class="sheet-accordion__meta" id="pbpCountMeta">0 PLAYS</span>
-      </summary>
-      <ul class="pbp-list" id="pbpList"></ul>
-    </details>
-
-    <!-- GAME ACTIONS & COACH EXPORT -->
-    <section class="actions-card" aria-label="Game actions and export">
-      <button type="button" id="btnFinishGame" class="action-btn action-btn--primary">FINISH GAME</button>
-      <button type="button" id="btnCopyJson" class="action-btn action-btn--cyan">COPY STATS JSON</button>
-      <button type="button" id="btnClearGame" class="action-btn action-btn--danger">CLEAR GAME</button>
+    <!-- COMPACT BOTTOM ACTION ROW -->
+    <section class="action-bar" aria-label="Game actions">
+      <button type="button" id="btnFinishGame" class="act-btn act-btn--primary">FINISH GAME</button>
+      <button type="button" id="btnCopyStats" class="act-btn act-btn--copy">COPY STATS</button>
+      <button type="button" id="btnResetGame" class="act-btn act-btn--reset">RESET</button>
     </section>
-
-    <!-- SUBTLE NBL SCOREKEEPING FOOTER -->
-    <footer class="sheet-footer">
-      <p>
-        Official NBL paper scorebook required at scorer's table ·
-        <a href="https://www.nblchicago.com/league-policies/" target="_blank" rel="noopener">NBL Scorekeeping Policy ↗</a>
-        ·
-        <a href="https://www.nblchicago.com/game-play-rules/" target="_blank" rel="noopener">NBL Game Play Rules ↗</a>
-      </p>
-    </footer>
   </main>
 
   <div class="sheet-toast" id="sheetToast" role="status" aria-live="polite"></div>
 
   <script src="js/common.js"></script>
-  <script src="js/stat-sheet.js"></script>
+  <script src="js/stat-sheet.js?v=2"></script>
 </body>
 </html>
