@@ -15,7 +15,9 @@
     location.hostname === "127.0.0.1" ||
     location.hostname.endsWith(".local") ||
     /^192\.168\./.test(location.hostname) ||
+    /^192\.0\.0\./.test(location.hostname) ||
     /^10\./.test(location.hostname) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(location.hostname) ||
     location.protocol === "file:";
 
   const forceProd = params.get("mode") === "prod";
