@@ -1,25 +1,10 @@
 // ============================================================================
-// GAME DAY ARENA — Split-screen Alcott vs Opponent + Live Dual-Team Stats & PBP
+// GAME DAY ARENA — Split-screen Alcott vs Opponent + ESPN Game Stats Table & PBP
 // ============================================================================
 
 const RSVP_ORDER = { in: 0, maybe: 1, none: 2, out: 3 };
 const RSVP_LABEL = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
 const LIVE_STORAGE_PREFIX = "alcott_team_sheet_v3_";
-
-const ALCOTT_THEME = {
-  school: "Alcott",
-  mascot: "Wildcats",
-  primary: "#0052B4",
-  dark: "#07183c",
-  accent: "#38bdf8",
-  glow: "rgba(56, 189, 248, 0.48)",
-  img: "assets/wildcat-mascot.png"
-};
-
-let currentGameObj = null;
-let currentOppMeta = null;
-let currentLiveState = null;
-let activeStatsTeam = "alcott"; // "alcott" | "away"
 
 document.addEventListener("DOMContentLoaded", async () => {
   const [schedule, roster, rsvp, standings] = await Promise.all([
@@ -38,9 +23,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const opp = getOpponentMeta(game.opponent);
   const rsvpMap = (rsvp.games && rsvp.games[game.id]) || {};
 
-  currentGameObj = game;
-  currentOppMeta = opp;
-
   // Link dev-only Stat Sheet button directly to this game
   const ssLink = document.getElementById("statSheetLink");
   if (ssLink) {
@@ -52,23 +34,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     ssLink.href = ssUrl.pathname.split("/").pop() + ssUrl.search;
   }
 
-  // Configure team toggle labels & opponent crest
-  const awayCrest = document.getElementById("statsAwayCrest");
-  if (awayCrest) {
-    awayCrest.src = opp.img;
-    awayCrest.alt = `${opp.school} ${opp.mascot}`;
+  // Prevent TeamSnap link inside collapsed RSVP summary from toggling the accordion
+  const tsLink = document.getElementById("rsvpTeamSnapLink");
+  if (tsLink) {
+    tsLink.addEventListener("click", (e) => e.stopPropagation());
   }
-  const awayLabel = document.getElementById("statsAwayLabel");
-  if (awayLabel) {
-    awayLabel.textContent = opp.school.toUpperCase();
-  }
+
   const pbpList = document.getElementById("gamePbpList");
   if (pbpList) {
     pbpList.style.setProperty("--pbp-away-primary", opp.primary);
     pbpList.style.setProperty("--pbp-away-accent", opp.accent);
   }
-
-  wireStatsTeamToggle();
 
   renderMatchup(game, idx, games.length, null, standings.teams || {});
   renderRsvp(roster.players, rsvpMap);
@@ -76,10 +52,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Subscribe to live game state (localStorage now; Firestore plug-in ready in Step 2)
   subscribeToLiveGame(game.id, (liveState) => {
-    currentLiveState = liveState;
     renderLiveScoreAndStatus(game, liveState);
     renderLineScore(game, liveState);
-    renderBoxScore(liveState);
+    renderGameStatsTable(liveState, opp);
     renderGamePlayByPlay(liveState, opp);
   });
 });
@@ -327,137 +302,74 @@ function renderLineScore(game, liveState) {
 }
 
 // ---------------------------------------------------------------------------
-// ROSTER RSVP
+// ESPN-STYLE 2-ROW SCROLLABLE GAME STATS TABLE (NO GOALS) + PLAY-BY-PLAY
 // ---------------------------------------------------------------------------
-function renderRsvp(players, statusMap) {
-  const rows = players
-    .map((p) => ({ ...p, status: statusMap[p.id] || "none" }))
-    .sort((a, b) => RSVP_ORDER[a.status] - RSVP_ORDER[b.status] || a.number - b.number);
+function renderGameStatsTable(liveState, oppMeta) {
+  const tbody = document.getElementById("gameStatsBody");
+  if (!tbody) return;
 
-  const counts = { in: 0, out: 0, none: 0 };
-  rows.forEach((r) => {
-    if (r.status === "in") counts.in++;
-    else if (r.status === "out") counts.out++;
-    else counts.none++;
-  });
-  document.getElementById("countIn").textContent = counts.in;
-  document.getElementById("countOut").textContent = counts.out;
-  document.getElementById("countNone").textContent = counts.none;
-  ["in", "out", "none"].forEach((k) => {
-    document.getElementById(`bar${k[0].toUpperCase()}${k.slice(1)}`).style.flex = `${counts[k]} 0 0`;
-  });
-
-  document.getElementById("rsvpList").innerHTML = rows
-    .map(
-      (r) => `
-    <li class="rsvp-row rsvp-row--${r.status}">
-      <span class="rsvp-row__num">#${r.number}</span>
-      <span class="rsvp-row__name">${escapeHTML(publicName(r))}</span>
-      <span class="rsvp-pill rsvp-pill--${r.status}">${RSVP_LABEL[r.status]}</span>
-    </li>`
-    )
-    .join("");
-}
-
-// ---------------------------------------------------------------------------
-// DUAL-TEAM MASCOT-THEMED TEAM STATS (8 METRICS) + PLAY-BY-PLAY
-// ---------------------------------------------------------------------------
-function wireStatsTeamToggle() {
-  document.querySelectorAll("[data-stats-team]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.statsTeam;
-      if (next !== "alcott" && next !== "away") return;
-      activeStatsTeam = next;
-      renderBoxScore(currentLiveState);
-    });
-  });
-}
-
-function renderBoxScore(liveState) {
-  const panel = document.getElementById("teamStatsPanel");
-  const wm = document.getElementById("statsPanelWm");
-  const grid = document.getElementById("boxGrid");
-  if (!panel || !grid) return;
-
-  const isAlcott = activeStatsTeam === "alcott";
-  const theme = isAlcott ? ALCOTT_THEME : (currentOppMeta || ALCOTT_THEME);
-
-  panel.style.setProperty("--stats-primary", theme.primary);
-  panel.style.setProperty("--stats-dark", theme.dark);
-  panel.style.setProperty("--stats-accent", theme.accent);
-  panel.style.setProperty("--stats-glow", theme.glow);
-  if (wm) wm.src = theme.img;
-
-  document.querySelectorAll("[data-stats-team]").forEach((btn) => {
-    const active = btn.dataset.statsTeam === activeStatsTeam;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
-
-  const rawTeam = liveState?.teams?.[activeStatsTeam] || emptyTeamStats();
-  const t = deriveTeamTotals(rawTeam);
+  const a = deriveTeamTotals(liveState?.teams?.alcott);
+  const o = deriveTeamTotals(liveState?.teams?.away);
   const active = hasLiveActivity(liveState);
-  const alcottHasActivity = isAlcott && active;
 
-  const items = [
-    {
-      label: "FG%",
-      value: `${t.fgPct}%`,
-      note: `${t.fgm}/${t.fga} · GOAL 25%+`,
-      cls: alcottHasActivity && t.fga > 0 && t.fgPct >= 25 ? "hit" : ""
-    },
-    {
-      label: "FT%",
-      value: `${t.ftPct}%`,
-      note: `${t.ftm}/${t.fta} · GOAL 45%+`,
-      cls: alcottHasActivity && t.fta > 0 && t.ftPct >= 45 ? "hit" : ""
-    },
-    {
-      label: "OFF REB",
-      value: t.oreb,
-      note: `TOT ${t.reb}/20+`,
-      cls: alcottHasActivity && t.reb >= 20 ? "hit" : ""
-    },
-    {
-      label: "DEF REB",
-      value: t.dreb,
-      note: `TOT ${t.reb}/20+`,
-      cls: alcottHasActivity && t.reb >= 20 ? "hit" : ""
-    },
-    {
-      label: "TURNOVERS",
-      value: t.tov,
-      note: "GOAL <10",
-      cls: alcottHasActivity ? (t.tov >= 10 ? "warn" : "hit") : ""
-    },
-    {
-      label: "ASSISTS",
-      value: t.ast,
-      note: "GOAL 10+",
-      cls: alcottHasActivity && t.ast >= 10 ? "hit" : ""
-    },
-    {
-      label: "STEALS",
-      value: t.stl,
-      note: "GOAL 10+",
-      cls: alcottHasActivity && t.stl >= 10 ? "hit" : ""
-    },
-    {
-      label: "PUTBACKS",
-      value: t.putbacks,
-      note: "GOAL 8+",
-      cls: alcottHasActivity && t.putbacks >= 8 ? "hit" : ""
-    }
-  ];
+  const lead = (valA, valO, lowerWins = false) => {
+    if (!active || valA === valO) return ["", ""];
+    if (lowerWins) return valA < valO ? ["is-lead", ""] : ["", "is-lead"];
+    return valA > valO ? ["is-lead", ""] : ["", "is-lead"];
+  };
 
-  grid.innerHTML = items
-    .map(
-      (i) => `
-    <div class="box-stat ${i.cls ? `box-stat--${i.cls}` : ""}">
-      <span>${i.label}</span><strong>${i.value}</strong><em>${i.note}</em>
-    </div>`
-    )
-    .join("");
+  const [aPtsC, oPtsC] = lead(a.pts, o.pts);
+  const [aFgC, oFgC] = lead(a.fgPct, o.fgPct);
+  const [aFtC, oFtC] = lead(a.ftPct, o.ftPct);
+  const [aOrebC, oOrebC] = lead(a.oreb, o.oreb);
+  const [aDrebC, oDrebC] = lead(a.dreb, o.dreb);
+  const [aRebC, oRebC] = lead(a.reb, o.reb);
+  const [aTovC, oTovC] = lead(a.tov, o.tov, true);
+  const [aAstC, oAstC] = lead(a.ast, o.ast);
+  const [aStlC, oStlC] = lead(a.stl, o.stl);
+  const [aPutC, oPutC] = lead(a.putbacks, o.putbacks);
+
+  tbody.innerHTML = `
+    <tr class="gs-row--alcott">
+      <td class="gs-team">
+        <span class="gs-team-cell">
+          <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats" class="gs-crest gs-crest--alcott" width="22" height="22">
+          <span class="gs-team-name">ALCOTT</span>
+        </span>
+      </td>
+      <td class="gs-pts ${aPtsC}">${a.pts}</td>
+      <td>${a.fgm}-${a.fga}</td>
+      <td class="${aFgC}">${a.fgPct}%</td>
+      <td>${a.ftm}-${a.fta}</td>
+      <td class="${aFtC}">${a.ftPct}%</td>
+      <td class="${aOrebC}">${a.oreb}</td>
+      <td class="${aDrebC}">${a.dreb}</td>
+      <td class="${aRebC}">${a.reb}</td>
+      <td class="${aTovC}">${a.tov}</td>
+      <td class="${aAstC}">${a.ast}</td>
+      <td class="${aStlC}">${a.stl}</td>
+      <td class="${aPutC}">${a.putbacks}</td>
+    </tr>
+    <tr class="gs-row--away">
+      <td class="gs-team">
+        <span class="gs-team-cell">
+          <img src="${escapeHTML(oppMeta.img)}" alt="${escapeHTML(oppMeta.school)} ${escapeHTML(oppMeta.mascot)}" class="gs-crest" width="22" height="22">
+          <span class="gs-team-name">${escapeHTML(oppMeta.school.toUpperCase())}</span>
+        </span>
+      </td>
+      <td class="gs-pts ${oPtsC}">${o.pts}</td>
+      <td>${o.fgm}-${o.fga}</td>
+      <td class="${oFgC}">${o.fgPct}%</td>
+      <td>${o.ftm}-${o.fta}</td>
+      <td class="${oFtC}">${o.ftPct}%</td>
+      <td class="${oOrebC}">${o.oreb}</td>
+      <td class="${oDrebC}">${o.dreb}</td>
+      <td class="${oRebC}">${o.reb}</td>
+      <td class="${oTovC}">${o.tov}</td>
+      <td class="${oAstC}">${o.ast}</td>
+      <td class="${oStlC}">${o.stl}</td>
+      <td class="${oPutC}">${o.putbacks}</td>
+    </tr>`;
 }
 
 function renderGamePlayByPlay(liveState, oppMeta) {
@@ -492,6 +404,39 @@ function renderGamePlayByPlay(liveState, oppMeta) {
           <span class="game-pbp__time">${escapeHTML(clock)}</span>
         </li>`;
     })
+    .join("");
+}
+
+// ---------------------------------------------------------------------------
+// ROSTER RSVP
+// ---------------------------------------------------------------------------
+function renderRsvp(players, statusMap) {
+  const rows = players
+    .map((p) => ({ ...p, status: statusMap[p.id] || "none" }))
+    .sort((a, b) => RSVP_ORDER[a.status] - RSVP_ORDER[b.status] || a.number - b.number);
+
+  const counts = { in: 0, out: 0, none: 0 };
+  rows.forEach((r) => {
+    if (r.status === "in") counts.in++;
+    else if (r.status === "out") counts.out++;
+    else counts.none++;
+  });
+  document.getElementById("countIn").textContent = counts.in;
+  document.getElementById("countOut").textContent = counts.out;
+  document.getElementById("countNone").textContent = counts.none;
+  ["in", "out", "none"].forEach((k) => {
+    document.getElementById(`bar${k[0].toUpperCase()}${k.slice(1)}`).style.flex = `${counts[k]} 0 0`;
+  });
+
+  document.getElementById("rsvpList").innerHTML = rows
+    .map(
+      (r) => `
+    <li class="rsvp-row rsvp-row--${r.status}">
+      <span class="rsvp-row__num">#${r.number}</span>
+      <span class="rsvp-row__name">${escapeHTML(publicName(r))}</span>
+      <span class="rsvp-pill rsvp-pill--${r.status}">${RSVP_LABEL[r.status]}</span>
+    </li>`
+    )
     .join("");
 }
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/game.css?v=2">
+  <link rel="stylesheet" href="css/game.css?v=3">
   <script src="js/features.js"></script>
 </head>
 <body class="game-body" id="gameBody">
@@ -110,71 +110,55 @@
       </div>
     </section>
 
-    <!-- BOTTOM 2-COLUMN DATA DECK (KEPT WITHIN THE FOLD) -->
+    <!-- DATA DECK: LINE SCORE -> GAME STATS (+ PLAY-BY-PLAY) -> ROSTER RSVP (COLLAPSED) -->
     <div class="game-deck">
-      <!-- LEFT COLUMN: NCAA LINE SCORE + ROSTER RSVP -->
-      <div class="game-deck__left">
-        <section class="linescore-wrap" aria-label="Score by half">
-          <table class="linescore">
-            <thead>
-              <tr>
-                <th scope="col" class="ls-team">TEAM</th>
-                <th scope="col" class="ls-num">1ST HALF</th>
-                <th scope="col" class="ls-num">2ND HALF</th>
-                <th scope="col" class="ls-final">FINAL</th>
-              </tr>
-            </thead>
-            <tbody id="lineScoreBody"></tbody>
-          </table>
-        </section>
+      <!-- 1. NCAA LINE SCORE -->
+      <section class="linescore-wrap" aria-label="Score by half">
+        <table class="linescore">
+          <thead>
+            <tr>
+              <th scope="col" class="ls-team">TEAM</th>
+              <th scope="col" class="ls-num">1ST HALF</th>
+              <th scope="col" class="ls-num">2ND HALF</th>
+              <th scope="col" class="ls-final">FINAL</th>
+            </tr>
+          </thead>
+          <tbody id="lineScoreBody"></tbody>
+        </table>
+      </section>
 
-        <section class="deck-panel deck-panel--rsvp" aria-labelledby="rsvpTitle">
-          <header class="deck-panel__head">
-            <div class="deck-panel__title-row">
-              <h2 id="rsvpTitle" class="deck-panel__title">ROSTER RSVP</h2>
-              <div class="rsvp-inline-counts">
-                <span class="rc rc--in"><strong id="countIn">0</strong> IN</span>
-                <span class="rc rc--out"><strong id="countOut">0</strong> OUT</span>
-                <span class="rc rc--none"><strong id="countNone">0</strong> ?</span>
-              </div>
-            </div>
-            <a href="https://go.teamsnap.com/10827998/availability" target="_blank" rel="noopener" class="panel-link">TeamSnap ↗</a>
-          </header>
-
-          <div class="rsvp-bar" aria-hidden="true">
-            <span class="rsvp-bar__in" id="barIn"></span>
-            <span class="rsvp-bar__out" id="barOut"></span>
-            <span class="rsvp-bar__none" id="barNone"></span>
-          </div>
-
-          <ul class="rsvp-grid" id="rsvpList"></ul>
-        </section>
-      </div>
-
-      <!-- RIGHT: DUAL-TEAM MASCOT-THEMED STATS + PLAY-BY-PLAY -->
-      <section class="deck-panel deck-panel--stats" id="teamStatsPanel" aria-labelledby="boxTitle">
-        <img src="assets/wildcat-mascot.png" alt="" class="deck-panel__wm" id="statsPanelWm" aria-hidden="true">
-
+      <!-- 2. GAME STATS (ESPN-STYLE SCROLLABLE 2-ROW TABLE + EXPANDABLE PLAY-BY-PLAY) -->
+      <section class="deck-panel deck-panel--stats" id="gameStatsPanel" aria-labelledby="boxTitle">
         <header class="deck-panel__head">
-          <h2 id="boxTitle" class="deck-panel__title">TEAM STATS</h2>
-          <div class="deck-panel__links">
-            <a id="statSheetLink" href="stat-sheet.html" class="panel-link panel-link--pill" data-feature="statSheet">STAT SHEET ›</a>
-            <a href="stats.html" class="panel-link" data-feature="stats">Team Stats ›</a>
+          <div class="deck-panel__title-row">
+            <h2 id="boxTitle" class="deck-panel__title">GAME STATS</h2>
+            <span class="gstats-swipe-hint" aria-hidden="true">Swipe table →</span>
           </div>
+          <a id="statSheetLink" href="stat-sheet.html" class="panel-link panel-link--pill" data-feature="statSheet">STAT SHEET ›</a>
         </header>
 
-        <div class="stats-team-toggle" role="group" aria-label="Select team stats view">
-          <button type="button" class="stats-toggle-btn is-active" id="btnStatsAlcott" data-stats-team="alcott" aria-pressed="true">
-            <img src="assets/wildcat-mascot.png" alt="" class="stats-toggle__crest stats-toggle__crest--alcott" width="20" height="20">
-            <span>ALCOTT</span>
-          </button>
-          <button type="button" class="stats-toggle-btn" id="btnStatsAway" data-stats-team="away" aria-pressed="false">
-            <img src="assets/wildcat-mascot.png" alt="" class="stats-toggle__crest" id="statsAwayCrest" width="20" height="20">
-            <span id="statsAwayLabel">OPPONENT</span>
-          </button>
+        <div class="gstats-scroll">
+          <table class="gstats-table" aria-label="Game stats comparison">
+            <thead>
+              <tr>
+                <th scope="col" class="gs-team">TEAM</th>
+                <th scope="col">PTS</th>
+                <th scope="col">FG</th>
+                <th scope="col">FG%</th>
+                <th scope="col">FT</th>
+                <th scope="col">FT%</th>
+                <th scope="col">OREB</th>
+                <th scope="col">DREB</th>
+                <th scope="col">REB</th>
+                <th scope="col">TOV</th>
+                <th scope="col">AST</th>
+                <th scope="col">STL</th>
+                <th scope="col">PUT</th>
+              </tr>
+            </thead>
+            <tbody id="gameStatsBody"></tbody>
+          </table>
         </div>
-
-        <div class="box-grid" id="boxGrid"></div>
 
         <details class="game-pbp" id="gamePbpDetails">
           <summary class="game-pbp__summary">
@@ -185,11 +169,38 @@
           <ul class="game-pbp__list" id="gamePbpList"></ul>
         </details>
       </section>
+
+      <!-- 3. ROSTER RSVP (COLLAPSED BY DEFAULT) -->
+      <details class="deck-panel deck-panel--rsvp" id="rsvpDetails">
+        <summary class="rsvp-summary">
+          <div class="deck-panel__title-row">
+            <h2 id="rsvpTitle" class="deck-panel__title">ROSTER RSVP</h2>
+            <div class="rsvp-inline-counts">
+              <span class="rc rc--in"><strong id="countIn">0</strong> IN</span>
+              <span class="rc rc--out"><strong id="countOut">0</strong> OUT</span>
+              <span class="rc rc--none"><strong id="countNone">0</strong> ?</span>
+            </div>
+          </div>
+          <div class="rsvp-summary__right">
+            <a href="https://go.teamsnap.com/10827998/availability" target="_blank" rel="noopener" class="panel-link" id="rsvpTeamSnapLink">TeamSnap ↗</a>
+          </div>
+        </summary>
+
+        <div class="rsvp-body">
+          <div class="rsvp-bar" aria-hidden="true">
+            <span class="rsvp-bar__in" id="barIn"></span>
+            <span class="rsvp-bar__out" id="barOut"></span>
+            <span class="rsvp-bar__none" id="barNone"></span>
+          </div>
+
+          <ul class="rsvp-grid" id="rsvpList"></ul>
+        </div>
+      </details>
     </div>
   </main>
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/game.js?v=2"></script>
+  <script src="js/game.js?v=3"></script>
 </body>
 </html>
