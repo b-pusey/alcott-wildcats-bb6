@@ -574,8 +574,7 @@ function renderAll() {
   document.getElementById("tileTeamTitle").textContent =
     `${activeMeta.school} ${activeMeta.mascot}`.toUpperCase();
 
-  // Active team's 8 stat rows
-  document.getElementById("valPts").textContent = activeTotals.pts;
+  // Active team's 7 stat rows (points live on the scoreboard cards above)
   document.getElementById("valFgPct").textContent = `${activeTotals.fgPct}%`;
   document.getElementById("valFgFrac").textContent = `${activeTotals.fgm}/${activeTotals.fga}`;
   document.getElementById("valFtPct").textContent = `${activeTotals.ftPct}%`;
@@ -588,7 +587,6 @@ function renderAll() {
 
   // Goal hit / warning highlights (applied to active team view)
   const teamHasHistory = sheetState.history.some((h) => h.team === activeTeam);
-  setRowState("pts", { hit: activeTotals.pts >= 30 });
   setRowState("fg", { hit: activeTotals.fga > 0 && activeTotals.fgPct >= 25 });
   setRowState("ft", { hit: activeTotals.fta > 0 && activeTotals.ftPct >= 45 });
   setRowState("reb", { hit: activeTotals.reb >= 20 });

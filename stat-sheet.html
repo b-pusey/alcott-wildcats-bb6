@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=4">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=5">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
@@ -118,22 +118,7 @@
       </header>
 
       <div class="stat-list" id="statList">
-        <!-- 1. PTS -->
-        <div class="stat-row" data-row="pts">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">PTS</span>
-            <span class="stat-row__goal" data-goal="pts">30+ · auto</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valPts">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="pts_sub" aria-label="Subtract 1 point">−</button>
-            <button type="button" class="tap-btn tap-btn--neutral" data-act="pts_add" aria-label="Add 1 manual point">+1</button>
-          </div>
-        </div>
-
-        <!-- 2. FG% -->
+        <!-- 1. FG% -->
         <div class="stat-row" data-row="fg">
           <div class="stat-row__meta">
             <span class="stat-row__name">FG%</span>
@@ -296,6 +281,6 @@
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/stat-sheet.js?v=4"></script>
+  <script src="js/stat-sheet.js?v=5"></script>
 </body>
 </html>
