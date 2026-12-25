@@ -73,7 +73,8 @@ function emptyTeamStats() {
     ftm: 0,
     ftMiss: 0,
     manualPts: 0,
-    reb: 0,
+    oreb: 0,
+    dreb: 0,
     tov: 0,
     ast: 0,
     stl: 0,
@@ -109,6 +110,10 @@ function sanitizeTeamStats(raw) {
       base[k] = k === "manualPts" ? v : Math.max(0, v);
     }
   });
+  // Migrate legacy combined `reb` if present and oreb/dreb are zero
+  if (Number.isFinite(Number(raw.reb)) && Number(raw.reb) > 0 && base.oreb === 0 && base.dreb === 0) {
+    base.dreb = Math.max(0, Number(raw.reb));
+  }
   return base;
 }
 
@@ -264,7 +269,9 @@ function deriveTotals(stats) {
     ftm,
     fta,
     ftPct,
-    reb: Math.max(0, stats.reb),
+    oreb: Math.max(0, stats.oreb),
+    dreb: Math.max(0, stats.dreb),
+    reb: Math.max(0, stats.oreb) + Math.max(0, stats.dreb),
     tov: Math.max(0, stats.tov),
     ast: Math.max(0, stats.ast),
     stl: Math.max(0, stats.stl),
@@ -339,12 +346,19 @@ function applyStatAction(act) {
     case "ft_miss":
       recordAction(teamKey, "Missed FT", { ftMiss: 1 });
       break;
-    case "reb_add":
-      recordAction(teamKey, "Rebound (+1)", { reb: 1 });
+    case "oreb_add":
+      recordAction(teamKey, "Off Reb (+1)", { oreb: 1 });
       break;
-    case "reb_sub":
-      if (s.reb <= 0) return;
-      recordAction(teamKey, "Rebound −1", { reb: -1 });
+    case "oreb_sub":
+      if (s.oreb <= 0) return;
+      recordAction(teamKey, "Off Reb −1", { oreb: -1 });
+      break;
+    case "dreb_add":
+      recordAction(teamKey, "Def Reb (+1)", { dreb: 1 });
+      break;
+    case "dreb_sub":
+      if (s.dreb <= 0) return;
+      recordAction(teamKey, "Def Reb −1", { dreb: -1 });
       break;
     case "tov_add":
       recordAction(teamKey, "Turnover (+1)", { tov: 1 });
@@ -368,7 +382,7 @@ function applyStatAction(act) {
       recordAction(teamKey, "Steal −1", { stl: -1 });
       break;
     case "put_add":
-      recordAction(teamKey, "Putback (+1 REB, +2 FG)", { putbacks: 1, reb: 1, fg2m: 1 });
+      recordAction(teamKey, "Putback (+1)", { putbacks: 1 });
       break;
     case "put_sub":
       if (s.putbacks <= 0) return;
@@ -461,8 +475,8 @@ async function copyStats() {
   const readable = [
     `Alcott Wildcats vs ${currentGame.opponent} (${d})`,
     `FINAL SCORE: Alcott ${aT.pts} – ${currentGame.opponent} ${oT.pts}`,
-    `ALCOTT: FG ${aT.fgm}/${aT.fga} (${aT.fgPct}%) | 3PT ${aS.fg3m} | FT ${aT.ftm}/${aT.fta} (${aT.ftPct}%) | REB ${aT.reb} | TOV ${aT.tov} | AST ${aT.ast} | STL ${aT.stl} | PUT ${aT.putbacks}`,
-    `${currentGame.opponent.toUpperCase()}: FG ${oT.fgm}/${oT.fga} (${oT.fgPct}%) | 3PT ${oS.fg3m} | FT ${oT.ftm}/${oT.fta} (${oT.ftPct}%) | REB ${oT.reb} | TOV ${oT.tov} | AST ${oT.ast} | STL ${oT.stl} | PUT ${oT.putbacks}`
+    `ALCOTT: FG ${aT.fgm}/${aT.fga} (${aT.fgPct}%) | 3PT ${aS.fg3m} | FT ${aT.ftm}/${aT.fta} (${aT.ftPct}%) | REB ${aT.reb} (O:${aT.oreb}/D:${aT.dreb}) | TOV ${aT.tov} | AST ${aT.ast} | STL ${aT.stl} | PUT ${aT.putbacks}`,
+    `${currentGame.opponent.toUpperCase()}: FG ${oT.fgm}/${oT.fga} (${oT.fgPct}%) | 3PT ${oS.fg3m} | FT ${oT.ftm}/${oT.fta} (${oT.ftPct}%) | REB ${oT.reb} (O:${oT.oreb}/D:${oT.dreb}) | TOV ${oT.tov} | AST ${oT.ast} | STL ${oT.stl} | PUT ${oT.putbacks}`
   ].join("\n");
 
   const jsonPayload = {
@@ -477,6 +491,8 @@ async function copyStats() {
       tpm: aS.fg3m,
       ftm: aT.ftm,
       fta: aT.fta,
+      oreb: aT.oreb,
+      dreb: aT.dreb,
       reb: aT.reb,
       tov: aT.tov,
       ast: aT.ast,
@@ -491,6 +507,8 @@ async function copyStats() {
       tpm: oS.fg3m,
       ftm: oT.ftm,
       fta: oT.fta,
+      oreb: oT.oreb,
+      dreb: oT.dreb,
       reb: oT.reb,
       tov: oT.tov,
       ast: oT.ast,
@@ -574,12 +592,16 @@ function renderAll() {
   document.getElementById("tileTeamTitle").textContent =
     `${activeMeta.school} ${activeMeta.mascot}`.toUpperCase();
 
-  // Active team's 7 stat rows (points live on the scoreboard cards above)
+  // Active team's 8 stat rows (points live on the scoreboard cards above)
   document.getElementById("valFgPct").textContent = `${activeTotals.fgPct}%`;
   document.getElementById("valFgFrac").textContent = `${activeTotals.fgm}/${activeTotals.fga}`;
   document.getElementById("valFtPct").textContent = `${activeTotals.ftPct}%`;
   document.getElementById("valFtFrac").textContent = `${activeTotals.ftm}/${activeTotals.fta}`;
-  document.getElementById("valReb").textContent = activeTotals.reb;
+  document.getElementById("valOreb").textContent = activeTotals.oreb;
+  document.getElementById("valDreb").textContent = activeTotals.dreb;
+  const rebGoalText = `TOT ${activeTotals.reb}/20+`;
+  document.getElementById("goalOreb").textContent = rebGoalText;
+  document.getElementById("goalDreb").textContent = rebGoalText;
   document.getElementById("valTov").textContent = activeTotals.tov;
   document.getElementById("valAst").textContent = activeTotals.ast;
   document.getElementById("valStl").textContent = activeTotals.stl;
@@ -589,7 +611,8 @@ function renderAll() {
   const teamHasHistory = sheetState.history.some((h) => h.team === activeTeam);
   setRowState("fg", { hit: activeTotals.fga > 0 && activeTotals.fgPct >= 25 });
   setRowState("ft", { hit: activeTotals.fta > 0 && activeTotals.ftPct >= 45 });
-  setRowState("reb", { hit: activeTotals.reb >= 20 });
+  setRowState("oreb", { hit: activeTotals.reb >= 20 });
+  setRowState("dreb", { hit: activeTotals.reb >= 20 });
   setRowState("tov", { hit: activeTotals.tov < 10 && teamHasHistory, warn: activeTotals.tov >= 10 });
   setRowState("ast", { hit: activeTotals.ast >= 10 });
   setRowState("stl", { hit: activeTotals.stl >= 10 });

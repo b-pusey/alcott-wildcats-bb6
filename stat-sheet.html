@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=5">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=6">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
@@ -151,18 +151,33 @@
           </div>
         </div>
 
-        <!-- 4. REB -->
-        <div class="stat-row" data-row="reb">
+        <!-- 3. OFF REB -->
+        <div class="stat-row" data-row="oreb">
           <div class="stat-row__meta">
-            <span class="stat-row__name">REB</span>
-            <span class="stat-row__goal" data-goal="reb">20+</span>
+            <span class="stat-row__name">OFF REB</span>
+            <span class="stat-row__goal" id="goalOreb">TOT 0/20+</span>
           </div>
           <div class="stat-row__val">
-            <strong id="valReb">0</strong>
+            <strong id="valOreb">0</strong>
           </div>
           <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="reb_sub" aria-label="Subtract 1 rebound">−</button>
-            <button type="button" class="tap-btn tap-btn--plus" data-act="reb_add" aria-label="Add 1 rebound">+1</button>
+            <button type="button" class="tap-btn tap-btn--minus" data-act="oreb_sub" aria-label="Subtract 1 offensive rebound">−</button>
+            <button type="button" class="tap-btn tap-btn--plus" data-act="oreb_add" aria-label="Add 1 offensive rebound">+1</button>
+          </div>
+        </div>
+
+        <!-- 4. DEF REB -->
+        <div class="stat-row" data-row="dreb">
+          <div class="stat-row__meta">
+            <span class="stat-row__name">DEF REB</span>
+            <span class="stat-row__goal" id="goalDreb">TOT 0/20+</span>
+          </div>
+          <div class="stat-row__val">
+            <strong id="valDreb">0</strong>
+          </div>
+          <div class="stat-row__btns stat-row__btns--2">
+            <button type="button" class="tap-btn tap-btn--minus" data-act="dreb_sub" aria-label="Subtract 1 defensive rebound">−</button>
+            <button type="button" class="tap-btn tap-btn--plus" data-act="dreb_add" aria-label="Add 1 defensive rebound">+1</button>
           </div>
         </div>
 
@@ -215,14 +230,14 @@
         <div class="stat-row" data-row="put">
           <div class="stat-row__meta">
             <span class="stat-row__name">PUT</span>
-            <span class="stat-row__goal" data-goal="put">8+ · +R +2</span>
+            <span class="stat-row__goal" data-goal="put">8+</span>
           </div>
           <div class="stat-row__val">
             <strong id="valPut">0</strong>
           </div>
           <div class="stat-row__btns stat-row__btns--2">
             <button type="button" class="tap-btn tap-btn--minus" data-act="put_sub" aria-label="Subtract 1 putback">−</button>
-            <button type="button" class="tap-btn tap-btn--make2" data-act="put_add" aria-label="Add 1 putback (+1 rebound, +2 field goal)">+1</button>
+            <button type="button" class="tap-btn tap-btn--make2" data-act="put_add" aria-label="Add 1 putback">+1</button>
           </div>
         </div>
       </div>
@@ -281,6 +296,6 @@
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/stat-sheet.js?v=5"></script>
+  <script src="js/stat-sheet.js?v=6"></script>
 </body>
 </html>
