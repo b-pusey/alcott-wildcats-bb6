@@ -318,7 +318,6 @@ function renderGameStatsTable(liveState, oppMeta) {
     return valA > valO ? ["is-lead", ""] : ["", "is-lead"];
   };
 
-  const [aPtsC, oPtsC] = lead(a.pts, o.pts);
   const [aFgC, oFgC] = lead(a.fgPct, o.fgPct);
   const [aFtC, oFtC] = lead(a.ftPct, o.ftPct);
   const [aOrebC, oOrebC] = lead(a.oreb, o.oreb);
@@ -337,7 +336,6 @@ function renderGameStatsTable(liveState, oppMeta) {
           <span class="gs-team-name">ALCOTT</span>
         </span>
       </td>
-      <td class="gs-pts ${aPtsC}">${a.pts}</td>
       <td>${a.fgm}-${a.fga}</td>
       <td class="${aFgC}">${a.fgPct}%</td>
       <td>${a.ftm}-${a.fta}</td>
@@ -357,7 +355,6 @@ function renderGameStatsTable(liveState, oppMeta) {
           <span class="gs-team-name">${escapeHTML(oppMeta.school.toUpperCase())}</span>
         </span>
       </td>
-      <td class="gs-pts ${oPtsC}">${o.pts}</td>
       <td>${o.fgm}-${o.fga}</td>
       <td class="${oFgC}">${o.fgPct}%</td>
       <td>${o.ftm}-${o.fta}</td>
