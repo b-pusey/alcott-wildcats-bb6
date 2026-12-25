@@ -392,3 +392,37 @@ function openPracticeRsvpModal(practice, players, statusMap) {
   }
   dlg.showModal();
 }
+
+// ---------------------------------------------------------------------------
+// COMPACT NAV-ONLY STICKY HEADER ON SCROLL (MOBILE & LANDSCAPE)
+// ---------------------------------------------------------------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  let compact = false;
+  let ticking = false;
+
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (!compact && y > 52) {
+      compact = true;
+      header.classList.add("is-nav-only");
+    } else if (compact && y < 12) {
+      compact = false;
+      header.classList.remove("is-nav-only");
+    }
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true }
+  );
+  update();
+});
