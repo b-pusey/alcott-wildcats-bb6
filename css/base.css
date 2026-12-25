@@ -353,6 +353,18 @@
     }
   }
 
+  /* Compact nav-only sticky header once user scrolls past the logo on mobile/landscape */
+  @media (max-width: 960px), (max-height: 520px) {
+    .site-header.is-nav-only .brand-lockup {
+      display: none;
+    }
+
+    .site-header.is-nav-only .site-header__inner {
+      padding-block: 0.34rem;
+      gap: 0;
+    }
+  }
+
   .coach-badge {
     font-family: var(--font-mono);
     font-size: 0.66rem;
