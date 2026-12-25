@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/game.css?v=2">
   <script src="js/features.js"></script>
 </head>
 <body class="game-body" id="gameBody">
@@ -151,23 +151,45 @@
         </section>
       </div>
 
-      <!-- RIGHT: TEAM BOX SCORE (or GAME GOALS if unplayed) -->
-      <section class="deck-panel" aria-labelledby="boxTitle">
+      <!-- RIGHT: DUAL-TEAM MASCOT-THEMED STATS + PLAY-BY-PLAY -->
+      <section class="deck-panel deck-panel--stats" id="teamStatsPanel" aria-labelledby="boxTitle">
+        <img src="assets/wildcat-mascot.png" alt="" class="deck-panel__wm" id="statsPanelWm" aria-hidden="true">
+
         <header class="deck-panel__head">
           <h2 id="boxTitle" class="deck-panel__title">TEAM STATS</h2>
-          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
-            <a id="statSheetLink" href="stat-sheet.html" class="panel-link" data-feature="statSheet" style="padding:0.2rem 0.6rem;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.42);">STAT SHEET ›</a>
+          <div class="deck-panel__links">
+            <a id="statSheetLink" href="stat-sheet.html" class="panel-link panel-link--pill" data-feature="statSheet">STAT SHEET ›</a>
             <a href="stats.html" class="panel-link" data-feature="stats">Team Stats ›</a>
           </div>
         </header>
 
+        <div class="stats-team-toggle" role="group" aria-label="Select team stats view">
+          <button type="button" class="stats-toggle-btn is-active" id="btnStatsAlcott" data-stats-team="alcott" aria-pressed="true">
+            <img src="assets/wildcat-mascot.png" alt="" class="stats-toggle__crest stats-toggle__crest--alcott" width="20" height="20">
+            <span>ALCOTT</span>
+          </button>
+          <button type="button" class="stats-toggle-btn" id="btnStatsAway" data-stats-team="away" aria-pressed="false">
+            <img src="assets/wildcat-mascot.png" alt="" class="stats-toggle__crest" id="statsAwayCrest" width="20" height="20">
+            <span id="statsAwayLabel">OPPONENT</span>
+          </button>
+        </div>
+
         <div class="box-grid" id="boxGrid"></div>
+
+        <details class="game-pbp" id="gamePbpDetails">
+          <summary class="game-pbp__summary">
+            <span class="game-pbp__title">PLAY-BY-PLAY</span>
+            <span class="game-pbp__count" id="gamePbpCount">0 PLAYS</span>
+            <span class="game-pbp__hint">Tap to expand</span>
+          </summary>
+          <ul class="game-pbp__list" id="gamePbpList"></ul>
+        </details>
       </section>
     </div>
   </main>
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/game.js?v=2"></script>
 </body>
 </html>
