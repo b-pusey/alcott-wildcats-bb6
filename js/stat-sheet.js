@@ -470,65 +470,67 @@ async function copyStats() {
   const oS = sheetState.teams.away;
   const aT = deriveTotals(aS);
   const oT = deriveTotals(oS);
-  const d = fmtDate(currentGame.start, { month: "short", day: "numeric", year: "numeric" });
 
-  const readable = [
-    `Alcott Wildcats vs ${currentGame.opponent} (${d})`,
-    `FINAL SCORE: Alcott ${aT.pts} – ${currentGame.opponent} ${oT.pts}`,
-    `ALCOTT: FG ${aT.fgm}/${aT.fga} (${aT.fgPct}%) | 3PT ${aS.fg3m} | FT ${aT.ftm}/${aT.fta} (${aT.ftPct}%) | REB ${aT.reb} (O:${aT.oreb}/D:${aT.dreb}) | TOV ${aT.tov} | AST ${aT.ast} | STL ${aT.stl} | PUT ${aT.putbacks}`,
-    `${currentGame.opponent.toUpperCase()}: FG ${oT.fgm}/${oT.fga} (${oT.fgPct}%) | 3PT ${oS.fg3m} | FT ${oT.ftm}/${oT.fta} (${oT.ftPct}%) | REB ${oT.reb} (O:${oT.oreb}/D:${oT.dreb}) | TOV ${oT.tov} | AST ${oT.ast} | STL ${oT.stl} | PUT ${oT.putbacks}`
+  const oppFull = currentOppMeta
+    ? `${currentOppMeta.school} ${currentOppMeta.mascot}`.toUpperCase()
+    : currentGame.opponent.toUpperCase();
+
+  const gameDateStr = currentGame.tbd
+    ? "Date & Time TBC"
+    : fmtDate(currentGame.start, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+  const completedStr = sheetState.completedAt
+    ? new Intl.DateTimeFormat("en-US", {
+        timeZone: TIMEZONE,
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(sheetState.completedAt))
+    : "In Progress";
+
+  const formatTeamBlock = (title, s, t) => [
+    title,
+    `Points: ${t.pts}`,
+    `Field Goals: ${t.fgm}/${t.fga} (${t.fgPct}%)`,
+    `3-Pointers: ${s.fg3m}`,
+    `Free Throws: ${t.ftm}/${t.fta} (${t.ftPct}%)`,
+    `Rebounds: ${t.reb} (Off: ${t.oreb}, Def: ${t.dreb})`,
+    `Turnovers: ${t.tov}`,
+    `Assists: ${t.ast}`,
+    `Steals: ${t.stl}`,
+    `Putbacks: ${t.putbacks}`
   ].join("\n");
 
-  const jsonPayload = {
-    gameId: currentGame.id,
-    opponent: currentGame.opponent,
-    completedAt: sheetState.completedAt ? new Date(sheetState.completedAt).toISOString() : null,
-    alcott: {
-      pts: aT.pts,
-      fgm: aT.fgm,
-      fga: aT.fga,
-      fg2m: aS.fg2m,
-      tpm: aS.fg3m,
-      ftm: aT.ftm,
-      fta: aT.fta,
-      oreb: aT.oreb,
-      dreb: aT.dreb,
-      reb: aT.reb,
-      tov: aT.tov,
-      ast: aT.ast,
-      stl: aT.stl,
-      putbacks: aT.putbacks
-    },
-    away: {
-      pts: oT.pts,
-      fgm: oT.fgm,
-      fga: oT.fga,
-      fg2m: oS.fg2m,
-      tpm: oS.fg3m,
-      ftm: oT.ftm,
-      fta: oT.fta,
-      oreb: oT.oreb,
-      dreb: oT.dreb,
-      reb: oT.reb,
-      tov: oT.tov,
-      ast: oT.ast,
-      stl: oT.stl,
-      putbacks: oT.putbacks
-    }
-  };
-
-  const fullText = `${readable}\n\n${JSON.stringify(jsonPayload, null, 2)}`;
+  const fullText = [
+    `ALCOTT WILDCATS vs ${oppFull}`,
+    `Game Date: ${gameDateStr}`,
+    `Completed at: ${completedStr}`,
+    `Score: Alcott ${aT.pts} - ${currentGame.opponent} ${oT.pts}`,
+    "",
+    formatTeamBlock("ALCOTT WILDCATS", aS, aT),
+    "",
+    formatTeamBlock(oppFull, oS, oT)
+  ].join("\n");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(fullText);
     } else {
       fallbackCopy(fullText);
     }
-    showToast("Copied dual-team stats to clipboard!");
+    showToast("Copied stats summary!");
   } catch {
     try {
       fallbackCopy(fullText);
-      showToast("Copied dual-team stats to clipboard!");
+      showToast("Copied stats summary!");
     } catch {
       showToast("Copy failed — try again");
     }
