@@ -601,24 +601,10 @@ function renderAll() {
   document.getElementById("valFtFrac").textContent = `${activeTotals.ftm}/${activeTotals.fta}`;
   document.getElementById("valOreb").textContent = activeTotals.oreb;
   document.getElementById("valDreb").textContent = activeTotals.dreb;
-  const rebGoalText = `TOT ${activeTotals.reb}/20+`;
-  document.getElementById("goalOreb").textContent = rebGoalText;
-  document.getElementById("goalDreb").textContent = rebGoalText;
   document.getElementById("valTov").textContent = activeTotals.tov;
   document.getElementById("valAst").textContent = activeTotals.ast;
   document.getElementById("valStl").textContent = activeTotals.stl;
   document.getElementById("valPut").textContent = activeTotals.putbacks;
-
-  // Goal hit / warning highlights (applied to active team view)
-  const teamHasHistory = sheetState.history.some((h) => h.team === activeTeam);
-  setRowState("fg", { hit: activeTotals.fga > 0 && activeTotals.fgPct >= 25 });
-  setRowState("ft", { hit: activeTotals.fta > 0 && activeTotals.ftPct >= 45 });
-  setRowState("oreb", { hit: activeTotals.reb >= 20 });
-  setRowState("dreb", { hit: activeTotals.reb >= 20 });
-  setRowState("tov", { hit: activeTotals.tov < 10 && teamHasHistory, warn: activeTotals.tov >= 10 });
-  setRowState("ast", { hit: activeTotals.ast >= 10 });
-  setRowState("stl", { hit: activeTotals.stl >= 10 });
-  setRowState("put", { hit: activeTotals.putbacks >= 8 });
 
   // 2x Hardwood Court Game Complete / 48-Hour Grace / Lock Banner
   const banner = document.getElementById("statusBanner");

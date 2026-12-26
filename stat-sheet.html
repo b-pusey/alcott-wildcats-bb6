@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=6">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=8">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
@@ -121,7 +121,6 @@
         <div class="stat-row" data-row="fg">
           <div class="stat-row__meta">
             <span class="stat-row__name">FG%</span>
-            <span class="stat-row__goal" data-goal="fg">25%+</span>
           </div>
           <div class="stat-row__val">
             <strong id="valFgPct">0%</strong>
@@ -134,11 +133,10 @@
           </div>
         </div>
 
-        <!-- 3. FT% -->
+        <!-- 2. FT% -->
         <div class="stat-row" data-row="ft">
           <div class="stat-row__meta">
             <span class="stat-row__name">FT%</span>
-            <span class="stat-row__goal" data-goal="ft">45%+</span>
           </div>
           <div class="stat-row__val">
             <strong id="valFtPct">0%</strong>
@@ -154,7 +152,6 @@
         <div class="stat-row" data-row="oreb">
           <div class="stat-row__meta">
             <span class="stat-row__name">OFF REB</span>
-            <span class="stat-row__goal" id="goalOreb">TOT 0/20+</span>
           </div>
           <div class="stat-row__val">
             <strong id="valOreb">0</strong>
@@ -169,7 +166,6 @@
         <div class="stat-row" data-row="dreb">
           <div class="stat-row__meta">
             <span class="stat-row__name">DEF REB</span>
-            <span class="stat-row__goal" id="goalDreb">TOT 0/20+</span>
           </div>
           <div class="stat-row__val">
             <strong id="valDreb">0</strong>
@@ -180,11 +176,10 @@
           </div>
         </div>
 
-        <!-- 5. TOV -->
+        <!-- 5. TURNOVERS -->
         <div class="stat-row" data-row="tov">
           <div class="stat-row__meta">
-            <span class="stat-row__name">TOV</span>
-            <span class="stat-row__goal" data-goal="tov">&lt;10</span>
+            <span class="stat-row__name">TURNOVERS</span>
           </div>
           <div class="stat-row__val">
             <strong id="valTov">0</strong>
@@ -195,11 +190,10 @@
           </div>
         </div>
 
-        <!-- 6. AST -->
+        <!-- 6. ASSISTS -->
         <div class="stat-row" data-row="ast">
           <div class="stat-row__meta">
-            <span class="stat-row__name">AST</span>
-            <span class="stat-row__goal" data-goal="ast">10+</span>
+            <span class="stat-row__name">ASSISTS</span>
           </div>
           <div class="stat-row__val">
             <strong id="valAst">0</strong>
@@ -210,11 +204,10 @@
           </div>
         </div>
 
-        <!-- 7. STL -->
+        <!-- 7. STEALS -->
         <div class="stat-row" data-row="stl">
           <div class="stat-row__meta">
-            <span class="stat-row__name">STL</span>
-            <span class="stat-row__goal" data-goal="stl">10+</span>
+            <span class="stat-row__name">STEALS</span>
           </div>
           <div class="stat-row__val">
             <strong id="valStl">0</strong>
@@ -225,11 +218,10 @@
           </div>
         </div>
 
-        <!-- 8. PUT -->
+        <!-- 8. PUTBACKS -->
         <div class="stat-row" data-row="put">
           <div class="stat-row__meta">
-            <span class="stat-row__name">PUT</span>
-            <span class="stat-row__goal" data-goal="put">8+</span>
+            <span class="stat-row__name">PUTBACKS</span>
           </div>
           <div class="stat-row__val">
             <strong id="valPut">0</strong>
@@ -295,6 +287,6 @@
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/stat-sheet.js?v=7"></script>
+  <script src="js/stat-sheet.js?v=8"></script>
 </body>
 </html>
