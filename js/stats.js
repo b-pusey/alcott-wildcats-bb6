@@ -21,122 +21,205 @@ function goalHue(progress) {
   return Math.round(54 + ((p - 0.85) / 0.15) * 94);
 }
 
+const SHEET_STORAGE_PREFIX = "alcott_team_sheet_v3_";
+
+function loadLocalSheetGames() {
+  if (window.IS_PROD_VIEW) return [];
+  const localGames = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(SHEET_STORAGE_PREFIX)) continue;
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const p = JSON.parse(raw);
+      if (!p || !p.teams?.alcott) continue;
+
+      const a = p.teams.alcott;
+      const o = p.teams.away || {};
+      const fgm = Math.max(0, (a.fg2m || 0) + (a.fg3m || 0));
+      const fga = Math.max(0, fgm + (a.fgMiss || 0));
+      const ftm = Math.max(0, a.ftm || 0);
+      const fta = Math.max(0, ftm + (a.ftMiss || 0));
+      const pts = Math.max(0, (a.fg2m || 0) * 2 + (a.fg3m || 0) * 3 + ftm + (a.manualPts || 0));
+      const oppPts = Math.max(0, (o.fg2m || 0) * 2 + (o.fg3m || 0) * 3 + (o.ftm || 0) + (o.manualPts || 0));
+      const oreb = Math.max(0, a.oreb || 0);
+      const dreb = Math.max(0, a.dreb || (oreb === 0 ? a.reb || 0 : 0));
+      const hasActivity =
+        (Array.isArray(p.history) && p.history.length > 0) ||
+        Boolean(p.completedAt) ||
+        pts > 0 ||
+        oppPts > 0 ||
+        fga > 0 ||
+        fta > 0 ||
+        oreb + dreb > 0;
+
+      if (!hasActivity) continue;
+
+      localGames.push({
+        gameId: p.gameId || k.slice(SHEET_STORAGE_PREFIX.length),
+        opponent: p.opponent || "Opponent",
+        oppPts,
+        players: [
+          {
+            pts,
+            oreb,
+            dreb,
+            ast: Math.max(0, a.ast || 0),
+            stl: Math.max(0, a.stl || 0),
+            tov: Math.max(0, a.tov || 0),
+            fouls: 0,
+            fgm,
+            fga,
+            tpm: Math.max(0, a.fg3m || 0),
+            tpa: Math.max(0, a.fg3m || 0),
+            ftm,
+            fta,
+            putbacks: Math.max(0, a.putbacks || 0),
+            pip: 0
+          }
+        ]
+      });
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return localGames;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const statsFile = window.FEATURES?.sampleData ? "data/sample-stats.json" : "data/season-stats.json";
-  const stats = await loadJSON(statsFile).catch(() => ({ games: [] }));
-  const hasGames = Array.isArray(stats.games) && stats.games.length > 0;
-  const games = hasGames ? teamGameTotals(stats) : [];
-  const season = hasGames ? sumLines(stats.games.flatMap((g) => g.players)) : null;
+  const baseStats = await loadJSON(statsFile).catch(() => ({ games: [] }));
 
-  const rebAvg = hasGames ? avgOf(games, (g) => g.reb) : 0;
-  const tovAvg = hasGames ? avgOf(games, (g) => g.tov) : 0;
-  const ptsAvg = hasGames ? avgOf(games, (g) => g.pts) : 0;
-  const astAvg = hasGames ? avgOf(games, (g) => g.ast) : 0;
-  const stlAvg = hasGames ? avgOf(games, (g) => g.stl) : 0;
-  const putAvg = hasGames ? avgOf(games, (g) => g.putbacks) : 0;
-  const fgPct = hasGames ? pct(season.fgm, season.fga) : 0;
-  const ftPct = hasGames ? pct(season.ftm, season.fta) : 0;
+  const renderTeamStats = () => {
+    const baseGames = Array.isArray(baseStats.games) ? baseStats.games : [];
+    const localGames = loadLocalSheetGames();
+    const mergedMap = new Map();
+    baseGames.forEach((g) => mergedMap.set(String(g.gameId), g));
+    localGames.forEach((g) => mergedMap.set(String(g.gameId), g));
+    const stats = { games: Array.from(mergedMap.values()) };
 
-  // Turnovers: lower is better (<10 is goal; 7 or less = full green, 16+ = full red)
-  const tovProgress = tovAvg < 10
-    ? 0.92 + Math.min(0.08, ((10 - tovAvg) / 4) * 0.08)
-    : Math.max(0, 0.72 - ((tovAvg - 10) / 8) * 0.72);
+    const hasGames = stats.games.length > 0;
+    const games = hasGames ? teamGameTotals(stats) : [];
+    const season = hasGames ? sumLines(stats.games.flatMap((g) => g.players)) : null;
 
-  const goalTiles = [
-    {
-      label: "REBOUNDS",
-      icon: "assets/stat-icons/rebounds.png",
-      val: hasGames ? rebAvg.toFixed(1) : "-",
-      goal: "20+",
-      met: hasGames && rebAvg >= 20,
-      hue: goalHue(rebAvg / 20)
-    },
-    {
-      label: "TURNOVERS",
-      icon: "assets/stat-icons/turnovers.png",
-      val: hasGames ? tovAvg.toFixed(1) : "-",
-      goal: "<10",
-      met: hasGames && tovAvg < 10,
-      hue: goalHue(tovProgress)
-    },
-    {
-      label: "POINTS",
-      icon: "assets/stat-icons/points.png",
-      val: hasGames ? ptsAvg.toFixed(1) : "-",
-      goal: "30+",
-      met: hasGames && ptsAvg >= 30,
-      hue: goalHue(ptsAvg / 30)
-    },
-    {
-      label: "ASSISTS",
-      icon: "assets/stat-icons/assists.png",
-      val: hasGames ? astAvg.toFixed(1) : "-",
-      goal: "10+",
-      met: hasGames && astAvg >= 10,
-      hue: goalHue(astAvg / 10)
-    },
-    {
-      label: "STEALS",
-      icon: "assets/stat-icons/steals.png",
-      val: hasGames ? stlAvg.toFixed(1) : "-",
-      goal: "10+",
-      met: hasGames && stlAvg >= 10,
-      hue: goalHue(stlAvg / 10)
-    },
-    {
-      label: "PUTBACKS",
-      icon: "assets/stat-icons/putbacks.png",
-      val: hasGames ? putAvg.toFixed(1) : "-",
-      goal: "8+",
-      met: hasGames && putAvg >= 8,
-      hue: goalHue(putAvg / 8)
-    },
-    {
-      label: "FIELD GOAL %",
-      icon: "assets/stat-icons/fg.png",
-      val: hasGames ? `${fgPct.toFixed(0)}%` : "-",
-      goal: "25%+",
-      met: hasGames && fgPct >= 25,
-      hue: goalHue(fgPct / 25)
-    },
-    {
-      label: "FREE THROW %",
-      icon: "assets/stat-icons/ft.png",
-      val: hasGames ? `${ftPct.toFixed(0)}%` : "-",
-      goal: "45%+",
-      met: hasGames && ftPct >= 45,
-      hue: goalHue(ftPct / 45)
+    const rebAvg = hasGames ? avgOf(games, (g) => g.reb) : 0;
+    const tovAvg = hasGames ? avgOf(games, (g) => g.tov) : 0;
+    const ptsAvg = hasGames ? avgOf(games, (g) => g.pts) : 0;
+    const astAvg = hasGames ? avgOf(games, (g) => g.ast) : 0;
+    const stlAvg = hasGames ? avgOf(games, (g) => g.stl) : 0;
+    const putAvg = hasGames ? avgOf(games, (g) => g.putbacks) : 0;
+    const fgPct = hasGames ? pct(season.fgm, season.fga) : 0;
+    const ftPct = hasGames ? pct(season.ftm, season.fta) : 0;
+
+    // Turnovers: lower is better (<10 is goal; 7 or less = full green, 16+ = full red)
+    const tovProgress = tovAvg < 10
+      ? 0.92 + Math.min(0.08, ((10 - tovAvg) / 4) * 0.08)
+      : Math.max(0, 0.72 - ((tovAvg - 10) / 8) * 0.72);
+
+    const goalTiles = [
+      {
+        label: "REBOUNDS",
+        icon: "assets/stat-icons/rebounds.png",
+        val: hasGames ? rebAvg.toFixed(1) : "-",
+        goal: "20+",
+        met: hasGames && rebAvg >= 20,
+        hue: goalHue(rebAvg / 20)
+      },
+      {
+        label: "TURNOVERS",
+        icon: "assets/stat-icons/turnovers.png",
+        val: hasGames ? tovAvg.toFixed(1) : "-",
+        goal: "<10",
+        met: hasGames && tovAvg < 10,
+        hue: goalHue(tovProgress)
+      },
+      {
+        label: "POINTS",
+        icon: "assets/stat-icons/points.png",
+        val: hasGames ? ptsAvg.toFixed(1) : "-",
+        goal: "30+",
+        met: hasGames && ptsAvg >= 30,
+        hue: goalHue(ptsAvg / 30)
+      },
+      {
+        label: "ASSISTS",
+        icon: "assets/stat-icons/assists.png",
+        val: hasGames ? astAvg.toFixed(1) : "-",
+        goal: "10+",
+        met: hasGames && astAvg >= 10,
+        hue: goalHue(astAvg / 10)
+      },
+      {
+        label: "STEALS",
+        icon: "assets/stat-icons/steals.png",
+        val: hasGames ? stlAvg.toFixed(1) : "-",
+        goal: "10+",
+        met: hasGames && stlAvg >= 10,
+        hue: goalHue(stlAvg / 10)
+      },
+      {
+        label: "PUTBACKS",
+        icon: "assets/stat-icons/putbacks.png",
+        val: hasGames ? putAvg.toFixed(1) : "-",
+        goal: "8+",
+        met: hasGames && putAvg >= 8,
+        hue: goalHue(putAvg / 8)
+      },
+      {
+        label: "FIELD GOAL %",
+        icon: "assets/stat-icons/fg.png",
+        val: hasGames ? `${fgPct.toFixed(0)}%` : "-",
+        goal: "25%+",
+        met: hasGames && fgPct >= 25,
+        hue: goalHue(fgPct / 25)
+      },
+      {
+        label: "FREE THROW %",
+        icon: "assets/stat-icons/ft.png",
+        val: hasGames ? `${ftPct.toFixed(0)}%` : "-",
+        goal: "45%+",
+        met: hasGames && ftPct >= 45,
+        hue: goalHue(ftPct / 45)
+      }
+    ];
+
+    // Top bar
+    const wins = games.filter((g) => g.pts > g.oppPts).length;
+    document.getElementById("chipRecord").textContent = `${wins}–${games.length - wins}`;
+    const hitCount = goalTiles.filter((t) => t.met).length;
+    document.getElementById("goalsHitCount").textContent = `${hitCount} / ${goalTiles.length}`;
+    document.getElementById("goalsPips").innerHTML = goalTiles
+      .map((t) => `<span class="goal-pip ${t.met ? "is-hit" : ""}" title="${t.label}"></span>`)
+      .join("");
+
+    const renderTile = (t) => `
+      <article class="stat-tile ${hasGames ? "stat-tile--goal" : ""}"${hasGames ? ` style="--tile-h:${t.hue}"` : ""}>
+        <img src="${t.icon.replace(".png", "-wm.png")}" alt="" class="stat-tile__wm" aria-hidden="true" loading="lazy">
+        <div class="stat-tile__head">
+          <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">
+          <h2 class="stat-tile__name">${t.label}</h2>
+        </div>
+        <div class="stat-tile__nums">
+          <div class="stat-metric">
+            <span class="stat-metric__label">AVG</span>
+            <strong class="stat-metric__val">${t.val}</strong>
+          </div>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <div class="stat-metric stat-metric--goal">
+            <span class="stat-metric__label">GOAL</span>
+            <strong class="stat-metric__val">${t.goal}</strong>
+          </div>
+        </div>
+      </article>`;
+
+    document.getElementById("allStatsGrid").innerHTML = goalTiles.map(renderTile).join("");
+  };
+
+  renderTeamStats();
+  window.addEventListener("storage", (e) => {
+    if (!e.key || e.key.startsWith(SHEET_STORAGE_PREFIX)) {
+      renderTeamStats();
     }
-  ];
-
-  // Top bar
-  const wins = games.filter((g) => g.pts > g.oppPts).length;
-  document.getElementById("chipRecord").textContent = `${wins}–${games.length - wins}`;
-  const hitCount = goalTiles.filter((t) => t.met).length;
-  document.getElementById("goalsHitCount").textContent = `${hitCount} / ${goalTiles.length}`;
-  document.getElementById("goalsPips").innerHTML = goalTiles
-    .map((t) => `<span class="goal-pip ${t.met ? "is-hit" : ""}" title="${t.label}"></span>`)
-    .join("");
-
-  const renderTile = (t) => `
-    <article class="stat-tile ${hasGames ? "stat-tile--goal" : ""}"${hasGames ? ` style="--tile-h:${t.hue}"` : ""}>
-      <img src="${t.icon.replace(".png", "-wm.png")}" alt="" class="stat-tile__wm" aria-hidden="true" loading="lazy">
-      <div class="stat-tile__head">
-        <img src="${t.icon}" alt="" class="stat-tile__icon" width="60" height="60" loading="lazy">
-        <h2 class="stat-tile__name">${t.label}</h2>
-      </div>
-      <div class="stat-tile__nums">
-        <div class="stat-metric">
-          <span class="stat-metric__label">AVG</span>
-          <strong class="stat-metric__val">${t.val}</strong>
-        </div>
-        <span class="stat-divider" aria-hidden="true"></span>
-        <div class="stat-metric stat-metric--goal">
-          <span class="stat-metric__label">GOAL</span>
-          <strong class="stat-metric__val">${t.goal}</strong>
-        </div>
-      </div>
-    </article>`;
-
-  document.getElementById("allStatsGrid").innerHTML = goalTiles.map(renderTile).join("");
+  });
 });

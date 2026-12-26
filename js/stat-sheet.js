@@ -154,21 +154,23 @@ function saveGameState() {
 }
 
 function getLockStatus(state) {
-  if (!state || !state.completedAt) return { mode: "live", remainingMs: 0 };
-  const elapsed = Date.now() - state.completedAt;
-  if (elapsed >= GRACE_MS) return { mode: "locked", remainingMs: 0 };
-  return { mode: "grace", remainingMs: GRACE_MS - elapsed };
+  if (!state || !state.completedAt) return { mode: "live" };
+  return { mode: "complete" };
 }
 
 function isLocked() {
-  return getLockStatus(sheetState).mode === "locked";
+  return false;
 }
 
-function formatRemaining(ms) {
-  const totalMin = Math.max(0, Math.ceil(ms / 60000));
-  const hrs = Math.floor(totalMin / 60);
-  const mins = totalMin % 60;
-  return `${hrs}h ${String(mins).padStart(2, "0")}m`;
+function formatCompletedStamp(ts) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: TIMEZONE,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(new Date(ts));
 }
 
 function getSavedBadge(gameId) {
@@ -177,7 +179,6 @@ function getSavedBadge(gameId) {
     if (!raw) return "";
     const p = JSON.parse(raw);
     if (!p) return "";
-    if (p.completedAt && Date.now() - p.completedAt >= GRACE_MS) return "🔒 ";
     if (p.completedAt) return "✓ ";
   } catch {
     // ignore
@@ -436,12 +437,12 @@ function playWhistleAnimation() {
 }
 
 function finishGame() {
-  if (!sheetState || isLocked() || sheetState.completedAt) return;
+  if (!sheetState || sheetState.completedAt) return;
   sheetState.completedAt = Date.now();
   saveGameState();
   renderAll();
   playWhistleAnimation();
-  showToast("Game complete · 48h edit window started");
+  showToast("Game complete · Timestamp saved");
 }
 
 function reopenGame() {
@@ -624,27 +625,16 @@ function renderAll() {
     finishBtn.textContent = "FINISH GAME";
     finishBtn.disabled = false;
     resetBtn.disabled = false;
-  } else if (lock.mode === "grace") {
+  } else {
     banner.classList.remove("is-hidden", "is-locked");
     titleEl.textContent = "GAME COMPLETE";
-    detailEl.textContent = `${formatRemaining(lock.remainingMs)} left to edit`;
-    noteEl.textContent = "Final stats stay editable for 48 hours, then permanently lock.";
+    detailEl.textContent = `Completed ${formatCompletedStamp(sheetState.completedAt)}`;
+    noteEl.textContent = "Timestamp saved. Tap REOPEN anytime to edit stats.";
     badge.textContent = "FINAL";
     badge.className = "team-sheet-tile__state is-complete";
     finishBtn.textContent = "FINISHED";
     finishBtn.disabled = true;
     resetBtn.disabled = false;
-  } else {
-    banner.classList.remove("is-hidden");
-    banner.classList.add("is-locked");
-    titleEl.textContent = "LOCKED · FINAL";
-    detailEl.textContent = "48h edit window closed";
-    noteEl.textContent = "Final stats are permanently locked. Use COPY STATS to export.";
-    badge.textContent = "LOCKED";
-    badge.className = "team-sheet-tile__state is-locked";
-    finishBtn.textContent = "LOCKED";
-    finishBtn.disabled = true;
-    resetBtn.disabled = true;
   }
 
   document.getElementById("statList").classList.toggle("is-locked", locked);
