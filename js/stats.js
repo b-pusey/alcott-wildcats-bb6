@@ -21,82 +21,73 @@ function goalHue(progress) {
   return Math.round(54 + ((p - 0.85) / 0.15) * 94);
 }
 
-const SHEET_STORAGE_PREFIX = "alcott_team_sheet_v3_";
-
-function loadLocalSheetGames() {
-  if (window.IS_PROD_VIEW) return [];
-  const localGames = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || !k.startsWith(SHEET_STORAGE_PREFIX)) continue;
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      const p = JSON.parse(raw);
-      if (!p || !p.teams?.alcott) continue;
-
-      const a = p.teams.alcott;
-      const o = p.teams.away || {};
-      const fgm = Math.max(0, (a.fg2m || 0) + (a.fg3m || 0));
-      const fga = Math.max(0, fgm + (a.fgMiss || 0));
-      const ftm = Math.max(0, a.ftm || 0);
-      const fta = Math.max(0, ftm + (a.ftMiss || 0));
-      const pts = Math.max(0, (a.fg2m || 0) * 2 + (a.fg3m || 0) * 3 + ftm + (a.manualPts || 0));
-      const oppPts = Math.max(0, (o.fg2m || 0) * 2 + (o.fg3m || 0) * 3 + (o.ftm || 0) + (o.manualPts || 0));
-      const oreb = Math.max(0, a.oreb || 0);
-      const dreb = Math.max(0, a.dreb || (oreb === 0 ? a.reb || 0 : 0));
-      const hasActivity =
-        (Array.isArray(p.history) && p.history.length > 0) ||
-        Boolean(p.completedAt) ||
-        pts > 0 ||
-        oppPts > 0 ||
-        fga > 0 ||
-        fta > 0 ||
-        oreb + dreb > 0;
-
-      if (!hasActivity) continue;
-
-      localGames.push({
-        gameId: p.gameId || k.slice(SHEET_STORAGE_PREFIX.length),
-        opponent: p.opponent || "Opponent",
-        oppPts,
-        players: [
-          {
-            pts,
-            oreb,
-            dreb,
-            ast: Math.max(0, a.ast || 0),
-            stl: Math.max(0, a.stl || 0),
-            tov: Math.max(0, a.tov || 0),
-            fouls: 0,
-            fgm,
-            fga,
-            tpm: Math.max(0, a.fg3m || 0),
-            tpa: Math.max(0, a.fg3m || 0),
-            ftm,
-            fta,
-            putbacks: Math.max(0, a.putbacks || 0),
-            pip: 0
-          }
-        ]
-      });
-    }
-  } catch {
-    // ignore storage errors
+function whenAlcottLiveReady(cb) {
+  if (window.AlcottLive) {
+    cb(window.AlcottLive);
+  } else {
+    window.addEventListener("alcott-live-ready", () => cb(window.AlcottLive), { once: true });
   }
-  return localGames;
+}
+
+function normalizeCloudGame(doc) {
+  if (!doc || !doc.teams?.alcott) return null;
+  const a = doc.teams.alcott;
+  const o = doc.teams.away || {};
+  const fgm = Math.max(0, (a.fg2m || 0) + (a.fg3m || 0));
+  const fga = Math.max(0, fgm + (a.fgMiss || 0));
+  const ftm = Math.max(0, a.ftm || 0);
+  const fta = Math.max(0, ftm + (a.ftMiss || 0));
+  const pts = Math.max(0, (a.fg2m || 0) * 2 + (a.fg3m || 0) * 3 + ftm + (a.manualPts || 0));
+  const oppPts = Math.max(0, (o.fg2m || 0) * 2 + (o.fg3m || 0) * 3 + (o.ftm || 0) + (o.manualPts || 0));
+  const oreb = Math.max(0, a.oreb || 0);
+  const dreb = Math.max(0, a.dreb || (oreb === 0 ? a.reb || 0 : 0));
+  const hasActivity =
+    (Array.isArray(doc.history) && doc.history.length > 0) ||
+    Boolean(doc.completedAt) ||
+    pts > 0 ||
+    oppPts > 0 ||
+    fga > 0 ||
+    fta > 0 ||
+    oreb + dreb > 0;
+
+  if (!hasActivity) return null;
+
+  return {
+    gameId: String(doc.gameId || doc.id || ""),
+    opponent: doc.opponent || "Opponent",
+    oppPts,
+    players: [
+      {
+        pts,
+        oreb,
+        dreb,
+        ast: Math.max(0, a.ast || 0),
+        stl: Math.max(0, a.stl || 0),
+        tov: Math.max(0, a.tov || 0),
+        fouls: 0,
+        fgm,
+        fga,
+        tpm: Math.max(0, a.fg3m || 0),
+        tpa: Math.max(0, a.fg3m || 0),
+        ftm,
+        fta,
+        putbacks: Math.max(0, a.putbacks || 0),
+        pip: 0
+      }
+    ]
+  };
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   const statsFile = window.FEATURES?.sampleData ? "data/sample-stats.json" : "data/season-stats.json";
   const baseStats = await loadJSON(statsFile).catch(() => ({ games: [] }));
+  let cloudLiveGames = [];
 
   const renderTeamStats = () => {
     const baseGames = Array.isArray(baseStats.games) ? baseStats.games : [];
-    const localGames = loadLocalSheetGames();
     const mergedMap = new Map();
     baseGames.forEach((g) => mergedMap.set(String(g.gameId), g));
-    localGames.forEach((g) => mergedMap.set(String(g.gameId), g));
+    cloudLiveGames.forEach((g) => mergedMap.set(String(g.gameId), g));
     const stats = { games: Array.from(mergedMap.values()) };
 
     const hasGames = stats.games.length > 0;
@@ -217,9 +208,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   renderTeamStats();
-  window.addEventListener("storage", (e) => {
-    if (!e.key || e.key.startsWith(SHEET_STORAGE_PREFIX)) {
-      renderTeamStats();
-    }
+  whenAlcottLiveReady((live) => {
+    live.subscribeAllGames(
+      (docs) => {
+        cloudLiveGames = (docs || []).map(normalizeCloudGame).filter(Boolean);
+        renderTeamStats();
+      },
+      () => {
+        // Keep base stats if offline
+      }
+    );
   });
 });

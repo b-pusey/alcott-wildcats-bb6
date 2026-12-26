@@ -104,6 +104,9 @@ def scan_file(path: Path, findings: list) -> None:
                 # Allow documentation examples inside .agents/
                 if str(rel).startswith(".agents/") and kind == "local_user_path" and "<username>" in line:
                     continue
+                # Allow public Firebase Web Client config identifier (security enforced by firestore.rules)
+                if str(rel) == "js/firebase-live.js" and kind == "secret_token" and val.startswith("AIza"):
+                    continue
                 findings.append((rel, lineno, kind, val[:42]))
 
 

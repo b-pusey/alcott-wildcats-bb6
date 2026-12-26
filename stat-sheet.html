@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=9">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=11">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
@@ -48,11 +48,11 @@
   </header>
 
   <main class="sheet-main" id="sheetMain">
-    <!-- STICKY TOP UTILITY BAR: GAME PICKER + SAVED + PROMINENT UNDO -->
-    <section class="sheet-utility-bar" aria-label="Game picker and undo">
+    <!-- STICKY TOP UTILITY BAR: GAME PICKER + LOCAL/LIVE MODE + PROMINENT UNDO -->
+    <section class="sheet-utility-bar" aria-label="Game picker, live broadcast mode, and undo">
       <label for="gameSelect" class="visually-hidden">Select game</label>
       <select id="gameSelect" class="sheet-select"></select>
-      <span class="save-badge" id="saveIndicator" aria-live="polite">SAVED</span>
+      <button type="button" class="mode-badge" id="modeBadgeBtn" title="Private to your phone — tap to enter Official Scorer key">LOCAL</button>
       <button type="button" id="btnUndo" class="undo-btn" disabled>↶ UNDO</button>
     </section>
 
@@ -288,6 +288,7 @@
 
   <script src="js/common.js"></script>
   <script src="js/opponents.js"></script>
-  <script src="js/stat-sheet.js?v=10"></script>
+  <script type="module" src="js/firebase-live.js?v=1"></script>
+  <script src="js/stat-sheet.js?v=11"></script>
 </body>
 </html>

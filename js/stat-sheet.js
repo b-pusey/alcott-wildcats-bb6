@@ -25,6 +25,20 @@ let toastTimer = null;
 let graceTicker = null;
 let whistleTimer = null;
 
+// Live Firestore broadcast state (default: private LOCAL mode)
+let isLiveMode = false;
+let unsubLiveGame = null;
+let pendingBackupPrompt = false;
+let lastPublishedTs = 0;
+
+function whenAlcottLiveReady(cb) {
+  if (window.AlcottLive) {
+    cb(window.AlcottLive);
+  } else {
+    window.addEventListener("alcott-live-ready", () => cb(window.AlcottLive), { once: true });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     const schedule = await loadJSON("data/schedule.json");
@@ -39,7 +53,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     wireControls();
+    updateModeBadge();
     startGraceTicker();
+
+    // Initialize Official Scorer mode if ?scorer=<key> or existing tab session
+    whenAlcottLiveReady(async (live) => {
+      await initLiveScorerFromUrlOrSession(live);
+    });
   } catch {
     showToast("Could not load schedule");
   }
@@ -140,16 +160,203 @@ function loadGameState(game) {
   }
 }
 
-function saveGameState() {
+function saveGameState({ publish = true } = {}) {
   if (!currentGame || !sheetState) return;
   sheetState.updatedAt = Date.now();
   try {
     localStorage.setItem(storageKey(currentGame.id), JSON.stringify(sheetState));
-    const badge = document.getElementById("saveIndicator");
-    if (badge) badge.textContent = "SAVED";
     refreshSelectorLabels();
   } catch {
     showToast("Storage full — tap COPY STATS to save");
+  }
+
+  // Only push to Firestore when explicitly authorized in ● LIVE mode
+  if (publish && isLiveMode && window.AlcottLive?.isAuthorized()) {
+    lastPublishedTs = sheetState.updatedAt;
+    window.AlcottLive.publishGame(currentGame.id, sheetState).then((res) => {
+      if (!res.ok) {
+        showToast(`Live sync error: ${res.error || "retry"}`);
+      }
+    });
+  }
+}
+
+function hasSheetActivity(state) {
+  if (!state) return false;
+  if (state.completedAt) return true;
+  if (Array.isArray(state.history) && state.history.length > 0) return true;
+  const a = deriveTotals(sanitizeTeamStats(state.teams?.alcott));
+  const o = deriveTotals(sanitizeTeamStats(state.teams?.away));
+  return a.pts > 0 || o.pts > 0 || a.fga > 0 || o.fga > 0 || a.reb > 0 || o.reb > 0;
+}
+
+function adoptCloudState(cloudDoc) {
+  if (!currentGame || !cloudDoc) return;
+  sheetState = {
+    version: 3,
+    gameId: currentGame.id,
+    opponent: cloudDoc.opponent || currentGame.opponent,
+    teams: {
+      alcott: sanitizeTeamStats(cloudDoc.teams?.alcott),
+      away: sanitizeTeamStats(cloudDoc.teams?.away)
+    },
+    history: Array.isArray(cloudDoc.history) ? cloudDoc.history : [],
+    completedAt: Number.isFinite(cloudDoc.completedAt) ? cloudDoc.completedAt : null,
+    updatedAt: Number.isFinite(cloudDoc.updatedAt) ? cloudDoc.updatedAt : Date.now()
+  };
+  try {
+    localStorage.setItem(storageKey(currentGame.id), JSON.stringify(sheetState));
+    refreshSelectorLabels();
+  } catch {
+    // ignore
+  }
+  renderAll();
+}
+
+function updateModeBadge() {
+  const btn = document.getElementById("modeBadgeBtn");
+  if (!btn) return;
+  if (isLiveMode) {
+    btn.textContent = "● LIVE";
+    btn.classList.add("is-live");
+    btn.title = "Broadcasting live to website — tap for options";
+  } else {
+    btn.textContent = "LOCAL";
+    btn.classList.remove("is-live");
+    btn.title = "Private to your phone — tap to enter Official Scorer key";
+  }
+}
+
+function stopLiveSubscription() {
+  if (unsubLiveGame) {
+    unsubLiveGame();
+    unsubLiveGame = null;
+  }
+}
+
+function startLiveSubscriptionForCurrentGame({ offerBackupPromote = false } = {}) {
+  stopLiveSubscription();
+  if (!isLiveMode || !window.AlcottLive || !currentGame) return;
+  const gameId = currentGame.id;
+  pendingBackupPrompt = offerBackupPromote;
+
+  unsubLiveGame = window.AlcottLive.subscribeGame(
+    gameId,
+    (cloudDoc) => {
+      if (!currentGame || currentGame.id !== gameId || !isLiveMode) return;
+      const cloudActive = hasSheetActivity(cloudDoc);
+      const localActive = hasSheetActivity(sheetState);
+
+      if (pendingBackupPrompt) {
+        pendingBackupPrompt = false;
+        const countsDiffer =
+          !cloudActive ||
+          (cloudDoc.history?.length || 0) !== (sheetState.history?.length || 0) ||
+          (cloudDoc.updatedAt || 0) !== (sheetState.updatedAt || 0);
+
+        if (localActive && countsDiffer) {
+          const publishLocal = confirm("Publish your local stats for this game to the live site?");
+          if (publishLocal) {
+            lastPublishedTs = Date.now();
+            sheetState.updatedAt = lastPublishedTs;
+            window.AlcottLive.publishGame(gameId, sheetState).then((res) => {
+              if (res.ok) showToast("Published local stats to live site!");
+              else showToast(`Live publish failed: ${res.error || "error"}`);
+            });
+            return;
+          }
+          if (cloudActive) {
+            adoptCloudState(cloudDoc);
+            showToast("Loaded live game stats");
+          }
+          return;
+        }
+
+        if (cloudActive && !localActive) {
+          adoptCloudState(cloudDoc);
+          showToast("Synced live game stats");
+        }
+        return;
+      }
+
+      // Subsequent updates (halftime handoff sync from another official scorer)
+      if (!cloudDoc) return;
+      const cloudTs = Number(cloudDoc.updatedAt) || 0;
+      if (cloudTs === lastPublishedTs) return;
+      if (cloudTs > (sheetState?.updatedAt || 0)) {
+        adoptCloudState(cloudDoc);
+      }
+    },
+    () => {
+      // Ignore transient offline listener errors
+    }
+  );
+}
+
+async function initLiveScorerFromUrlOrSession(live) {
+  const params = new URLSearchParams(location.search);
+  const scorerKey = params.get("scorer");
+
+  if (scorerKey) {
+    // Strip ?scorer= from URL immediately so screenshots never leak the key
+    params.delete("scorer");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : ""));
+
+    const res = await live.authorizeScorer(scorerKey);
+    if (res.ok) {
+      isLiveMode = true;
+      updateModeBadge();
+      startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
+      showToast("● LIVE TO SITE — Official Scorer active");
+    } else {
+      isLiveMode = false;
+      updateModeBadge();
+      showToast("Invalid Official Scorer key — staying in LOCAL mode");
+    }
+    return;
+  }
+
+  const restored = await live.tryRestoreScorerSession();
+  if (restored) {
+    isLiveMode = true;
+    updateModeBadge();
+    startLiveSubscriptionForCurrentGame({ offerBackupPromote: false });
+  }
+}
+
+async function handleModeBadgeClick() {
+  if (isLiveMode) {
+    const exit = confirm(
+      "Currently broadcasting ● LIVE to the website.\n\nSwitch back to private LOCAL MODE?"
+    );
+    if (!exit) return;
+    window.AlcottLive?.exitLiveMode();
+    isLiveMode = false;
+    stopLiveSubscription();
+    updateModeBadge();
+    showToast("Switched to private LOCAL mode");
+    return;
+  }
+
+  if (!window.AlcottLive) {
+    showToast("Live sync loading — try again in a second");
+    return;
+  }
+
+  const key = prompt("Enter Official Scorer key to broadcast ● LIVE to the website:");
+  if (!key || !key.trim()) return;
+
+  const res = await window.AlcottLive.authorizeScorer(key.trim());
+  if (res.ok) {
+    isLiveMode = true;
+    updateModeBadge();
+    startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
+    showToast("● LIVE TO SITE — Official Scorer active");
+  } else {
+    isLiveMode = false;
+    updateModeBadge();
+    showToast("Invalid Official Scorer key — staying in LOCAL mode");
   }
 }
 
@@ -240,6 +447,9 @@ function selectGame(gameId, { updateUrl = true } = {}) {
   }
 
   renderAll();
+  if (isLiveMode) {
+    startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
+  }
 }
 
 function setActiveTeam(teamKey) {
@@ -458,7 +668,10 @@ function resetGame() {
   const ok = confirm(`Reset all stats for Alcott vs ${currentGame.opponent}?`);
   if (!ok) return;
   sheetState = createEmptyState(currentGame);
-  saveGameState();
+  saveGameState({ publish: false });
+  if (isLiveMode && window.AlcottLive?.isAuthorized()) {
+    window.AlcottLive.clearLiveGame(currentGame.id);
+  }
   renderAll();
   showToast("Game stats reset");
 }
@@ -711,6 +924,7 @@ function wireControls() {
     applyStatAction(btn.dataset.act);
   });
 
+  document.getElementById("modeBadgeBtn").addEventListener("click", handleModeBadgeClick);
   document.getElementById("btnUndo").addEventListener("click", undoLast);
   document.getElementById("btnFinishGame").addEventListener("click", finishGame);
   document.getElementById("btnReopenGame").addEventListener("click", reopenGame);
