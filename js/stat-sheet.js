@@ -179,21 +179,21 @@ function getSavedBadge(gameId) {
     if (!p) return "";
     if (p.completedAt && Date.now() - p.completedAt >= GRACE_MS) return "🔒 ";
     if (p.completedAt) return "✓ ";
-    if (p.history && p.history.length > 0) return "● ";
   } catch {
     // ignore
   }
   return "";
 }
 
+function formatGameOptionLabel(g) {
+  const d = g.isTbc || !g.start ? "TBC" : fmtDate(g.start, { month: "numeric", day: "numeric" });
+  return `${getSavedBadge(g.id)}${d} ${g.opponent}`;
+}
+
 function populateGameSelector(games, selectedId) {
   const sel = document.getElementById("gameSelect");
   sel.innerHTML = games
-    .map((g) => {
-      const d = fmtDate(g.start, { month: "short", day: "numeric" });
-      const tag = g.isScrimmage ? " [SCRIM]" : "";
-      return `<option value="${escapeHTML(g.id)}"${g.id === selectedId ? " selected" : ""}>${getSavedBadge(g.id)}${escapeHTML(d)} · vs ${escapeHTML(g.opponent)}${tag}</option>`;
-    })
+    .map((g) => `<option value="${escapeHTML(g.id)}"${g.id === selectedId ? " selected" : ""}>${escapeHTML(formatGameOptionLabel(g))}</option>`)
     .join("");
 }
 
@@ -203,9 +203,7 @@ function refreshSelectorLabels() {
   Array.from(sel.options).forEach((opt) => {
     const g = gamesList.find((x) => x.id === opt.value);
     if (!g) return;
-    const d = fmtDate(g.start, { month: "short", day: "numeric" });
-    const tag = g.isScrimmage ? " [SCRIM]" : "";
-    opt.textContent = `${getSavedBadge(g.id)}${d} · vs ${g.opponent}${tag}`;
+    opt.textContent = formatGameOptionLabel(g);
   });
 }
 
