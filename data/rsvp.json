@@ -1,6 +1,6 @@
 {
   "source": "TeamSnap",
-  "updatedAt": "2026-12-21T16:03:39Z",
+  "updatedAt": "2026-12-27T23:41:39Z",
   "games": {
     "377586519": {
       "p01": "in",
@@ -179,7 +179,7 @@
       "p03": "out",
       "p04": "in",
       "p05": "out",
-      "p07": "none",
+      "p07": "in",
       "p08": "none",
       "p09": "none",
       "p10": "in",
