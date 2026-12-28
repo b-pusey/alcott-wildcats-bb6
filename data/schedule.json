@@ -40,6 +40,21 @@
       "scoreAgainst": null
     },
     {
+      "id": "scrimmage-oscar-mayer-dec29",
+      "isScrimmage": true,
+      "start": "2026-12-29T15:00:00Z",
+      "arrival": "2026-12-29T14:45:00Z",
+      "end": "2026-12-29T17:00:00Z",
+      "homeAway": "Away",
+      "opponent": "Oscar Mayer",
+      "divisionCode": "SCRIMMAGE",
+      "location": "Oscar Mayer (Belden & Racine) · Entrance: Door 5",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Oscar+Mayer+Magnet+School+2250+N+Clifton+Ave+Chicago+IL",
+      "canceled": false,
+      "scoreFor": null,
+      "scoreAgainst": null
+    },
+    {
       "id": "377393943",
       "start": "2027-01-06T23:00:00Z",
       "arrival": "2027-01-06T22:45:00Z",
@@ -175,24 +190,6 @@
       "divisionCode": "NBL · B6B",
       "location": "Chase Park",
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chase+Park+Chicago+IL",
-      "canceled": false,
-      "scoreFor": null,
-      "scoreAgainst": null
-    },
-    {
-      "id": "scrimmage-oscar-mayer-tbc",
-      "isScrimmage": true,
-      "isTbc": true,
-      "start": null,
-      "arrival": null,
-      "end": null,
-      "dateLabel": "TBC",
-      "timeLabel": "TBC",
-      "homeAway": "Away",
-      "opponent": "Oscar Mayer",
-      "divisionCode": "SCRIMMAGE",
-      "location": "Oscar Mayer (Belden & Racine)",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Oscar+Mayer+Magnet+School+2250+N+Clifton+Ave+Chicago+IL",
       "canceled": false,
       "scoreFor": null,
       "scoreAgainst": null
