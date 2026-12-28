@@ -28,6 +28,7 @@ const state = {
   view: "list",
   calMonthIndex: 1, // Default Calendar to January 2027 (tip-off month!)
   selectedCalDateKey: null,
+  selectedEventKey: null,
   selectedGameId: null,
   selectedPracticeId: null
 };
@@ -322,11 +323,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   updateHeaderCount();
+  renderAllEventsPanel();
   renderGamesPanel();
   renderPracticesPanel();
   renderCalendar();
   bindControls();
 });
+
+function eventKey(ev) {
+  return `${ev.eventType}:${ev.id}`;
+}
 
 function getNextUpcoming(list) {
   const now = new Date();
@@ -429,26 +435,31 @@ function renderGameDetailPanel() {
   if (!panel) return;
   const g = state.games.find((x) => x.id === state.selectedGameId) || getNextUpcoming(state.games);
   if (!g) return;
+  renderGameDetailInto(panel, g);
+}
 
+function renderGameDetailInto(panel, g, { isOverallNext = false } = {}) {
   const opp = getOpponentMeta(g.opponent);
   const rec = teamRecord(opp.school);
   const now = new Date();
   const nextGame = getNextUpcoming(state.games);
   const isTbc = Boolean(g.isTbc || !g.start);
-  const isNext = nextGame && g.id === nextGame.id;
+  const isNext = isOverallNext || (nextGame && g.id === nextGame.id);
   const isPast = !isTbc && g.end && new Date(g.end) < now;
 
   const dateLong = isTbc ? (g.dateLabel || "TBC") : fmtDate(g.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
   const timeText = isTbc ? (g.timeLabel || "TBC") : fmtTime(g.start);
   const arriveText = !isTbc && g.arrival ? `Arrive ${fmtTime(g.arrival)}` : "";
   const countdown = isTbc ? "DATE & TIME TBC" : isPast ? "COMPLETED" : formatCountdown(g.start);
-  const statusPill = g.isScrimmage
-    ? "SCRIMMAGE"
-    : isNext
-      ? "NEXT GAME"
-      : isPast
-        ? "PAST GAME"
-        : "UPCOMING GAME";
+  const statusPill = isOverallNext
+    ? (g.isScrimmage ? "NEXT UP · SCRIMMAGE" : "NEXT UP · GAME")
+    : g.isScrimmage
+      ? "SCRIMMAGE"
+      : isNext
+        ? "NEXT GAME"
+        : isPast
+          ? "PAST GAME"
+          : "UPCOMING GAME";
 
   const rsvpMap = state.gameRsvp[g.id] || {};
   const c = summarizeRsvp(state.roster, rsvpMap);
@@ -619,16 +630,25 @@ function renderPracticeDetailPanel() {
   if (!panel) return;
   const p = state.practices.find((x) => x.id === state.selectedPracticeId) || getNextUpcoming(state.practices);
   if (!p) return;
+  renderPracticeDetailInto(panel, p);
+}
 
+function renderPracticeDetailInto(panel, p, { isOverallNext = false } = {}) {
   const now = new Date();
   const nextPractice = getNextUpcoming(state.practices);
-  const isNext = nextPractice && p.id === nextPractice.id;
+  const isNext = isOverallNext || (nextPractice && p.id === nextPractice.id);
   const isPast = new Date(p.end) < now;
 
   const dateLong = fmtDate(p.start, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
   const timeText = p.timeLabel || fmtTime(p.start);
   const countdown = isPast ? "COMPLETED" : formatCountdown(p.start);
-  const statusPill = isNext ? "NEXT PRACTICE" : isPast ? "PAST PRACTICE" : "UPCOMING PRACTICE";
+  const statusPill = isOverallNext
+    ? "NEXT UP · PRACTICE"
+    : isNext
+      ? "NEXT PRACTICE"
+      : isPast
+        ? "PAST PRACTICE"
+        : "UPCOMING PRACTICE";
 
   const rsvpMap = state.practiceRsvp[p.id] || {};
   const c = summarizeRsvp(state.roster, rsvpMap);
@@ -690,6 +710,177 @@ function renderPracticeDetailPanel() {
     </div>
   `;
   initVenueMap(panel);
+}
+
+function renderAllEventsPanel() {
+  const container = document.getElementById("allEventsList");
+  if (!container) return;
+  container.innerHTML = "";
+
+  const now = new Date();
+  const nextOverall = getNextUpcoming(state.allEvents);
+  const nextOverallKey = nextOverall ? eventKey(nextOverall) : null;
+  if (!state.selectedEventKey && nextOverallKey) {
+    state.selectedEventKey = nextOverallKey;
+  }
+
+  let lastMonthGroup = "";
+
+  state.allEvents.forEach((ev) => {
+    const key = eventKey(ev);
+    const isTbc = Boolean(ev.isTbc || !ev.start);
+    const isNext = key === nextOverallKey;
+    const isPast = !isTbc && ev.end && new Date(ev.end) < now;
+    const isSelected = state.selectedEventKey === key;
+
+    const groupLabel = isTbc
+      ? "DATE TBC"
+      : fmtDate(ev.start, { month: "long", year: "numeric" }).toUpperCase();
+    if (groupLabel !== lastMonthGroup) {
+      lastMonthGroup = groupLabel;
+      const divider = document.createElement("div");
+      divider.className = "all-month-head";
+      divider.textContent = groupLabel;
+      container.appendChild(divider);
+    }
+
+    const row = document.createElement("button");
+    row.type = "button";
+    row.setAttribute("role", "listitem");
+
+    const dayStr = isTbc ? "DATE" : fmtDate(ev.start, { weekday: "short" }).toUpperCase();
+    const mdStr = isTbc
+      ? (ev.dateLabel || "TBC")
+      : fmtDate(ev.start, { month: "short", day: "2-digit" }).toUpperCase();
+
+    if (ev.eventType === "game") {
+      const opp = getOpponentMeta(ev.opponent);
+      const timeStr = isTbc ? (ev.timeLabel || "TBC") : fmtTime(ev.start);
+      const rsvpMap = state.gameRsvp[ev.id] || {};
+      const c = summarizeRsvp(state.roster, rsvpMap);
+      const typeBadge = ev.isScrimmage
+        ? `<span class="ev-type ev-type--scrimmage">SCRIMMAGE</span>`
+        : `<span class="ev-type ev-type--game">GAME</span>`;
+      const rsvpHtml = c.responded
+        ? `<span class="rsvp-mini">${c.in} IN</span>`
+        : `<span class="rsvp-mini rsvp-mini--empty">RSVP</span>`;
+
+      row.className = `ev-row ev-row--${ev.isScrimmage ? "scrimmage" : "game"} ${isNext ? "is-next" : ""} ${isPast ? "is-past" : ""} ${isSelected ? "is-selected" : ""}`;
+      row.style.setProperty("--opp", opp.primary);
+      row.innerHTML = `
+        <div class="gi-date">
+          <span>${dayStr}</span>
+          <strong>${mdStr}</strong>
+        </div>
+        <div class="ev-row__icon" aria-hidden="true">${renderMascotSVG(opp)}</div>
+        <div class="ev-row__body">
+          <div class="ev-row__top">
+            <span class="ev-row__title"><em class="gi-vs">vs.</em> ${escapeHTML(opp.school)}</span>
+            ${typeBadge}
+            ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
+          </div>
+          <div class="ev-row__meta">
+            <span>${escapeHTML(timeStr)}</span>
+            <span aria-hidden="true">·</span>
+            <span class="ev-row__loc">${escapeHTML(ev.location)}</span>
+          </div>
+        </div>
+        <div class="ev-row__right">
+          ${rsvpHtml}
+          <span class="gi-chev" aria-hidden="true">›</span>
+        </div>`;
+    } else {
+      const timeStr = ev.timeLabel || fmtTime(ev.start);
+      const rsvpMap = state.practiceRsvp[ev.id] || {};
+      const c = summarizeRsvp(state.roster, rsvpMap);
+      const rsvpHtml = c.responded
+        ? `<span class="rsvp-mini">${c.in} IN</span>`
+        : `<span class="rsvp-mini rsvp-mini--empty">RSVP</span>`;
+
+      row.className = `ev-row ev-row--practice ${ev.isAltLocation ? "is-alt" : ""} ${isNext ? "is-next" : ""} ${isPast ? "is-past" : ""} ${isSelected ? "is-selected" : ""}`;
+      row.innerHTML = `
+        <div class="gi-date">
+          <span>${dayStr}</span>
+          <strong>${mdStr}</strong>
+        </div>
+        <div class="ev-row__icon ev-row__icon--practice" aria-hidden="true">
+          <img src="assets/wildcat-mascot.png" alt="">
+        </div>
+        <div class="ev-row__body">
+          <div class="ev-row__top">
+            <span class="ev-row__title">Practice</span>
+            <span class="ev-type ev-type--practice">PRACTICE</span>
+            ${isNext ? `<span class="gi-next">NEXT</span>` : ""}
+          </div>
+          <div class="ev-row__meta">
+            <span>${escapeHTML(timeStr)}</span>
+            <span aria-hidden="true">·</span>
+            <span class="ev-row__loc ${ev.isAltLocation ? "is-alt-loc" : ""}">${ev.isAltLocation ? "★ " : ""}${escapeHTML(ev.shortLocation || ev.location)}</span>
+          </div>
+        </div>
+        <div class="ev-row__right">
+          ${rsvpHtml}
+          <span class="gi-chev" aria-hidden="true">›</span>
+        </div>`;
+    }
+
+    row.addEventListener("click", () => {
+      state.selectedEventKey = key;
+      renderAllEventsPanel();
+      renderAllDetailPanel();
+      const detailPanel = document.getElementById("allDetailPanel");
+      if (detailPanel && detailPanel.getBoundingClientRect().top < 0) {
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    container.appendChild(row);
+  });
+
+  const playoffs = document.createElement("div");
+  playoffs.className = "ev-row ev-row--playoffs";
+  playoffs.setAttribute("role", "listitem");
+  playoffs.innerHTML = `
+    <div class="gi-date">
+      <span>POSTSEASON</span>
+      <strong>MAR TBD</strong>
+    </div>
+    <div class="ev-row__icon" aria-hidden="true">🏆</div>
+    <div class="ev-row__body">
+      <div class="ev-row__top">
+        <span class="ev-row__title" style="color: var(--wildcat-gold);">PLAYOFFS</span>
+      </div>
+      <div class="ev-row__meta">
+        <span>TBD</span>
+        <span aria-hidden="true">·</span>
+        <span class="ev-row__loc">Matchup &amp; Gym TBD</span>
+      </div>
+    </div>
+    <div class="ev-row__right"></div>`;
+  container.appendChild(playoffs);
+
+  if (state.filter === "all") {
+    renderAllDetailPanel();
+  }
+}
+
+function renderAllDetailPanel() {
+  const panel = document.getElementById("allDetailPanel");
+  if (!panel) return;
+  const nextOverall = getNextUpcoming(state.allEvents);
+  const selected = state.allEvents.find((ev) => eventKey(ev) === state.selectedEventKey) || nextOverall;
+  if (!selected) return;
+
+  state.selectedEventKey = eventKey(selected);
+  const isOverallNext = Boolean(nextOverall && eventKey(selected) === eventKey(nextOverall));
+
+  panel.classList.toggle("sched-panel--game-detail", selected.eventType === "game");
+  panel.classList.toggle("sched-panel--practice-detail", selected.eventType === "practice");
+
+  if (selected.eventType === "game") {
+    renderGameDetailInto(panel, selected, { isOverallNext });
+  } else {
+    renderPracticeDetailInto(panel, selected, { isOverallNext });
+  }
 }
 
 function renderCalendar() {
@@ -889,6 +1080,8 @@ function bindControls() {
   const btnPractices = document.getElementById("btnFilterPractices");
   const btnClear = document.getElementById("btnClearFilter");
   const deck = document.getElementById("scheduleListView");
+  const allDetailPanel = document.getElementById("allDetailPanel");
+  const allEventsPanel = document.getElementById("allEventsPanel");
   const gamesPanel = document.getElementById("gamesPanel");
   const gameDetailPanel = document.getElementById("gameDetailPanel");
   const practicesPanel = document.getElementById("practicesPanel");
@@ -901,13 +1094,16 @@ function bindControls() {
     btnClear.classList.toggle("is-inactive", state.filter === "all");
 
     deck.dataset.filterState = state.filter;
-    gamesPanel.classList.toggle("is-hidden", state.filter === "practice");
+    allDetailPanel?.classList.toggle("is-hidden", state.filter !== "all");
+    allEventsPanel?.classList.toggle("is-hidden", state.filter !== "all");
+    gamesPanel.classList.toggle("is-hidden", state.filter !== "game");
     gameDetailPanel?.classList.toggle("is-hidden", state.filter !== "game");
-    practicesPanel.classList.toggle("is-hidden", state.filter === "game");
+    practicesPanel.classList.toggle("is-hidden", state.filter !== "practice");
     practiceDetailPanel?.classList.toggle("is-hidden", state.filter !== "practice");
 
     state.selectedCalDateKey = null;
     updateHeaderCount();
+    if (state.filter === "all") renderAllEventsPanel();
     renderGamesPanel();
     renderPracticesPanel();
     renderCalendar();
