@@ -4,7 +4,14 @@
 
 const RSVP_ORDER = { in: 0, maybe: 1, none: 2, out: 3 };
 const RSVP_LABEL = { in: "IN", maybe: "MAYBE", out: "OUT", none: "NO REPLY" };
-const LIVE_STORAGE_PREFIX = "alcott_team_sheet_v3_";
+
+function whenAlcottLiveReady(cb) {
+  if (window.AlcottLive) {
+    cb(window.AlcottLive);
+  } else {
+    window.addEventListener("alcott-live-ready", () => cb(window.AlcottLive), { once: true });
+  }
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
   const [schedule, roster, rsvp, standings] = await Promise.all([
@@ -50,7 +57,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderRsvp(roster.players, rsvpMap);
   renderPager(games, idx);
 
-  // Subscribe to live game state (localStorage now; Firestore plug-in ready in Step 2)
+  // Subscribe to official Firestore live broadcast (LOCAL MODE stays strictly private)
   subscribeToLiveGame(game.id, (liveState) => {
     renderLiveScoreAndStatus(game, liveState);
     renderLineScore(game, liveState);
@@ -60,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// LIVE STATE PROVIDER (localStorage v3 + cross-tab storage sync; Firestore-ready)
+// LIVE STATE PROVIDER (Firestore liveGames/{gameId} only — isolated from LOCAL)
 // ---------------------------------------------------------------------------
 function emptyTeamStats() {
   return {
@@ -122,27 +129,20 @@ function deriveTeamTotals(stats) {
   };
 }
 
-function loadLocalLiveState(gameId) {
-  try {
-    const raw = localStorage.getItem(`${LIVE_STORAGE_PREFIX}${gameId}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
-    return {
-      version: 3,
-      gameId,
-      opponent: parsed.opponent || "",
-      teams: {
-        alcott: sanitizeTeamStats(parsed.teams?.alcott),
-        away: sanitizeTeamStats(parsed.teams?.away)
-      },
-      history: Array.isArray(parsed.history) ? parsed.history : [],
-      completedAt: Number.isFinite(parsed.completedAt) ? parsed.completedAt : null,
-      updatedAt: Number.isFinite(parsed.updatedAt) ? parsed.updatedAt : null
-    };
-  } catch {
-    return null;
-  }
+function normalizeCloudState(gameId, raw) {
+  if (!raw || typeof raw !== "object") return null;
+  return {
+    version: 3,
+    gameId,
+    opponent: raw.opponent || "",
+    teams: {
+      alcott: sanitizeTeamStats(raw.teams?.alcott),
+      away: sanitizeTeamStats(raw.teams?.away)
+    },
+    history: Array.isArray(raw.history) ? raw.history : [],
+    completedAt: Number.isFinite(raw.completedAt) ? raw.completedAt : null,
+    updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : null
+  };
 }
 
 function hasLiveActivity(liveState) {
@@ -155,16 +155,23 @@ function hasLiveActivity(liveState) {
 }
 
 function subscribeToLiveGame(gameId, onUpdate) {
-  const key = `${LIVE_STORAGE_PREFIX}${gameId}`;
-  onUpdate(loadLocalLiveState(gameId));
-
-  const onStorage = (e) => {
-    if (e.key === null || e.key === key) {
-      onUpdate(loadLocalLiveState(gameId));
-    }
+  // Render clean 0-0 immediately until official Firestore doc arrives
+  onUpdate(null);
+  let unsub = null;
+  whenAlcottLiveReady((live) => {
+    unsub = live.subscribeGame(
+      gameId,
+      (cloudDoc) => {
+        onUpdate(normalizeCloudState(gameId, cloudDoc));
+      },
+      () => {
+        // Keep clean 0-0 if offline
+      }
+    );
+  });
+  return () => {
+    if (unsub) unsub();
   };
-  window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
 }
 
 // ---------------------------------------------------------------------------

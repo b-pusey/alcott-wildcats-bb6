@@ -1,0 +1,176 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the Alcott Wildcats 6th Grade Boys Basketball live scorekeeping
+// app (Zero Youth PII: team-level aggregate stats only):
+//
+// Collection: config
+// Document ID: scorer (singleton, admin-only via Admin SDK / REST API)
+// Fields:
+//   - key: string (required, 8..128 chars) - Shared secret used to
+//     authorize scorer sessions. Never readable or writable by clients.
+//
+// Collection: scorerSessions
+// Document ID: {uid} (matches Firebase Auth UID, including Anonymous Auth)
+// Fields:
+//   - key: string (required, 8..128 chars, must match /config/scorer.data.key)
+//   - grantedAt: int (required, Unix epoch ms)
+// Access: Write-only by the owning UID with the valid secret key.
+// Never readable or deletable by any client to prevent key leakage.
+//
+// Collection: liveGames
+// Document ID: {gameId} (1..64 chars)
+// Fields:
+//   - version: int (required, must equal 3)
+//   - gameId: string (required, 1..64 chars, must match {gameId}, immutable)
+//   - opponent: string (required, 1..60 chars)
+//   - teams: map (required, exact keys: ['alcott', 'away'])
+//     - teams.alcott / teams.away: map (required, exact keys:
+//       ['fg2m', 'fg3m', 'fgMiss', 'ftm', 'ftMiss', 'manualPts',
+//        'oreb', 'dreb', 'tov', 'ast', 'stl', 'putbacks'])
+//       - manualPts: int in [-500, 500]
+//       - all other stat fields: int in [0, 500]
+//   - history: list (required, max 300 entries)
+//   - completedAt: int or null (required key; Unix epoch ms or null)
+//   - updatedAt: int (required; Unix epoch ms)
+// Access: Publicly readable for live scoreboard/stats (zero PII);
+// create, update, and delete restricted to verified scorer sessions.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasExactKeys(data, keys) {
+      return data is map
+        && data.keys().hasOnly(keys)
+        && data.keys().hasAll(keys);
+    }
+
+    function isAuthorizedScorer() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/scorerSessions/$(request.auth.uid));
+    }
+
+    function isStatInt(val) {
+      return val is int && val >= 0 && val <= 500;
+    }
+
+    function isManualPtsInt(val) {
+      return val is int && val >= -500 && val <= 500;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidScorerSession(data) {
+      return hasExactKeys(data, ['key', 'grantedAt'])
+        && data.key is string
+        && data.key.size() >= 8
+        && data.key.size() <= 128
+        && data.grantedAt is int
+        && exists(/databases/$(database)/documents/config/scorer)
+        && data.key == get(/databases/$(database)/documents/config/scorer).data.key;
+    }
+
+    function isValidTeamStats(stats) {
+      return hasExactKeys(stats, [
+          'fg2m', 'fg3m', 'fgMiss', 'ftm', 'ftMiss', 'manualPts',
+          'oreb', 'dreb', 'tov', 'ast', 'stl', 'putbacks'
+        ])
+        && isStatInt(stats.fg2m)
+        && isStatInt(stats.fg3m)
+        && isStatInt(stats.fgMiss)
+        && isStatInt(stats.ftm)
+        && isStatInt(stats.ftMiss)
+        && isManualPtsInt(stats.manualPts)
+        && isStatInt(stats.oreb)
+        && isStatInt(stats.dreb)
+        && isStatInt(stats.tov)
+        && isStatInt(stats.ast)
+        && isStatInt(stats.stl)
+        && isStatInt(stats.putbacks);
+    }
+
+    function isValidTeamsMap(teams) {
+      return hasExactKeys(teams, ['alcott', 'away'])
+        && isValidTeamStats(teams.alcott)
+        && isValidTeamStats(teams.away);
+    }
+
+    function isValidLiveGame(data, gameId) {
+      return hasExactKeys(data, [
+          'version', 'gameId', 'opponent', 'teams',
+          'history', 'completedAt', 'updatedAt'
+        ])
+        && data.version is int
+        && data.version == 3
+        && data.gameId is string
+        && data.gameId == gameId
+        && data.gameId.size() >= 1
+        && data.gameId.size() <= 64
+        && data.opponent is string
+        && data.opponent.size() >= 1
+        && data.opponent.size() <= 60
+        && isValidTeamsMap(data.teams)
+        && data.history is list
+        && data.history.size() <= 300
+        && (data.completedAt == null || data.completedAt is int)
+        && data.updatedAt is int;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Admin-only secret config (/config/scorer)
+    // Never readable or writable by any client SDK.
+    match /config/scorer {
+      allow read, write: if false;
+    }
+
+    // 2. Private scorer sessions (/scorerSessions/{uid})
+    // Write-only by the authenticated user matching {uid} who presents
+    // the valid secret key. Never readable or deletable by clients.
+    match /scorerSessions/{uid} {
+      allow read, delete: if false;
+      allow create, update: if isOwner(uid)
+        && isValidScorerSession(request.resource.data);
+    }
+
+    // 3. Public live games (/liveGames/{gameId})
+    // Public read-only scoreboard/stats (zero youth PII).
+    // Writes and deletes restricted to verified scorers with strict schema validation.
+    match /liveGames/{gameId} {
+      allow read: if true;
+      allow create: if isAuthorizedScorer()
+        && isValidLiveGame(request.resource.data, gameId);
+      allow update: if isAuthorizedScorer()
+        && isValidLiveGame(request.resource.data, gameId)
+        && request.resource.data.gameId == resource.data.gameId;
+      allow delete: if isAuthorizedScorer();
+    }
+
+    // 4. Default deny for all other paths and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

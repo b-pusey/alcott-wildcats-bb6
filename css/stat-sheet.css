@@ -134,17 +134,45 @@
     cursor: pointer;
   }
 
-  .save-badge {
+  .mode-badge {
+    min-block-size: 38px;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: 0.66rem;
     font-weight: 800;
     letter-spacing: 0.08em;
-    padding: 0.22rem 0.42rem;
-    border-radius: 0.4rem;
-    background: rgba(52, 211, 153, 0.14);
-    border: 1px solid rgba(52, 211, 153, 0.42);
-    color: var(--wildcat-emerald);
+    padding: 0.25rem 0.56rem;
+    border-radius: 0.5rem;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #cbd5e1;
+    touch-action: manipulation;
+    user-select: none;
     flex-shrink: 0;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .mode-badge:active {
+    transform: scale(0.95);
+  }
+
+  .mode-badge.is-live {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.78);
+    color: #6ee7b7;
+    box-shadow: 0 0 14px -2px rgba(52, 211, 153, 0.55);
+    animation: liveModePulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes liveModePulse {
+    0%, 100% { box-shadow: 0 0 10px -2px rgba(52, 211, 153, 0.45); }
+    50% { box-shadow: 0 0 18px 0px rgba(52, 211, 153, 0.75); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-badge.is-live {
+      animation: none;
+    }
   }
 
   .undo-btn {
