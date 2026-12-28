@@ -142,6 +142,7 @@ const SHARED_VENUE_MAP = (() => {
   const COORDS = [
     { match: "alcott", lat: 41.9301, lng: -87.6463 },
     { match: "kilbourn", lat: 41.9447, lng: -87.7400 },
+    { match: "horner", lat: 41.9598, lng: -87.6976 },
     { match: "welles", lat: 41.9631, lng: -87.6873 },
     { match: "gill", lat: 41.9544, lng: -87.6512 },
     { match: "chase", lat: 41.9675, lng: -87.6693 },

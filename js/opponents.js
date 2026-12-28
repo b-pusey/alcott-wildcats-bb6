@@ -92,6 +92,15 @@ const OPPONENTS = {
     accent: "#6ee7b7",
     glow: "rgba(16, 185, 129, 0.52)",
     img: "assets/mascots/waters-wildcats.webp"
+  },
+  "Opponent TBD": {
+    school: "Opponent TBD",
+    mascot: "Official NBL Scrimmage (TBC)",
+    primary: "#334155",
+    dark: "#0f172a",
+    accent: "#facc15",
+    glow: "rgba(250, 204, 21, 0.45)",
+    img: "assets/wildcat-mascot.png"
   }
 };
 
