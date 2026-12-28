@@ -59,10 +59,10 @@ function buildSeasonPractices() {
   practices.push({
     id: "377590825",
     eventType: "practice",
-    start: "2026-12-31T09:00:00-06:00",
+    start: "2026-12-31T09:30:00-06:00",
     end: "2026-12-31T12:00:00-06:00",
-    shortTime: "TBD",
-    timeLabel: "Time TBD",
+    shortTime: "9:30a–12p",
+    timeLabel: "9:30 AM–12:00 PM",
     location: "The Ray",
     address: "2235 N Sheffield Ave, Chicago, IL",
     shortLocation: "The Ray",
