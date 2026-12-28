@@ -109,7 +109,8 @@ const VENUE_COORDS = [
   { match: "oscar mayer", lat: 41.9234, lng: -87.6579 },
   { match: "ray", lat: 41.9228, lng: -87.6531 },
   { match: "brian", lat: 41.8975, lng: -87.6315 },
-  { match: "clark", lat: 41.8975, lng: -87.6315 }
+  { match: "clark", lat: 41.8975, lng: -87.6315 },
+  { match: "horner", lat: 41.9598, lng: -87.6976 }
 ];
 
 function coordsForVenue(location) {
