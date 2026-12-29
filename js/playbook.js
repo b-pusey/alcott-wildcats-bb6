@@ -1001,6 +1001,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (pb.ballNode) drawBallGraphic(pb.ballNode);
   });
 
+  // 5. Full-Screen Court Mode (hides site header & playbook toolbar)
+  const fsBtn = document.getElementById("btnFullscreen");
+  const fsExitBtn = document.getElementById("btnExitFullscreen");
+  const setFullscreen = (on) => {
+    document.body.classList.toggle("is-court-fullscreen", on);
+    if (fsBtn) fsBtn.setAttribute("aria-pressed", String(on));
+  };
+  fsBtn?.addEventListener("click", () => {
+    setFullscreen(!document.body.classList.contains("is-court-fullscreen"));
+  });
+  fsExitBtn?.addEventListener("click", () => setFullscreen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("is-court-fullscreen")) {
+      setFullscreen(false);
+    }
+  });
+
   // Animated playback controls
   document.getElementById("btnPrev").addEventListener("click", () => {
     pb.playing = false;
