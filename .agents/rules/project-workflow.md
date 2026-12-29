@@ -1,7 +1,7 @@
 # Alcott Wildcats BB6 — Branch, Deploy & Remote Workflow Rules
 
 - **Branches:**
-  - `dev` = staging / work-in-progress branch. Always do new feature work and testing on `dev` first unless Coach explicitly asks for both `dev` and `main`.
+  - `dev` = staging / work-in-progress branch, hosted on Firebase Hosting (`https://alcott-wildcats-bb6.web.app/`). Always do new feature work and testing on `dev` first unless Coach explicitly asks for both `dev` and `main`.
   - `main` = live production site hosted on GitHub Pages (`https://b-pusey.github.io/alcott-wildcats-bb6/`).
 - **Dev-Only Features (Do NOT Promote Unless Explicitly Asked):**
   - Keep `roster.html`, `css/roster.css`, `js/roster.js`, `assets/roster/*`, and `Roster` nav links strictly on `dev` — never promote them to `main` unless Coach explicitly asks.
