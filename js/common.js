@@ -8,7 +8,7 @@ const TIMEZONE = "America/Chicago";
 const SITE_ROOT = location.pathname.includes("/coach/") ? "../" : "";
 
 async function loadJSON(path) {
-  const res = await fetch(`${SITE_ROOT}${path}`);
+  const res = await fetch(`${SITE_ROOT}${path}`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`Failed to load ${path}`);
   return res.json();
 }
