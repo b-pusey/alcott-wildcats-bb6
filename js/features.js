@@ -13,6 +13,8 @@
   const isLocalHost =
     location.hostname === "localhost" ||
     location.hostname === "127.0.0.1" ||
+    location.hostname === "alcott-wildcats-bb6.web.app" ||
+    location.hostname === "alcott-wildcats-bb6.firebaseapp.com" ||
     location.hostname.endsWith(".local") ||
     /^192\.168\./.test(location.hostname) ||
     /^192\.0\.0\./.test(location.hostname) ||

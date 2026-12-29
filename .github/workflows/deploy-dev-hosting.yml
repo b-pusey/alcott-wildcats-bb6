@@ -1,0 +1,35 @@
+name: Deploy dev to Firebase Hosting
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  deploy_dev:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_FIREBASE_DEV_DEPLOY != 'false' }}
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@v4
+
+      - name: Check Firebase service account secret
+        id: check_secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$SA" ]; then
+            echo "has_secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deploy: add FIREBASE_SERVICE_ACCOUNT secret to enable auto-deploy."
+          fi
+
+      - name: Deploy to Firebase Hosting (alcott-wildcats-bb6.web.app)
+        if: steps.check_secret.outputs.has_secret == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: alcott-wildcats-bb6
