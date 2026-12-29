@@ -51,8 +51,12 @@
       "location": "Oscar Mayer (Belden & Racine) · Entrance: Door 5",
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Oscar+Mayer+Magnet+School+2250+N+Clifton+Ave+Chicago+IL",
       "canceled": false,
-      "scoreFor": null,
-      "scoreAgainst": null
+      "scoreFor": 34,
+      "scoreAgainst": 54,
+      "halves": {
+        "alcott": [17, 17],
+        "opp": [37, 17]
+      }
     },
     {
       "id": "377774200",
