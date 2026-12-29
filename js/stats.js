@@ -80,14 +80,24 @@ function normalizeCloudGame(doc) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const statsFile = window.FEATURES?.sampleData ? "data/sample-stats.json" : "data/season-stats.json";
-  const baseStats = await loadJSON(statsFile).catch(() => ({ games: [] }));
+  const [baseStats, schedule] = await Promise.all([
+    loadJSON(statsFile).catch(() => ({ games: [] })),
+    loadJSON("data/schedule.json").catch(() => ({ games: [] }))
+  ]);
+  const scrimmageIds = new Set(
+    (schedule.games || []).filter((g) => g.isScrimmage).map((g) => String(g.id))
+  );
   let cloudLiveGames = [];
 
   const renderTeamStats = () => {
     const baseGames = Array.isArray(baseStats.games) ? baseStats.games : [];
     const mergedMap = new Map();
-    baseGames.forEach((g) => mergedMap.set(String(g.gameId), g));
-    cloudLiveGames.forEach((g) => mergedMap.set(String(g.gameId), g));
+    baseGames.forEach((g) => {
+      if (!scrimmageIds.has(String(g.gameId))) mergedMap.set(String(g.gameId), g);
+    });
+    cloudLiveGames.forEach((g) => {
+      if (!scrimmageIds.has(String(g.gameId))) mergedMap.set(String(g.gameId), g);
+    });
     const stats = { games: Array.from(mergedMap.values()) };
 
     const hasGames = stats.games.length > 0;
