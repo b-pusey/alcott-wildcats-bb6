@@ -71,7 +71,7 @@ function normalizeCloudGame(doc) {
         tpa: Math.max(0, a.fg3m || 0),
         ftm,
         fta,
-        putbacks: Math.max(0, a.putbacks || 0),
+        blk: Math.max(0, a.blk || 0),
         pip: 0
       }
     ]
@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const ptsAvg = hasGames ? avgOf(games, (g) => g.pts) : 0;
     const astAvg = hasGames ? avgOf(games, (g) => g.ast) : 0;
     const stlAvg = hasGames ? avgOf(games, (g) => g.stl) : 0;
-    const putAvg = hasGames ? avgOf(games, (g) => g.putbacks) : 0;
+    const blkAvg = hasGames ? avgOf(games, (g) => g.blk) : 0;
     const fgPct = hasGames ? pct(season.fgm, season.fga) : 0;
     const ftPct = hasGames ? pct(season.ftm, season.fta) : 0;
 
@@ -160,12 +160,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         hue: goalHue(stlAvg / 10)
       },
       {
-        label: "PUTBACKS",
-        icon: "assets/stat-icons/putbacks.png",
-        val: hasGames ? putAvg.toFixed(1) : "-",
-        goal: "8+",
-        met: hasGames && putAvg >= 8,
-        hue: goalHue(putAvg / 8)
+        label: "BLOCKS",
+        icon: "assets/stat-icons/blocks.png",
+        val: hasGames ? blkAvg.toFixed(1) : "-",
+        goal: "5+",
+        met: hasGames && blkAvg >= 5,
+        hue: goalHue(blkAvg / 5)
       },
       {
         label: "FIELD GOAL %",

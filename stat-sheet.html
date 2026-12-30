@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=11">
+  <link rel="stylesheet" href="css/base.css?v=5">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=12">
   <script src="js/features.js"></script>
 </head>
 <body class="sheet-body">
@@ -87,6 +87,7 @@
           <strong class="team-card__pts" id="alcottScore">0</strong>
           <button type="button" class="score-step-btn score-step-btn--plus" data-score-team="alcott" data-score-delta="1" aria-label="Add 1 Alcott point">+</button>
         </div>
+        <div class="team-card__halves" id="alcottHalves">1H 0 · 2H 0</div>
       </div>
 
       <!-- AWAY / OPPONENT CARD -->
@@ -101,6 +102,7 @@
           <strong class="team-card__pts" id="awayScore">0</strong>
           <button type="button" class="score-step-btn score-step-btn--plus" data-score-team="away" data-score-delta="1" aria-label="Add 1 opponent point">+</button>
         </div>
+        <div class="team-card__halves" id="awayHalves">1H 0 · 2H 0</div>
       </div>
     </section>
 
@@ -114,7 +116,13 @@
           <span class="team-sheet-tile__kicker">TRACKING:</span>
           <strong class="team-sheet-tile__title" id="tileTeamTitle">ALCOTT WILDCATS</strong>
         </div>
-        <span class="team-sheet-tile__state" id="gameStateBadge">LIVE</span>
+        <div class="team-sheet-tile__right">
+          <div class="half-toggle" role="group" aria-label="Select half">
+            <button type="button" class="half-toggle__btn is-active" id="btnHalf1" data-half="1" aria-pressed="true">1ST</button>
+            <button type="button" class="half-toggle__btn" id="btnHalf2" data-half="2" aria-pressed="false">2ND</button>
+          </div>
+          <span class="team-sheet-tile__state" id="gameStateBadge">LIVE</span>
+        </div>
       </header>
 
       <div class="stat-list" id="statList">
@@ -219,17 +227,17 @@
           </div>
         </div>
 
-        <!-- 8. PUTBACKS -->
-        <div class="stat-row" data-row="put">
+        <!-- 8. BLOCKS -->
+        <div class="stat-row" data-row="blk">
           <div class="stat-row__meta">
-            <span class="stat-row__name">PUTBACKS</span>
+            <span class="stat-row__name">BLOCKS</span>
           </div>
           <div class="stat-row__val">
-            <strong id="valPut">0</strong>
+            <strong id="valBlk">0</strong>
           </div>
           <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="put_sub" aria-label="Subtract 1 putback">−</button>
-            <button type="button" class="tap-btn tap-btn--make2" data-act="put_add" aria-label="Add 1 putback">+1</button>
+            <button type="button" class="tap-btn tap-btn--minus" data-act="blk_sub" aria-label="Subtract 1 block">−</button>
+            <button type="button" class="tap-btn tap-btn--make2" data-act="blk_add" aria-label="Add 1 block">+1</button>
           </div>
         </div>
       </div>
@@ -286,9 +294,9 @@
 
   <div class="sheet-toast" id="sheetToast" role="status" aria-live="polite"></div>
 
-  <script src="js/common.js"></script>
+  <script src="js/common.js?v=5"></script>
   <script src="js/opponents.js"></script>
-  <script type="module" src="js/firebase-live.js?v=1"></script>
-  <script src="js/stat-sheet.js?v=11"></script>
+  <script type="module" src="js/firebase-live.js?v=2"></script>
+  <script src="js/stat-sheet.js?v=12"></script>
 </body>
 </html>

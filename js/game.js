@@ -82,7 +82,7 @@ function emptyTeamStats() {
     tov: 0,
     ast: 0,
     stl: 0,
-    putbacks: 0
+    blk: 0
   };
 }
 
@@ -125,7 +125,7 @@ function deriveTeamTotals(stats) {
     tov: Math.max(0, s.tov),
     ast: Math.max(0, s.ast),
     stl: Math.max(0, s.stl),
-    putbacks: Math.max(0, s.putbacks)
+    blk: Math.max(0, s.blk)
   };
 }
 
@@ -140,6 +140,8 @@ function normalizeCloudState(gameId, raw) {
       away: sanitizeTeamStats(raw.teams?.away)
     },
     history: Array.isArray(raw.history) ? raw.history : [],
+    activeHalf: raw.activeHalf === 2 ? 2 : 1,
+    halves: raw.halves && typeof raw.halves === "object" ? raw.halves : null,
     completedAt: Number.isFinite(raw.completedAt) ? raw.completedAt : null,
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : null
   };
@@ -269,10 +271,11 @@ function renderLineScore(game, liveState) {
   const active = hasLiveActivity(liveState);
   const hasScore = game.scoreFor !== null && game.scoreAgainst !== null;
 
-  const aH1 = game.halves?.alcott?.[0] ?? "—";
-  const aH2 = game.halves?.alcott?.[1] ?? "—";
-  const oH1 = game.halves?.opp?.[0] ?? "—";
-  const oH2 = game.halves?.opp?.[1] ?? "—";
+  const liveHalves = active && liveState?.halves ? liveState.halves : null;
+  const aH1 = liveHalves?.alcott?.[0] ?? game.halves?.alcott?.[0] ?? "—";
+  const aH2 = liveHalves?.alcott?.[1] ?? game.halves?.alcott?.[1] ?? "—";
+  const oH1 = liveHalves?.away?.[0] ?? game.halves?.opp?.[0] ?? "—";
+  const oH2 = liveHalves?.away?.[1] ?? game.halves?.opp?.[1] ?? "—";
 
   let aFinal = "—";
   let oFinal = "—";
@@ -333,7 +336,7 @@ function renderGameStatsTable(liveState, oppMeta) {
   const [aTovC, oTovC] = lead(a.tov, o.tov, true);
   const [aAstC, oAstC] = lead(a.ast, o.ast);
   const [aStlC, oStlC] = lead(a.stl, o.stl);
-  const [aPutC, oPutC] = lead(a.putbacks, o.putbacks);
+  const [aBlkC, oBlkC] = lead(a.blk, o.blk);
 
   tbody.innerHTML = `
     <tr class="gs-row--alcott">
@@ -353,7 +356,7 @@ function renderGameStatsTable(liveState, oppMeta) {
       <td class="${aTovC}">${a.tov}</td>
       <td class="${aAstC}">${a.ast}</td>
       <td class="${aStlC}">${a.stl}</td>
-      <td class="${aPutC}">${a.putbacks}</td>
+      <td class="${aBlkC}">${a.blk}</td>
     </tr>
     <tr class="gs-row--away">
       <td class="gs-team">
@@ -372,7 +375,7 @@ function renderGameStatsTable(liveState, oppMeta) {
       <td class="${oTovC}">${o.tov}</td>
       <td class="${oAstC}">${o.ast}</td>
       <td class="${oStlC}">${o.stl}</td>
-      <td class="${oPutC}">${o.putbacks}</td>
+      <td class="${oBlkC}">${o.blk}</td>
     </tr>`;
 }
 

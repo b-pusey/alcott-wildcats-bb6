@@ -59,7 +59,7 @@ function escapeHTML(str) {
 // ---------------------------------------------------------------------------
 // STAT MATH
 // ---------------------------------------------------------------------------
-const STAT_KEYS = ["pts", "oreb", "dreb", "ast", "stl", "tov", "fouls", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "putbacks", "pip"];
+const STAT_KEYS = ["pts", "oreb", "dreb", "ast", "stl", "blk", "tov", "fouls", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "pip"];
 
 function sumLines(lines) {
   const t = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
@@ -395,35 +395,29 @@ function openPracticeRsvpModal(practice, players, statusMap) {
 }
 
 // ---------------------------------------------------------------------------
-// COMPACT NAV-ONLY STICKY HEADER ON SCROLL (MOBILE & LANDSCAPE)
+// SMOOTH NATIVE STICKY HEADER OFFSET (ZERO SCROLL JUMP ON MOBILE & LANDSCAPE)
 // ---------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   const header = document.querySelector(".site-header");
-  if (!header) return;
-  let compact = false;
-  let ticking = false;
+  const nav = header?.querySelector(".site-nav");
+  if (!header || !nav) return;
 
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY || document.documentElement.scrollTop || 0;
-    if (!compact && y > 52) {
-      compact = true;
-      header.classList.add("is-nav-only");
-    } else if (compact && y < 12) {
-      compact = false;
-      header.classList.remove("is-nav-only");
+  const syncOffset = () => {
+    const compactViewport = window.innerWidth <= 960 || window.innerHeight <= 520;
+    if (!compactViewport) {
+      header.style.setProperty("--header-brand-offset", "0px");
+      document.documentElement.style.setProperty("--sticky-nav-h", `${Math.round(header.offsetHeight)}px`);
+      return;
     }
+    const headerRect = header.getBoundingClientRect();
+    const navRect = nav.getBoundingClientRect();
+    const brandOffset = Math.max(0, Math.round(navRect.top - headerRect.top - 5));
+    const navHeight = Math.max(36, Math.round(headerRect.bottom - navRect.top + 5));
+    header.style.setProperty("--header-brand-offset", `${brandOffset}px`);
+    document.documentElement.style.setProperty("--sticky-nav-h", `${navHeight}px`);
   };
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true }
-  );
-  update();
+  syncOffset();
+  window.addEventListener("resize", syncOffset, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(syncOffset, 120), { passive: true });
 });

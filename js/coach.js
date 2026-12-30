@@ -19,7 +19,7 @@ const TRACKER_COLS = [
   { key: "fgp", label: "FG%" },
   { key: "tpm", label: "3PM" },
   { key: "ftp", label: "FT%" },
-  { key: "putbacks", label: "PB" },
+  { key: "blk", label: "BLK" },
   { key: "fouls", label: "PF", lowerIsBetter: true }
 ];
 
@@ -74,7 +74,7 @@ function buildTrackerRows(players, stats) {
       fgp: pct(t.fgm, t.fga),
       tpm: t.tpm / gp,
       ftp: pct(t.ftm, t.fta),
-      putbacks: t.putbacks / gp,
+      blk: t.blk / gp,
       fouls: t.fouls / gp
     };
   });

@@ -98,7 +98,7 @@ function emptyTeamStats() {
     tov: 0,
     ast: 0,
     stl: 0,
-    putbacks: 0
+    blk: 0
   };
 }
 
@@ -115,9 +115,34 @@ function createEmptyState(game) {
       alcott: emptyTeamStats(),
       away
     },
+    activeHalf: 1,
+    halves: {
+      alcott: [0, 0],
+      away: [away.manualPts || 0, 0]
+    },
     history: [],
     completedAt: null,
     updatedAt: Date.now()
+  };
+}
+
+function sanitizeHalves(rawHalves, teams) {
+  const clamp = (v) => Math.max(0, Math.trunc(Number(v) || 0));
+  if (
+    rawHalves &&
+    Array.isArray(rawHalves.alcott) &&
+    rawHalves.alcott.length === 2 &&
+    Array.isArray(rawHalves.away) &&
+    rawHalves.away.length === 2
+  ) {
+    return {
+      alcott: [clamp(rawHalves.alcott[0]), clamp(rawHalves.alcott[1])],
+      away: [clamp(rawHalves.away[0]), clamp(rawHalves.away[1])]
+    };
+  }
+  return {
+    alcott: [deriveTotals(teams.alcott).pts, 0],
+    away: [deriveTotals(teams.away).pts, 0]
   };
 }
 
@@ -143,14 +168,17 @@ function loadGameState(game) {
     if (!raw) return createEmptyState(game);
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return createEmptyState(game);
+    const teams = {
+      alcott: sanitizeTeamStats(parsed.teams?.alcott),
+      away: sanitizeTeamStats(parsed.teams?.away)
+    };
     return {
       version: 3,
       gameId: game.id,
       opponent: game.opponent,
-      teams: {
-        alcott: sanitizeTeamStats(parsed.teams?.alcott),
-        away: sanitizeTeamStats(parsed.teams?.away)
-      },
+      teams,
+      activeHalf: parsed.activeHalf === 2 ? 2 : 1,
+      halves: sanitizeHalves(parsed.halves, teams),
       history: Array.isArray(parsed.history) ? parsed.history : [],
       completedAt: Number.isFinite(parsed.completedAt) ? parsed.completedAt : null,
       updatedAt: Number.isFinite(parsed.updatedAt) ? parsed.updatedAt : Date.now()
@@ -192,14 +220,17 @@ function hasSheetActivity(state) {
 
 function adoptCloudState(cloudDoc) {
   if (!currentGame || !cloudDoc) return;
+  const teams = {
+    alcott: sanitizeTeamStats(cloudDoc.teams?.alcott),
+    away: sanitizeTeamStats(cloudDoc.teams?.away)
+  };
   sheetState = {
     version: 3,
     gameId: currentGame.id,
     opponent: cloudDoc.opponent || currentGame.opponent,
-    teams: {
-      alcott: sanitizeTeamStats(cloudDoc.teams?.alcott),
-      away: sanitizeTeamStats(cloudDoc.teams?.away)
-    },
+    teams,
+    activeHalf: cloudDoc.activeHalf === 2 ? 2 : 1,
+    halves: sanitizeHalves(cloudDoc.halves, teams),
     history: Array.isArray(cloudDoc.history) ? cloudDoc.history : [],
     completedAt: Number.isFinite(cloudDoc.completedAt) ? cloudDoc.completedAt : null,
     updatedAt: Number.isFinite(cloudDoc.updatedAt) ? cloudDoc.updatedAt : Date.now()
@@ -484,8 +515,29 @@ function deriveTotals(stats) {
     tov: Math.max(0, stats.tov),
     ast: Math.max(0, stats.ast),
     stl: Math.max(0, stats.stl),
-    putbacks: Math.max(0, stats.putbacks)
+    blk: Math.max(0, stats.blk)
   };
+}
+
+function pointsDeltaFromDeltas(deltas) {
+  if (!deltas) return 0;
+  return (deltas.fg2m || 0) * 2 + (deltas.fg3m || 0) * 3 + (deltas.ftm || 0) + (deltas.manualPts || 0);
+}
+
+function spawnFloatCue(anchorEl, text, variant = "") {
+  if (!anchorEl || !text) return;
+  const rect = anchorEl.getBoundingClientRect();
+  const cue = document.createElement("span");
+  cue.className = `stat-float-cue${variant ? ` stat-float-cue--${variant}` : ""}`;
+  cue.textContent = text;
+  cue.setAttribute("aria-hidden", "true");
+  const cx = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2));
+  const cy = Math.max(24, rect.top - 4);
+  cue.style.left = `${cx}px`;
+  cue.style.top = `${cy}px`;
+  document.body.appendChild(cue);
+  cue.addEventListener("animationend", () => cue.remove(), { once: true });
+  setTimeout(() => cue.remove(), 800);
 }
 
 function formatClock(ts) {
@@ -498,22 +550,34 @@ function formatClock(ts) {
 // ---------------------------------------------------------------------------
 // 1-TAP STAT & SCORE ACTIONS + FULL-HISTORY UNDO
 // ---------------------------------------------------------------------------
-function recordAction(teamKey, label, deltas) {
+function recordAction(teamKey, label, deltas, { anchorEl = null, cueText = null, cueVariant = "" } = {}) {
   if (!sheetState || isLocked()) return;
   const s = sheetState.teams[teamKey];
   if (!s) return;
 
+  const half = sheetState.activeHalf === 2 ? 2 : 1;
+  if (!sheetState.halves) {
+    sheetState.halves = sanitizeHalves(null, sheetState.teams);
+  }
+
   Object.entries(deltas).forEach(([k, v]) => {
     s[k] = k === "manualPts" ? s[k] + v : Math.max(0, s[k] + v);
   });
+
+  const ptsDelta = pointsDeltaFromDeltas(deltas);
+  if (ptsDelta !== 0 && Array.isArray(sheetState.halves[teamKey])) {
+    sheetState.halves[teamKey][half - 1] = Math.max(0, (sheetState.halves[teamKey][half - 1] || 0) + ptsDelta);
+  }
 
   const aPts = deriveTotals(sheetState.teams.alcott).pts;
   const oPts = deriveTotals(sheetState.teams.away).pts;
 
   sheetState.history.push({
     team: teamKey,
+    half,
     label,
     deltas,
+    ptsDelta,
     score: `${aPts}–${oPts}`,
     ts: Date.now()
   });
@@ -522,11 +586,28 @@ function recordAction(teamKey, label, deltas) {
     sheetState.history.shift();
   }
 
+  if (anchorEl && cueText) {
+    spawnFloatCue(anchorEl, cueText, cueVariant);
+  }
+  if (navigator.vibrate) {
+    try { navigator.vibrate(10); } catch { /* ignore */ }
+  }
+
   saveGameState();
   renderAll();
 }
 
-function applyStatAction(act) {
+function setActiveHalf(half) {
+  if (!sheetState || isLocked()) return;
+  const next = half === 2 ? 2 : 1;
+  if (sheetState.activeHalf === next) return;
+  sheetState.activeHalf = next;
+  saveGameState();
+  renderAll();
+  showToast(`Switched to ${next === 1 ? "1st" : "2nd"} Half`);
+}
+
+function applyStatAction(act, anchorEl = null) {
   if (!sheetState || isLocked()) return;
   const teamKey = activeTeam;
   const s = sheetState.teams[teamKey];
@@ -534,82 +615,86 @@ function applyStatAction(act) {
 
   switch (act) {
     case "pts_add":
-      recordAction(teamKey, "Score +1", { manualPts: 1 });
+      recordAction(teamKey, "Score +1", { manualPts: 1 }, { anchorEl, cueText: "+1 PT", cueVariant: "score" });
       break;
     case "pts_sub":
       if (t.pts <= 0) return;
-      recordAction(teamKey, "Score −1", { manualPts: -1 });
+      recordAction(teamKey, "Score −1", { manualPts: -1 }, { anchorEl, cueText: "−1 PT", cueVariant: "sub" });
       break;
     case "fg2":
-      recordAction(teamKey, "2PT Make (+2)", { fg2m: 1 });
+      recordAction(teamKey, "2PT Make (+2)", { fg2m: 1 }, { anchorEl, cueText: "+2 PTS", cueVariant: "score" });
       break;
     case "fg3":
-      recordAction(teamKey, "3PT Make (+3)", { fg3m: 1 });
+      recordAction(teamKey, "3PT Make (+3)", { fg3m: 1 }, { anchorEl, cueText: "+3 PTS", cueVariant: "score" });
       break;
     case "fg_miss":
-      recordAction(teamKey, "Missed FG", { fgMiss: 1 });
+      recordAction(teamKey, "Missed FG", { fgMiss: 1 }, { anchorEl, cueText: "MISS FG", cueVariant: "miss" });
       break;
     case "ft_make":
-      recordAction(teamKey, "FT Make (+1)", { ftm: 1 });
+      recordAction(teamKey, "FT Make (+1)", { ftm: 1 }, { anchorEl, cueText: "FT +1", cueVariant: "score" });
       break;
     case "ft_miss":
-      recordAction(teamKey, "Missed FT", { ftMiss: 1 });
+      recordAction(teamKey, "Missed FT", { ftMiss: 1 }, { anchorEl, cueText: "MISS FT", cueVariant: "miss" });
       break;
     case "oreb_add":
-      recordAction(teamKey, "Off Reb (+1)", { oreb: 1 });
+      recordAction(teamKey, "Off Reb (+1)", { oreb: 1 }, { anchorEl, cueText: "OFF REB +1" });
       break;
     case "oreb_sub":
       if (s.oreb <= 0) return;
-      recordAction(teamKey, "Off Reb −1", { oreb: -1 });
+      recordAction(teamKey, "Off Reb −1", { oreb: -1 }, { anchorEl, cueText: "OFF REB −1", cueVariant: "sub" });
       break;
     case "dreb_add":
-      recordAction(teamKey, "Def Reb (+1)", { dreb: 1 });
+      recordAction(teamKey, "Def Reb (+1)", { dreb: 1 }, { anchorEl, cueText: "DEF REB +1" });
       break;
     case "dreb_sub":
       if (s.dreb <= 0) return;
-      recordAction(teamKey, "Def Reb −1", { dreb: -1 });
+      recordAction(teamKey, "Def Reb −1", { dreb: -1 }, { anchorEl, cueText: "DEF REB −1", cueVariant: "sub" });
       break;
     case "tov_add":
-      recordAction(teamKey, "Turnover (+1)", { tov: 1 });
+      recordAction(teamKey, "Turnover (+1)", { tov: 1 }, { anchorEl, cueText: "TOV +1", cueVariant: "tov" });
       break;
     case "tov_sub":
       if (s.tov <= 0) return;
-      recordAction(teamKey, "Turnover −1", { tov: -1 });
+      recordAction(teamKey, "Turnover −1", { tov: -1 }, { anchorEl, cueText: "TOV −1", cueVariant: "sub" });
       break;
     case "ast_add":
-      recordAction(teamKey, "Assist (+1)", { ast: 1 });
+      recordAction(teamKey, "Assist (+1)", { ast: 1 }, { anchorEl, cueText: "AST +1" });
       break;
     case "ast_sub":
       if (s.ast <= 0) return;
-      recordAction(teamKey, "Assist −1", { ast: -1 });
+      recordAction(teamKey, "Assist −1", { ast: -1 }, { anchorEl, cueText: "AST −1", cueVariant: "sub" });
       break;
     case "stl_add":
-      recordAction(teamKey, "Steal (+1)", { stl: 1 });
+      recordAction(teamKey, "Steal (+1)", { stl: 1 }, { anchorEl, cueText: "STL +1" });
       break;
     case "stl_sub":
       if (s.stl <= 0) return;
-      recordAction(teamKey, "Steal −1", { stl: -1 });
+      recordAction(teamKey, "Steal −1", { stl: -1 }, { anchorEl, cueText: "STL −1", cueVariant: "sub" });
       break;
-    case "put_add":
-      recordAction(teamKey, "Putback (+1)", { putbacks: 1 });
+    case "blk_add":
+      recordAction(teamKey, "Block (+1)", { blk: 1 }, { anchorEl, cueText: "BLK +1" });
       break;
-    case "put_sub":
-      if (s.putbacks <= 0) return;
-      recordAction(teamKey, "Putback −1", { putbacks: -1 });
+    case "blk_sub":
+      if (s.blk <= 0) return;
+      recordAction(teamKey, "Block −1", { blk: -1 }, { anchorEl, cueText: "BLK −1", cueVariant: "sub" });
       break;
     default:
       break;
   }
 }
 
-function adjustTeamScoreDirect(teamKey, delta) {
+function adjustTeamScoreDirect(teamKey, delta, anchorEl = null) {
   if (!sheetState || isLocked()) return;
   const s = sheetState.teams[teamKey];
   if (!s) return;
   const curPts = deriveTotals(s).pts;
   if (delta < 0 && curPts <= 0) return;
   const label = delta > 0 ? `Score +${delta}` : `Score −${Math.abs(delta)}`;
-  recordAction(teamKey, label, { manualPts: delta });
+  recordAction(teamKey, label, { manualPts: delta }, {
+    anchorEl,
+    cueText: delta > 0 ? `+${delta} PT` : `−${Math.abs(delta)} PT`,
+    cueVariant: delta > 0 ? "score" : "sub"
+  });
 }
 
 function undoLast() {
@@ -621,6 +706,11 @@ function undoLast() {
     Object.entries(last.deltas).forEach(([k, v]) => {
       s[k] = k === "manualPts" ? s[k] - v : Math.max(0, s[k] - v);
     });
+  }
+  const pDelta = Number.isFinite(last.ptsDelta) ? last.ptsDelta : pointsDeltaFromDeltas(last.deltas);
+  const hIdx = (last.half === 2 ? 2 : 1) - 1;
+  if (pDelta !== 0 && sheetState.halves && Array.isArray(sheetState.halves[last.team])) {
+    sheetState.halves[last.team][hIdx] = Math.max(0, (sheetState.halves[last.team][hIdx] || 0) - pDelta);
   }
 
   saveGameState();
@@ -719,14 +809,16 @@ async function copyStats() {
     `Turnovers: ${t.tov}`,
     `Assists: ${t.ast}`,
     `Steals: ${t.stl}`,
-    `Putbacks: ${t.putbacks}`
+    `Blocks: ${t.blk}`
   ].join("\n");
 
+  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
   const fullText = [
     `ALCOTT WILDCATS vs ${oppFull}`,
     `Game Date: ${gameDateStr}`,
     `Completed at: ${completedStr}`,
     `Score: Alcott ${aT.pts} - ${currentGame.opponent} ${oT.pts}`,
+    `1st Half: Alcott ${halves.alcott[0]} - ${currentGame.opponent} ${halves.away[0]} | 2nd Half: Alcott ${halves.alcott[1]} - ${currentGame.opponent} ${halves.away[1]}`,
     "",
     formatTeamBlock("ALCOTT WILDCATS", aS, aT),
     "",
@@ -816,7 +908,27 @@ function renderAll() {
   document.getElementById("valTov").textContent = activeTotals.tov;
   document.getElementById("valAst").textContent = activeTotals.ast;
   document.getElementById("valStl").textContent = activeTotals.stl;
-  document.getElementById("valPut").textContent = activeTotals.putbacks;
+  document.getElementById("valBlk").textContent = activeTotals.blk;
+
+  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
+  const aHalvesEl = document.getElementById("alcottHalves");
+  const oHalvesEl = document.getElementById("awayHalves");
+  if (aHalvesEl) aHalvesEl.textContent = `1H ${halves.alcott[0]} · 2H ${halves.alcott[1]}`;
+  if (oHalvesEl) oHalvesEl.textContent = `1H ${halves.away[0]} · 2H ${halves.away[1]}`;
+
+  const curHalf = sheetState.activeHalf === 2 ? 2 : 1;
+  const btnH1 = document.getElementById("btnHalf1");
+  const btnH2 = document.getElementById("btnHalf2");
+  if (btnH1) {
+    btnH1.classList.toggle("is-active", curHalf === 1);
+    btnH1.setAttribute("aria-pressed", String(curHalf === 1));
+    btnH1.disabled = locked;
+  }
+  if (btnH2) {
+    btnH2.classList.toggle("is-active", curHalf === 2);
+    btnH2.setAttribute("aria-pressed", String(curHalf === 2));
+    btnH2.disabled = locked;
+  }
 
   // 2x Hardwood Court Game Complete / 48-Hour Grace / Lock Banner
   const banner = document.getElementById("statusBanner");
@@ -878,8 +990,10 @@ function renderPlayByPlay() {
       const isAlcott = h.team === "alcott";
       const pillCls = isAlcott ? "pbp-team-pill--alcott" : "pbp-team-pill--away";
       const pillTxt = isAlcott ? "ALCOTT" : oppShort;
+      const halfTag = h.half === 2 ? "2H" : "1H";
       return `
         <li class="pbp-row">
+          <span class="pbp-half-pill">${halfTag}</span>
           <span class="pbp-team-pill ${pillCls}">${escapeHTML(pillTxt)}</span>
           <span class="pbp-action">${escapeHTML(h.label)}</span>
           <span class="pbp-score">${escapeHTML(h.score || "0–0")}</span>
@@ -913,15 +1027,19 @@ function wireControls() {
   document.querySelectorAll("[data-score-team]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      adjustTeamScoreDirect(btn.dataset.scoreTeam, Number(btn.dataset.scoreDelta));
+      adjustTeamScoreDirect(btn.dataset.scoreTeam, Number(btn.dataset.scoreDelta), btn);
     });
   });
+
+  // 1ST / 2ND Half toggle buttons
+  document.getElementById("btnHalf1")?.addEventListener("click", () => setActiveHalf(1));
+  document.getElementById("btnHalf2")?.addEventListener("click", () => setActiveHalf(2));
 
   // 8-row stat pad
   document.getElementById("statList").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-act]");
     if (!btn || btn.disabled) return;
-    applyStatAction(btn.dataset.act);
+    applyStatAction(btn.dataset.act, btn);
   });
 
   document.getElementById("modeBadgeBtn").addEventListener("click", handleModeBadgeClick);
