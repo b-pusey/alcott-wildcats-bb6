@@ -58,24 +58,25 @@ class PixelFire {
     this.ignite();
   }
 
-  // Modulated multi-peak emitter so distinct flame tongues and deep troughs form
+  // Modulated multi-peak emitter with 2-3 tall hero tongues and deep troughs
   ignite() {
     const base = (this.rows - 1) * this.cols;
-    const t = this.tick * 0.22;
+    const t = this.tick * 0.2;
     for (let x = 0; x < this.cols; x += 1) {
       const nx = x / this.cols;
-      // Layered waves create 5-6 moving peaks with cooler troughs between them
-      const wave1 = Math.sin(nx * Math.PI * 11 + t) * 0.5 + 0.5;
-      const wave2 = Math.sin(nx * Math.PI * 17 - t * 1.45) * 0.5 + 0.5;
-      const peak = Math.pow(wave1 * 0.65 + wave2 * 0.35, 1.55);
-      const jitter = Math.random() * 0.28;
-      const heat = Math.min(1, peak * 1.05 + jitter);
-      this.pixels[base + x] = heat > 0.34 ? Math.round(FIRE_MAX * (0.45 + heat * 0.55)) : Math.round(FIRE_MAX * 0.25);
+      const wave1 = Math.sin(nx * Math.PI * 10 + t) * 0.5 + 0.5;
+      const wave2 = Math.sin(nx * Math.PI * 16 - t * 1.4) * 0.5 + 0.5;
+      // Two tall hero flame peaks that sway smoothly across the tile
+      const hero1 = Math.exp(-Math.pow((nx - (0.28 + Math.sin(t * 0.45) * 0.1)), 2) / 0.008);
+      const hero2 = Math.exp(-Math.pow((nx - (0.72 + Math.cos(t * 0.38) * 0.1)), 2) / 0.008);
+      const peak = Math.pow(wave1 * 0.62 + wave2 * 0.38, 1.65);
+      const heat = Math.min(1, Math.max(peak, (hero1 + hero2) * 1.05) + Math.random() * 0.22);
+      this.pixels[base + x] = heat > 0.32 ? Math.round(FIRE_MAX * (0.48 + heat * 0.52)) : Math.round(FIRE_MAX * 0.18);
     }
   }
 
   step() {
-    const { cols, rows, pixels, decay } = this;
+    const { cols, rows, pixels } = this;
     this.tick += 1;
     this.ignite();
     for (let x = 0; x < cols; x += 1) {
@@ -86,11 +87,17 @@ class PixelFire {
           pixels[src - cols] = 0;
           continue;
         }
-        // Slight horizontal sway + sharper cooling on weaker pixels accentuates peaks & troughs
         const drift = Math.floor(Math.random() * 3) - 1;
         const nx = Math.min(cols - 1, Math.max(0, x + drift));
-        const coolBoost = p < FIRE_MAX * 0.55 ? 1 : 0;
-        const loss = (Math.random() < decay - 1 ? 2 : 1) + (Math.random() < 0.35 ? coolBoost : 0);
+        // Hot peak cores cool slower so tall tongues reach the top; troughs cool fast
+        let loss;
+        if (p >= FIRE_MAX * 0.62) {
+          loss = Math.random() < 0.48 ? 0 : 1;
+        } else if (p >= FIRE_MAX * 0.35) {
+          loss = Math.random() < 0.72 ? 1 : 2;
+        } else {
+          loss = Math.random() < 0.45 ? 1 : 2;
+        }
         pixels[(y - 1) * cols + nx] = Math.max(0, p - loss);
       }
     }
