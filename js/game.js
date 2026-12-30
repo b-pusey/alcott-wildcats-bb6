@@ -388,10 +388,13 @@ function renderGameStatsTable(liveState, oppMeta) {
 
 // 🔥 Team is ON FIRE after 5 straight made field goals (stops on a miss or at the final whistle)
 function renderGameFire(liveState) {
+  const demoFire = !window.IS_PROD_VIEW ? new URLSearchParams(location.search).get("demoFire") : null;
   const live = Boolean(liveState) && !liveState.completedAt;
   const history = liveState?.history || [];
-  setTeamOnFire(document.getElementById("faceoffAlcott"), live && isTeamOnFire(history, "alcott"));
-  setTeamOnFire(document.getElementById("faceoffOpp"), live && isTeamOnFire(history, "away"));
+  const alcottFire = demoFire === "alcott" || demoFire === "both" || (live && isTeamOnFire(history, "alcott"));
+  const awayFire = demoFire === "away" || demoFire === "both" || (live && isTeamOnFire(history, "away"));
+  setTeamOnFire(document.getElementById("faceoffAlcott"), alcottFire);
+  setTeamOnFire(document.getElementById("faceoffOpp"), awayFire);
 }
 
 function renderGamePlayByPlay(liveState, oppMeta) {
