@@ -340,7 +340,20 @@ function renderGameStatsTable(liveState, oppMeta) {
   const active = hasLiveActivity(liveState);
   rowsEl.classList.toggle("is-idle", !active);
 
-  rowsEl.innerHTML = GAME_STAT_ROWS.map((row) => {
+  const headerRow = `
+    <div class="gs2-grid gs2-grid--head" role="row">
+      <div class="gs2-head-stat" role="columnheader">STAT</div>
+      <div class="gs2-head-team gs2-col--alcott" role="columnheader">
+        <img src="assets/wildcat-mascot.png" alt="" class="gs2-head-crest gs2-head-crest--alcott" width="24" height="24">
+        <span>ALCOTT</span>
+      </div>
+      <div class="gs2-head-team gs2-col--away" role="columnheader">
+        <img src="${escapeHTML(oppMeta.img)}" alt="" class="gs2-head-crest" width="24" height="24">
+        <span>${escapeHTML(oppName)}</span>
+      </div>
+    </div>`;
+
+  const statRows = GAME_STAT_ROWS.map((row) => {
     const va = row.cmp(a);
     const vo = row.cmp(o);
     let aLead = false;
@@ -353,27 +366,24 @@ function renderGameStatsTable(liveState, oppMeta) {
     const aSub = row.sub ? `<span class="gs2-col__sub">${escapeHTML(String(row.sub(a)))}</span>` : "";
     const oSub = row.sub ? `<span class="gs2-col__sub">${escapeHTML(String(row.sub(o)))}</span>` : "";
     return `
-      <article class="gs2-tile" role="row">
-        <img src="assets/stat-icons/${row.icon}-wm.png" alt="" class="gs2-tile__wm" aria-hidden="true" loading="lazy">
-        <div class="gs2-tile__head" role="rowheader">
-          <img src="assets/stat-icons/${row.icon}.png" alt="" class="gs2-tile__icon" width="44" height="44" loading="lazy">
+      <div class="gs2-grid gs2-grid--row" role="row">
+        <div class="gs2-stat-cell" role="rowheader">
+          <img src="assets/stat-icons/${row.icon}-wm.png" alt="" class="gs2-tile__wm" aria-hidden="true" loading="lazy">
+          <img src="assets/stat-icons/${row.icon}.png" alt="" class="gs2-tile__icon" width="38" height="38" loading="lazy">
           <span class="gs2-tile__name">${row.name}</span>
         </div>
-        <div class="gs2-tile__cols">
-          <div class="gs2-col gs2-col--alcott${aLead ? " is-lead" : ""}" role="cell">
-            <span class="gs2-col__team">ALCOTT</span>
-            <strong class="gs2-col__val">${escapeHTML(String(row.val(a)))}</strong>
-            ${aSub}
-          </div>
-          <span class="gs2-divider" aria-hidden="true"></span>
-          <div class="gs2-col gs2-col--away${oLead ? " is-lead" : ""}" role="cell">
-            <span class="gs2-col__team">${escapeHTML(oppName)}</span>
-            <strong class="gs2-col__val">${escapeHTML(String(row.val(o)))}</strong>
-            ${oSub}
-          </div>
+        <div class="gs2-col gs2-col--alcott${aLead ? " is-lead" : ""}" role="cell">
+          <strong class="gs2-col__val">${escapeHTML(String(row.val(a)))}</strong>
+          ${aSub}
         </div>
-      </article>`;
+        <div class="gs2-col gs2-col--away${oLead ? " is-lead" : ""}" role="cell">
+          <strong class="gs2-col__val">${escapeHTML(String(row.val(o)))}</strong>
+          ${oSub}
+        </div>
+      </div>`;
   }).join("");
+
+  rowsEl.innerHTML = headerRow + statRows;
 }
 
 // 🔥 Team is ON FIRE after 5 straight made field goals (stops on a miss or at the final whistle)
