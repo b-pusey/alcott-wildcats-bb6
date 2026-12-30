@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".firebase", "node_modules", ".agents", "tools", "docs"}
+# Dev-only pages that are intentionally absent on main (e.g., Roster)
+ALLOW_MISSING = {"roster.html"}
 EXTS = r"(?:html|json|png|webp|jpg|jpeg|svg|gif|css|js|ico|ics)"
 
 ATTR_RE = re.compile(r"""(?:href|src)\s*=\s*["']([^"'#][^"']*)["']""", re.I)
@@ -41,7 +43,7 @@ def check(ref: str, base_dir: Path, source: Path, broken: list, also_root: bool 
     if not ref or is_external(ref):
         return
     target = clean(ref)
-    if not target:
+    if not target or Path(target).name in ALLOW_MISSING:
         return
     candidates = [(base_dir / target).resolve()]
     if also_root:
