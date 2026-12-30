@@ -8,8 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=4">
-  <link rel="stylesheet" href="css/game.css?v=4">
+  <link rel="stylesheet" href="css/base.css?v=5">
+  <link rel="stylesheet" href="css/on-fire.css?v=1">
+  <link rel="stylesheet" href="css/game.css?v=5">
   <script src="js/features.js"></script>
 </head>
 <body class="game-body" id="gameBody">
@@ -77,7 +78,7 @@
       <h1 id="gameHeading" class="visually-hidden">Alcott Wildcats Matchup</h1>
 
       <!-- LEFT SIDE: ALCOTT WILDCATS -->
-      <div class="faceoff-team faceoff-team--alcott">
+      <div class="faceoff-team faceoff-team--alcott fire-host" id="faceoffAlcott">
         <div class="mascot-arena mascot-arena--alcott">
           <div class="mascot-ring" aria-hidden="true"></div>
           <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats mascot" class="mascot-img" width="160" height="160">
@@ -96,7 +97,7 @@
       </div>
 
       <!-- RIGHT SIDE: OPPONENT -->
-      <div class="faceoff-team faceoff-team--opp">
+      <div class="faceoff-team faceoff-team--opp fire-host" id="faceoffOpp">
         <div class="team-score is-hidden" id="oppScore"></div>
         <div class="team-title-block team-title-block--right">
           <span class="team-title-block__school" id="oppSchool">—</span>
@@ -126,36 +127,27 @@
         </table>
       </section>
 
-      <!-- 2. GAME STATS (ESPN-STYLE SCROLLABLE 2-ROW TABLE + EXPANDABLE PLAY-BY-PLAY) -->
+      <!-- 2. GAME STATS (SIDE-BY-SIDE SPLIT-ARENA, NO SIDEWAYS SCROLL) + EXPANDABLE PLAY-BY-PLAY -->
       <section class="deck-panel deck-panel--stats" id="gameStatsPanel" aria-labelledby="boxTitle">
         <header class="deck-panel__head">
           <div class="deck-panel__title-row">
             <h2 id="boxTitle" class="deck-panel__title">GAME STATS</h2>
-            <span class="gstats-swipe-hint" aria-hidden="true">Swipe table →</span>
           </div>
           <a id="statSheetLink" href="stat-sheet.html" class="panel-link panel-link--pill" data-feature="statSheet">STAT SHEET ›</a>
         </header>
 
-        <div class="gstats-scroll">
-          <table class="gstats-table" aria-label="Game stats comparison">
-            <thead>
-              <tr>
-                <th scope="col" class="gs-team">TEAM</th>
-                <th scope="col">FG</th>
-                <th scope="col">FG%</th>
-                <th scope="col">FT</th>
-                <th scope="col">FT%</th>
-                <th scope="col">OREB</th>
-                <th scope="col">DREB</th>
-                <th scope="col">REB</th>
-                <th scope="col">TOV</th>
-                <th scope="col">AST</th>
-                <th scope="col">STL</th>
-                <th scope="col">BLK</th>
-              </tr>
-            </thead>
-            <tbody id="gameStatsBody"></tbody>
-          </table>
+        <div class="gs2" role="table" aria-label="Game stats comparison">
+          <div class="gs2-teams" role="row">
+            <div class="gs2-team gs2-team--alcott" role="columnheader">
+              <img src="assets/wildcat-mascot.png" alt="" class="gs2-team__crest gs2-team__crest--alcott" width="26" height="26">
+              <span class="gs2-team__name">ALCOTT</span>
+            </div>
+            <div class="gs2-team gs2-team--away" role="columnheader">
+              <span class="gs2-team__name" id="gs2OppName">OPPONENT</span>
+              <img src="assets/wildcat-mascot.png" alt="" class="gs2-team__crest" id="gs2OppCrest" width="26" height="26">
+            </div>
+          </div>
+          <div class="gs2-rows" id="gameStatsRows"></div>
         </div>
 
         <details class="game-pbp" id="gamePbpDetails">
@@ -199,7 +191,8 @@
 
   <script src="js/common.js?v=5"></script>
   <script src="js/opponents.js"></script>
+  <script src="js/on-fire.js?v=1"></script>
   <script type="module" src="js/firebase-live.js?v=2"></script>
-  <script src="js/game.js?v=7"></script>
+  <script src="js/game.js?v=8"></script>
 </body>
 </html>

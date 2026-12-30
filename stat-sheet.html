@@ -2,60 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Team Stat Sheet — Alcott Wildcats 2026–27</title>
-  <meta name="description" content="Alcott Wildcats 6th Grade Boys Basketball 1-tap dual-team live stat sheet.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Stat Sheet — Alcott Wildcats 2026–27</title>
+  <meta name="description" content="Alcott Wildcats split-arena dual-team 1-tap iPhone live stat sheet.">
   <link rel="icon" type="image/png" href="assets/wildcat-mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css?v=5">
-  <link rel="stylesheet" href="css/stat-sheet.css?v=12">
+  <link rel="stylesheet" href="css/on-fire.css?v=1">
+  <link rel="stylesheet" href="css/stat-sheet.css?v=20">
   <script src="js/features.js"></script>
 </head>
-<body class="sheet-body">
-  <!-- Subtle Homepage / Team Stats arena backdrop -->
-  <div class="sheet-universe" aria-hidden="true">
-    <div class="sheet-universe__half sheet-universe__half--left"></div>
-    <div class="sheet-universe__half sheet-universe__half--right"></div>
-    <div class="sheet-universe__seam"></div>
+<body class="v2-body">
+  <!-- FULL-SCREEN HOMEPAGE-STYLE 50/50 SPLIT ARENA BACKDROP -->
+  <div class="v2-arena" aria-hidden="true">
+    <div class="v2-arena__half v2-arena__half--left">
+      <img src="assets/wildcat-mascot.png" alt="" class="v2-arena__wm v2-arena__wm--left">
+    </div>
+    <div class="v2-arena__half v2-arena__half--right">
+      <img src="assets/mascots/oscar-mayer-bulldogs.webp" alt="" class="v2-arena__wm v2-arena__wm--right" id="arenaAwayWm">
+    </div>
+    <div class="v2-arena__seam"></div>
   </div>
 
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a href="index.html" class="brand-lockup" aria-label="Alcott Wildcats home">
-        <div class="brand-lockup__mascot-wrap">
-          <img src="assets/wildcat-mascot.png" alt="" class="brand-lockup__mascot" width="46" height="46">
-        </div>
-        <div class="brand-lockup__text">
-          <div class="brand-lockup__eyebrow">
-            <span class="season-pill">2026–27 SEASON</span>
-            <span class="team-tag">6TH GRADE BOYS</span>
-          </div>
-          <span class="brand-lockup__title">ALCOTT <span>WILDCATS</span></span>
-        </div>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="index.html" class="site-nav__link">Home</a>
-        <a href="schedule.html" class="site-nav__link">Schedule</a>
-        <a href="standings.html" class="site-nav__link">Standings</a>
-        <a href="stats.html" class="site-nav__link" data-feature="stats">Team Stats</a>
-        <a href="playbook.html" class="site-nav__link" data-feature="playbook">Playbook</a>
-        <a href="rules.html" class="site-nav__link">NBL Rules</a>
-      </nav>
+  <!-- SLIM TOP UTILITY BAR: BACK + GAME PICKER + MODE + 1H/2H + UNDO -->
+  <header class="v2-topbar" aria-label="Game controls">
+    <a href="game.html" class="v2-back-btn" id="backToGameDay" aria-label="Back to Game Day" title="Back to Game Day">←</a>
+    <label for="gameSelect" class="visually-hidden">Select game</label>
+    <select id="gameSelect" class="v2-select"></select>
+    <button type="button" class="v2-mode-badge" id="modeBadgeBtn" title="Private LOCAL mode — tap to enter Official Scorer key">LOCAL</button>
+    <div class="v2-half-toggle" role="group" aria-label="Active half">
+      <button type="button" class="v2-half-btn is-active" id="btnHalf1" data-half="1" aria-pressed="true">1H</button>
+      <button type="button" class="v2-half-btn" id="btnHalf2" data-half="2" aria-pressed="false">2H</button>
     </div>
+    <button type="button" id="btnUndo" class="v2-undo-btn" disabled aria-label="Undo last action">↶ UNDO</button>
   </header>
 
-  <main class="sheet-main" id="sheetMain">
-    <!-- STICKY TOP UTILITY BAR: GAME PICKER + LOCAL/LIVE MODE + PROMINENT UNDO -->
-    <section class="sheet-utility-bar" aria-label="Game picker, live broadcast mode, and undo">
-      <label for="gameSelect" class="visually-hidden">Select game</label>
-      <select id="gameSelect" class="sheet-select"></select>
-      <button type="button" class="mode-badge" id="modeBadgeBtn" title="Private to your phone — tap to enter Official Scorer key">LOCAL</button>
-      <button type="button" id="btnUndo" class="undo-btn" disabled>↶ UNDO</button>
-    </section>
-
-    <!-- 2x HARDWOOD COURT GAME COMPLETE / 48-HOUR GRACE / LOCK BANNER -->
+  <main class="v2-main" id="v2Main">
+    <!-- 2x HARDWOOD COURT GAME COMPLETE TILE -->
     <section class="status-banner is-hidden" id="statusBanner" aria-live="polite">
       <img src="assets/wildcat-mascot.png" alt="" class="status-banner__wm" aria-hidden="true">
       <div class="status-banner__top">
@@ -63,220 +48,213 @@
           <span class="status-banner__dot" aria-hidden="true"></span>
           <strong id="statusBannerTitle">GAME COMPLETE</strong>
         </span>
-        <span class="status-banner__countdown" id="statusBannerDetail">48h 00m left to edit</span>
+        <span class="status-banner__countdown" id="statusBannerDetail">Completed</span>
       </div>
       <div class="status-banner__scoreline" id="statusBannerScore">ALCOTT 0 — OPPONENT 0</div>
       <div class="status-banner__foot">
-        <span class="status-banner__note" id="statusBannerNote">Final stats are editable for 48 hours, then permanently locked.</span>
+        <span class="status-banner__note" id="statusBannerNote">Timestamp saved. Tap REOPEN anytime to edit stats.</span>
         <button type="button" id="btnReopenGame" class="status-banner__btn">REOPEN</button>
       </div>
     </section>
 
-    <!-- SYMMETRICAL 2-COLUMN SPLIT-ARENA SCOREBOARD + TEAM SWITCHER -->
-    <section class="dual-scoreboard" aria-label="Scoreboard and active team switcher">
-      <!-- ALCOTT CARD -->
-      <div class="team-card team-card--alcott is-active" id="cardAlcott" data-team="alcott" role="button" tabindex="0" aria-pressed="true">
-        <div class="team-card__head">
-          <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats" class="team-card__crest team-crest--alcott" width="28" height="28">
-          <span class="team-card__name">ALCOTT</span>
-          <span class="team-card__active-pill">ACTIVE</span>
+    <!-- SPLIT-ARENA SCOREBOARD (ALCOTT LEFT | OPPONENT RIGHT) -->
+    <section class="v2-scoreboard" aria-label="Live scoreboard">
+      <div class="v2-score-card v2-score-card--alcott fire-host" id="alcottScoreCard">
+        <div class="v2-score-card__head">
+          <img src="assets/wildcat-mascot.png" alt="Alcott" class="v2-crest v2-crest--alcott" width="24" height="24">
+          <span class="v2-team-name">ALCOTT</span>
         </div>
-        <div class="team-card__body">
-          <button type="button" class="score-step-btn score-step-btn--minus" data-score-team="alcott" data-score-delta="-1" aria-label="Subtract 1 Alcott point">−</button>
-          <strong class="team-card__pts" id="alcottScore">0</strong>
-          <button type="button" class="score-step-btn score-step-btn--plus" data-score-team="alcott" data-score-delta="1" aria-label="Add 1 Alcott point">+</button>
+        <div class="v2-score-card__pts-row">
+          <button type="button" class="v2-pts-btn" data-score-team="alcott" data-score-delta="-1" aria-label="Subtract 1 Alcott point">−</button>
+          <strong class="v2-pts" id="alcottScore">0</strong>
+          <button type="button" class="v2-pts-btn v2-pts-btn--plus" data-score-team="alcott" data-score-delta="1" aria-label="Add 1 Alcott point">+</button>
         </div>
-        <div class="team-card__halves" id="alcottHalves">1H 0 · 2H 0</div>
+        <div class="v2-halves-line" id="alcottHalves">1H 0 · 2H 0</div>
       </div>
 
-      <!-- AWAY / OPPONENT CARD -->
-      <div class="team-card team-card--away" id="cardAway" data-team="away" role="button" tabindex="0" aria-pressed="false">
-        <div class="team-card__head">
-          <img src="assets/wildcat-mascot.png" alt="" class="team-card__crest" id="awayCrest" width="28" height="28">
-          <span class="team-card__name" id="awaySchoolName">OPPONENT</span>
-          <span class="team-card__active-pill">ACTIVE</span>
+      <div class="v2-score-card v2-score-card--away fire-host" id="awayScoreCard">
+        <div class="v2-score-card__head">
+          <img src="assets/mascots/oscar-mayer-bulldogs.webp" alt="" class="v2-crest" id="awayCrest" width="24" height="24">
+          <span class="v2-team-name" id="awaySchoolName">OSCAR MAYER</span>
         </div>
-        <div class="team-card__body">
-          <button type="button" class="score-step-btn score-step-btn--minus" data-score-team="away" data-score-delta="-1" aria-label="Subtract 1 opponent point">−</button>
-          <strong class="team-card__pts" id="awayScore">0</strong>
-          <button type="button" class="score-step-btn score-step-btn--plus" data-score-team="away" data-score-delta="1" aria-label="Add 1 opponent point">+</button>
+        <div class="v2-score-card__pts-row">
+          <button type="button" class="v2-pts-btn" data-score-team="away" data-score-delta="-1" aria-label="Subtract 1 opponent point">−</button>
+          <strong class="v2-pts" id="awayScore">0</strong>
+          <button type="button" class="v2-pts-btn v2-pts-btn--plus" data-score-team="away" data-score-delta="1" aria-label="Add 1 opponent point">+</button>
         </div>
-        <div class="team-card__halves" id="awayHalves">1H 0 · 2H 0</div>
+        <div class="v2-halves-line" id="awayHalves">1H 0 · 2H 0</div>
       </div>
     </section>
 
-    <!-- DYNAMIC TEAM-THEMED TILE WRAPPING THE 8-STAT LIST -->
-    <section class="team-sheet-tile" id="teamSheetTile" aria-label="Active team stat tracker">
-      <img src="assets/wildcat-mascot.png" alt="" class="team-sheet-tile__wm" id="tileWatermark" aria-hidden="true">
-
-      <header class="team-sheet-tile__head">
-        <div class="team-sheet-tile__who">
-          <img src="assets/wildcat-mascot.png" alt="" class="team-sheet-tile__badge team-crest--alcott" id="tileMascot" width="24" height="24">
-          <span class="team-sheet-tile__kicker">TRACKING:</span>
-          <strong class="team-sheet-tile__title" id="tileTeamTitle">ALCOTT WILDCATS</strong>
-        </div>
-        <div class="team-sheet-tile__right">
-          <div class="half-toggle" role="group" aria-label="Select half">
-            <button type="button" class="half-toggle__btn is-active" id="btnHalf1" data-half="1" aria-pressed="true">1ST</button>
-            <button type="button" class="half-toggle__btn" id="btnHalf2" data-half="2" aria-pressed="false">2ND</button>
+    <!-- FULL 50/50 DUAL-TEAM STAT PAD (STAT NAME INSIDE EACH BUTTON!) -->
+    <section class="v2-pad" id="v2Pad" aria-label="Dual-team stat pad">
+      <!-- 1. FIELD GOALS -->
+      <div class="v2-row">
+        <div class="v2-shoot-box v2-shoot-box--alcott">
+          <div class="v2-shoot-head">
+            <span class="v2-shoot-lbl">FIELD GOALS</span>
+            <span class="v2-shoot-sub" id="aFgSub">0/0 · 0%</span>
           </div>
-          <span class="team-sheet-tile__state" id="gameStateBadge">LIVE</span>
-        </div>
-      </header>
-
-      <div class="stat-list" id="statList">
-        <!-- 1. FG% -->
-        <div class="stat-row" data-row="fg">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">FG%</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valFgPct">0%</strong>
-            <span class="stat-row__sub" id="valFgFrac">0/0</span>
-          </div>
-          <div class="stat-row__btns stat-row__btns--fg">
-            <button type="button" class="tap-btn tap-btn--make2" data-act="fg2" aria-label="Field goal 2-point make">+2</button>
-            <button type="button" class="tap-btn tap-btn--make3" data-act="fg3" aria-label="Field goal 3-point make">+3</button>
-            <button type="button" class="tap-btn tap-btn--miss" data-act="fg_miss" aria-label="Field goal miss">MISS</button>
+          <div class="v2-btn-group v2-btn-group--3">
+            <button type="button" class="v2-tap v2-tap--make" data-team="alcott" data-act="fg2">+2</button>
+            <button type="button" class="v2-tap v2-tap--make3" data-team="alcott" data-act="fg3">+3</button>
+            <button type="button" class="v2-tap v2-tap--miss" data-team="alcott" data-act="fg_miss">MISS</button>
           </div>
         </div>
-
-        <!-- 2. FT% -->
-        <div class="stat-row" data-row="ft">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">FT%</span>
+        <div class="v2-shoot-box v2-shoot-box--away">
+          <div class="v2-shoot-head">
+            <span class="v2-shoot-lbl">FIELD GOALS</span>
+            <span class="v2-shoot-sub" id="oFgSub">0/0 · 0%</span>
           </div>
-          <div class="stat-row__val">
-            <strong id="valFtPct">0%</strong>
-            <span class="stat-row__sub" id="valFtFrac">0/0</span>
-          </div>
-          <div class="stat-row__btns stat-row__btns--ft">
-            <button type="button" class="tap-btn tap-btn--make2" data-act="ft_make" aria-label="Free throw make">MAKE +1</button>
-            <button type="button" class="tap-btn tap-btn--miss" data-act="ft_miss" aria-label="Free throw miss">MISS</button>
-          </div>
-        </div>
-
-        <!-- 3. OFF REB -->
-        <div class="stat-row" data-row="oreb">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">OFF REB</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valOreb">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="oreb_sub" aria-label="Subtract 1 offensive rebound">−</button>
-            <button type="button" class="tap-btn tap-btn--plus" data-act="oreb_add" aria-label="Add 1 offensive rebound">+1</button>
-          </div>
-        </div>
-
-        <!-- 4. DEF REB -->
-        <div class="stat-row" data-row="dreb">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">DEF REB</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valDreb">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="dreb_sub" aria-label="Subtract 1 defensive rebound">−</button>
-            <button type="button" class="tap-btn tap-btn--plus" data-act="dreb_add" aria-label="Add 1 defensive rebound">+1</button>
-          </div>
-        </div>
-
-        <!-- 5. TURNOVERS -->
-        <div class="stat-row" data-row="tov">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">TURNOVERS</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valTov">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="tov_sub" aria-label="Subtract 1 turnover">−</button>
-            <button type="button" class="tap-btn tap-btn--tov" data-act="tov_add" aria-label="Add 1 turnover">+1</button>
-          </div>
-        </div>
-
-        <!-- 6. ASSISTS -->
-        <div class="stat-row" data-row="ast">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">ASSISTS</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valAst">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="ast_sub" aria-label="Subtract 1 assist">−</button>
-            <button type="button" class="tap-btn tap-btn--plus" data-act="ast_add" aria-label="Add 1 assist">+1</button>
-          </div>
-        </div>
-
-        <!-- 7. STEALS -->
-        <div class="stat-row" data-row="stl">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">STEALS</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valStl">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="stl_sub" aria-label="Subtract 1 steal">−</button>
-            <button type="button" class="tap-btn tap-btn--plus" data-act="stl_add" aria-label="Add 1 steal">+1</button>
-          </div>
-        </div>
-
-        <!-- 8. BLOCKS -->
-        <div class="stat-row" data-row="blk">
-          <div class="stat-row__meta">
-            <span class="stat-row__name">BLOCKS</span>
-          </div>
-          <div class="stat-row__val">
-            <strong id="valBlk">0</strong>
-          </div>
-          <div class="stat-row__btns stat-row__btns--2">
-            <button type="button" class="tap-btn tap-btn--minus" data-act="blk_sub" aria-label="Subtract 1 block">−</button>
-            <button type="button" class="tap-btn tap-btn--make2" data-act="blk_add" aria-label="Add 1 block">+1</button>
+          <div class="v2-btn-group v2-btn-group--3">
+            <button type="button" class="v2-tap v2-tap--make" data-team="away" data-act="fg2">+2</button>
+            <button type="button" class="v2-tap v2-tap--make3" data-team="away" data-act="fg3">+3</button>
+            <button type="button" class="v2-tap v2-tap--miss" data-team="away" data-act="fg_miss">MISS</button>
           </div>
         </div>
       </div>
+
+      <!-- 2. FREE THROWS -->
+      <div class="v2-row">
+        <div class="v2-shoot-box v2-shoot-box--alcott">
+          <div class="v2-shoot-head">
+            <span class="v2-shoot-lbl">FREE THROWS</span>
+            <span class="v2-shoot-sub" id="aFtSub">0/0 · 0%</span>
+          </div>
+          <div class="v2-btn-group v2-btn-group--2">
+            <button type="button" class="v2-tap v2-tap--make" data-team="alcott" data-act="ft_make">MAKE +1</button>
+            <button type="button" class="v2-tap v2-tap--miss" data-team="alcott" data-act="ft_miss">MISS</button>
+          </div>
+        </div>
+        <div class="v2-shoot-box v2-shoot-box--away">
+          <div class="v2-shoot-head">
+            <span class="v2-shoot-lbl">FREE THROWS</span>
+            <span class="v2-shoot-sub" id="oFtSub">0/0 · 0%</span>
+          </div>
+          <div class="v2-btn-group v2-btn-group--2">
+            <button type="button" class="v2-tap v2-tap--make" data-team="away" data-act="ft_make">MAKE +1</button>
+            <button type="button" class="v2-tap v2-tap--miss" data-team="away" data-act="ft_miss">MISS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. OFF REB -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--alcott" data-team="alcott" data-act="oreb_add" aria-label="Alcott offensive rebound +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">OFF REB</span>
+          <strong class="v2-stat-btn__val" id="aOreb">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--away" data-team="away" data-act="oreb_add" aria-label="Opponent offensive rebound +1">
+          <strong class="v2-stat-btn__val" id="oOreb">0</strong>
+          <span class="v2-stat-btn__name">OFF REB</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
+
+      <!-- 4. DEF REB -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--alcott" data-team="alcott" data-act="dreb_add" aria-label="Alcott defensive rebound +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">DEF REB</span>
+          <strong class="v2-stat-btn__val" id="aDreb">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--away" data-team="away" data-act="dreb_add" aria-label="Opponent defensive rebound +1">
+          <strong class="v2-stat-btn__val" id="oDreb">0</strong>
+          <span class="v2-stat-btn__name">DEF REB</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
+
+      <!-- 5. TURNOVERS -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--tov" data-team="alcott" data-act="tov_add" aria-label="Alcott turnover +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">TURNOVERS</span>
+          <strong class="v2-stat-btn__val" id="aTov">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--tov" data-team="away" data-act="tov_add" aria-label="Opponent turnover +1">
+          <strong class="v2-stat-btn__val" id="oTov">0</strong>
+          <span class="v2-stat-btn__name">TURNOVERS</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
+
+      <!-- 6. ASSISTS -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--alcott" data-team="alcott" data-act="ast_add" aria-label="Alcott assist +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">ASSISTS</span>
+          <strong class="v2-stat-btn__val" id="aAst">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--away" data-team="away" data-act="ast_add" aria-label="Opponent assist +1">
+          <strong class="v2-stat-btn__val" id="oAst">0</strong>
+          <span class="v2-stat-btn__name">ASSISTS</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
+
+      <!-- 7. STEALS -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--alcott" data-team="alcott" data-act="stl_add" aria-label="Alcott steal +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">STEALS</span>
+          <strong class="v2-stat-btn__val" id="aStl">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--away" data-team="away" data-act="stl_add" aria-label="Opponent steal +1">
+          <strong class="v2-stat-btn__val" id="oStl">0</strong>
+          <span class="v2-stat-btn__name">STEALS</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
+
+      <!-- 8. BLOCKS -->
+      <div class="v2-row">
+        <button type="button" class="v2-stat-btn v2-stat-btn--alcott" data-team="alcott" data-act="blk_add" aria-label="Alcott block +1">
+          <span class="v2-stat-btn__plus">+1</span>
+          <span class="v2-stat-btn__name">BLOCKS</span>
+          <strong class="v2-stat-btn__val" id="aBlk">0</strong>
+        </button>
+        <button type="button" class="v2-stat-btn v2-stat-btn--away" data-team="away" data-act="blk_add" aria-label="Opponent block +1">
+          <strong class="v2-stat-btn__val" id="oBlk">0</strong>
+          <span class="v2-stat-btn__name">BLOCKS</span>
+          <span class="v2-stat-btn__plus">+1</span>
+        </button>
+      </div>
     </section>
 
-    <!-- INTERACTIVE COLLAPSIBLE PLAY-BY-PLAY HISTORY -->
-    <details class="pbp-card" id="pbpDetails">
-      <summary class="pbp-card__summary">
-        <span class="pbp-card__title">PLAY-BY-PLAY</span>
-        <span class="pbp-card__count" id="pbpCountPill">0 PLAYS</span>
-        <span class="pbp-card__hint">Tap to review</span>
+    <!-- COLLAPSIBLE PLAY-BY-PLAY -->
+    <details class="v2-pbp" id="pbpDetails">
+      <summary class="v2-pbp__summary">
+        <span class="v2-pbp__title">PLAY-BY-PLAY</span>
+        <span class="v2-pbp__count" id="pbpCountPill">0 PLAYS</span>
+        <span class="v2-pbp__hint">Tap to review</span>
       </summary>
-      <ul class="pbp-list" id="pbpList"></ul>
+      <ul class="v2-pbp__list" id="pbpList"></ul>
     </details>
 
-    <!-- COMPACT BOTTOM ACTION ROW -->
-    <section class="action-bar" aria-label="Game actions">
-      <button type="button" id="btnFinishGame" class="act-btn act-btn--primary">FINISH GAME</button>
-      <button type="button" id="btnCopyStats" class="act-btn act-btn--copy">COPY STATS</button>
-      <button type="button" id="btnResetGame" class="act-btn act-btn--reset">RESET</button>
+    <!-- BOTTOM ACTIONS -->
+    <section class="v2-actions" aria-label="Game actions">
+      <button type="button" id="btnFinishGame" class="v2-act-btn v2-act-btn--primary">FINISH GAME</button>
+      <button type="button" id="btnCopyStats" class="v2-act-btn v2-act-btn--copy">COPY STATS</button>
+      <button type="button" id="btnResetGame" class="v2-act-btn v2-act-btn--reset">RESET</button>
     </section>
+
+    <a href="game.html" class="v2-back-link" id="backToGameDayFoot">← Back to Game Day</a>
   </main>
 
   <!-- VISUAL-ONLY REFEREE WHISTLE DROP OVERLAY (ZERO AUDIO) -->
   <div class="whistle-overlay" id="whistleOverlay" aria-hidden="true">
     <div class="whistle-stage">
       <svg class="whistle-svg" viewBox="0 0 180 140" width="160" height="124" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Sound wave burst arcs (visual only!) -->
         <g class="whistle-waves" stroke="#fbbf24" stroke-linecap="round">
           <path class="whistle-wave whistle-wave--1" d="M126 36 C138 30, 148 36, 152 46" stroke-width="4.5"/>
           <path class="whistle-wave whistle-wave--2" d="M134 22 C152 14, 166 24, 171 40" stroke-width="4"/>
           <path class="whistle-wave whistle-wave--3" d="M118 20 L125 9 M148 58 L162 61 M102 18 L101 7" stroke-width="3.5"/>
         </g>
-        <!-- Whistle lanyard ring -->
         <circle cx="34" cy="76" r="10" stroke="#94a3b8" stroke-width="5"/>
-        <!-- Whistle metallic body -->
         <path d="M44 68 C44 46, 62 34, 84 34 L128 42 C133 43, 136 47, 135 52 L133 60 C132 64, 128 66, 124 66 L106 66 C108 86, 94 104, 74 104 C56 104, 44 90, 44 68 Z" fill="url(#whistleGrad)" stroke="#e2e8f0" stroke-width="3.5"/>
-        <!-- Sound chamber notch -->
         <path d="M96 36 L112 39 L108 51 L94 49 Z" fill="#030814"/>
-        <!-- Metallic highlight -->
         <path d="M56 64 C58 51, 69 44, 82 44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
         <circle cx="74" cy="75" r="11" fill="#0b1938" stroke="#38bdf8" stroke-width="2.5"/>
         <defs>
@@ -291,11 +269,12 @@
     </div>
   </div>
 
-  <div class="sheet-toast" id="sheetToast" role="status" aria-live="polite"></div>
+  <div class="v2-toast" id="sheetToast" role="status" aria-live="polite"></div>
 
   <script src="js/common.js?v=5"></script>
   <script src="js/opponents.js"></script>
+  <script src="js/on-fire.js?v=1"></script>
   <script type="module" src="js/firebase-live.js?v=2"></script>
-  <script src="js/stat-sheet.js?v=12"></script>
+  <script src="js/stat-sheet.js?v=20"></script>
 </body>
 </html>

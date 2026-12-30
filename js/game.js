@@ -1,5 +1,5 @@
 // ============================================================================
-// GAME DAY ARENA — Split-screen Alcott vs Opponent + ESPN Game Stats Table & PBP
+// GAME DAY ARENA — Split-screen Alcott vs Opponent + Side-by-Side Game Stats & PBP
 // ============================================================================
 
 const RSVP_ORDER = { in: 0, maybe: 1, none: 2, out: 3 };
@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const opp = getOpponentMeta(game.opponent);
   const rsvpMap = (rsvp.games && rsvp.games[game.id]) || {};
 
-  // Link dev-only Stat Sheet button directly to this game
+  // Link the Stat Sheet button directly to this game
   const ssLink = document.getElementById("statSheetLink");
   if (ssLink) {
     const ssUrl = new URL("stat-sheet.html", location.href);
@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderLineScore(game, liveState);
     renderGameStatsTable(liveState, opp);
     renderGamePlayByPlay(liveState, opp);
+    renderGameFire(liveState);
   });
 });
 
@@ -116,6 +117,7 @@ function deriveTeamTotals(stats) {
     fgm,
     fga,
     fgPct: fga > 0 ? Math.round((fgm / fga) * 100) : 0,
+    fg3m: Math.max(0, s.fg3m),
     ftm,
     fta,
     ftPct: fta > 0 ? Math.round((ftm / fta) * 100) : 0,
@@ -312,71 +314,74 @@ function renderLineScore(game, liveState) {
 }
 
 // ---------------------------------------------------------------------------
-// ESPN-STYLE 2-ROW SCROLLABLE GAME STATS TABLE (NO GOALS) + PLAY-BY-PLAY
+// SIDE-BY-SIDE SPLIT-ARENA GAME STATS (FULL STAT NAMES, NO SIDEWAYS SCROLL)
 // ---------------------------------------------------------------------------
+const GAME_STAT_ROWS = [
+  { name: "FIELD GOALS", icon: "fg", val: (t) => `${t.fgm}/${t.fga}`, sub: (t) => `${t.fgPct}%`, cmp: (t) => (t.fga ? t.fgPct : -1) },
+  { name: "3-POINTERS", icon: "points", val: (t) => t.fg3m, cmp: (t) => t.fg3m },
+  { name: "FREE THROWS", icon: "ft", val: (t) => `${t.ftm}/${t.fta}`, sub: (t) => `${t.ftPct}%`, cmp: (t) => (t.fta ? t.ftPct : -1) },
+  { name: "OFFENSIVE REBOUNDS", icon: "rebounds", val: (t) => t.oreb, cmp: (t) => t.oreb },
+  { name: "DEFENSIVE REBOUNDS", icon: "rebounds", val: (t) => t.dreb, cmp: (t) => t.dreb },
+  { name: "TOTAL REBOUNDS", icon: "rebounds", val: (t) => t.reb, cmp: (t) => t.reb },
+  { name: "TURNOVERS", icon: "turnovers", val: (t) => t.tov, cmp: (t) => t.tov, lowerWins: true },
+  { name: "ASSISTS", icon: "assists", val: (t) => t.ast, cmp: (t) => t.ast },
+  { name: "STEALS", icon: "steals", val: (t) => t.stl, cmp: (t) => t.stl },
+  { name: "BLOCKS", icon: "blocks", val: (t) => t.blk, cmp: (t) => t.blk }
+];
+
 function renderGameStatsTable(liveState, oppMeta) {
-  const tbody = document.getElementById("gameStatsBody");
-  if (!tbody) return;
+  const rowsEl = document.getElementById("gameStatsRows");
+  if (!rowsEl) return;
 
-  const a = deriveTeamTotals(liveState?.teams?.alcott);
-  const o = deriveTeamTotals(liveState?.teams?.away);
+  const nameEl = document.getElementById("gs2OppName");
+  const crestEl = document.getElementById("gs2OppCrest");
+  if (nameEl) nameEl.textContent = oppMeta.school.toUpperCase();
+  if (crestEl) {
+    crestEl.src = oppMeta.img;
+    crestEl.alt = `${oppMeta.school} ${oppMeta.mascot}`;
+  }
+
+  const raw = liveState?.teams || {};
+  const a = deriveTeamTotals(raw.alcott);
+  const o = deriveTeamTotals(raw.away);
   const active = hasLiveActivity(liveState);
+  rowsEl.classList.toggle("is-idle", !active);
 
-  const lead = (valA, valO, lowerWins = false) => {
-    if (!active || valA === valO) return ["", ""];
-    if (lowerWins) return valA < valO ? ["is-lead", ""] : ["", "is-lead"];
-    return valA > valO ? ["is-lead", ""] : ["", "is-lead"];
+  const cell = (side, row, t, isLead) => {
+    const sub = row.sub ? `<span class="gs2-sub">${escapeHTML(String(row.sub(t)))}</span>` : "";
+    return `
+      <div class="gs2-cell gs2-cell--${side}${isLead ? " is-lead" : ""}" role="cell">
+        <img src="assets/stat-icons/${row.icon}-wm.png" alt="" class="gs2-cell__wm" aria-hidden="true" loading="lazy">
+        <div class="gs2-cell__head">
+          <img src="assets/stat-icons/${row.icon}.png" alt="" class="gs2-icon" width="26" height="26" loading="lazy">
+          <span class="gs2-name">${row.name}</span>
+        </div>
+        <div class="gs2-cell__nums">
+          <strong class="gs2-val">${escapeHTML(String(row.val(t)))}</strong>${sub}
+        </div>
+      </div>`;
   };
 
-  const [aFgC, oFgC] = lead(a.fgPct, o.fgPct);
-  const [aFtC, oFtC] = lead(a.ftPct, o.ftPct);
-  const [aOrebC, oOrebC] = lead(a.oreb, o.oreb);
-  const [aDrebC, oDrebC] = lead(a.dreb, o.dreb);
-  const [aRebC, oRebC] = lead(a.reb, o.reb);
-  const [aTovC, oTovC] = lead(a.tov, o.tov, true);
-  const [aAstC, oAstC] = lead(a.ast, o.ast);
-  const [aStlC, oStlC] = lead(a.stl, o.stl);
-  const [aBlkC, oBlkC] = lead(a.blk, o.blk);
+  rowsEl.innerHTML = GAME_STAT_ROWS.map((row) => {
+    const va = row.cmp(a);
+    const vo = row.cmp(o);
+    let aLead = false;
+    let oLead = false;
+    if (active && va !== vo && Math.max(va, vo) >= 0) {
+      const aBetter = row.lowerWins ? va < vo : va > vo;
+      aLead = aBetter;
+      oLead = !aBetter;
+    }
+    return `<div class="gs2-row" role="row">${cell("alcott", row, a, aLead)}${cell("away", row, o, oLead)}</div>`;
+  }).join("");
+}
 
-  tbody.innerHTML = `
-    <tr class="gs-row--alcott">
-      <td class="gs-team">
-        <span class="gs-team-cell">
-          <img src="assets/wildcat-mascot.png" alt="Alcott Wildcats" class="gs-crest gs-crest--alcott" width="22" height="22">
-          <span class="gs-team-name">ALCOTT</span>
-        </span>
-      </td>
-      <td>${a.fgm}-${a.fga}</td>
-      <td class="${aFgC}">${a.fgPct}%</td>
-      <td>${a.ftm}-${a.fta}</td>
-      <td class="${aFtC}">${a.ftPct}%</td>
-      <td class="${aOrebC}">${a.oreb}</td>
-      <td class="${aDrebC}">${a.dreb}</td>
-      <td class="${aRebC}">${a.reb}</td>
-      <td class="${aTovC}">${a.tov}</td>
-      <td class="${aAstC}">${a.ast}</td>
-      <td class="${aStlC}">${a.stl}</td>
-      <td class="${aBlkC}">${a.blk}</td>
-    </tr>
-    <tr class="gs-row--away">
-      <td class="gs-team">
-        <span class="gs-team-cell">
-          <img src="${escapeHTML(oppMeta.img)}" alt="${escapeHTML(oppMeta.school)} ${escapeHTML(oppMeta.mascot)}" class="gs-crest" width="22" height="22">
-          <span class="gs-team-name">${escapeHTML(oppMeta.school.toUpperCase())}</span>
-        </span>
-      </td>
-      <td>${o.fgm}-${o.fga}</td>
-      <td class="${oFgC}">${o.fgPct}%</td>
-      <td>${o.ftm}-${o.fta}</td>
-      <td class="${oFtC}">${o.ftPct}%</td>
-      <td class="${oOrebC}">${o.oreb}</td>
-      <td class="${oDrebC}">${o.dreb}</td>
-      <td class="${oRebC}">${o.reb}</td>
-      <td class="${oTovC}">${o.tov}</td>
-      <td class="${oAstC}">${o.ast}</td>
-      <td class="${oStlC}">${o.stl}</td>
-      <td class="${oBlkC}">${o.blk}</td>
-    </tr>`;
+// 🔥 Team is ON FIRE after 5 straight made field goals (stops on a miss or at the final whistle)
+function renderGameFire(liveState) {
+  const live = Boolean(liveState) && !liveState.completedAt;
+  const history = liveState?.history || [];
+  setTeamOnFire(document.getElementById("faceoffAlcott"), live && isTeamOnFire(history, "alcott"));
+  setTeamOnFire(document.getElementById("faceoffOpp"), live && isTeamOnFire(history, "away"));
 }
 
 function renderGamePlayByPlay(liveState, oppMeta) {
