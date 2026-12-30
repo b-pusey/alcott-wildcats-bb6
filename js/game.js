@@ -333,34 +333,12 @@ function renderGameStatsTable(liveState, oppMeta) {
   const rowsEl = document.getElementById("gameStatsRows");
   if (!rowsEl) return;
 
-  const nameEl = document.getElementById("gs2OppName");
-  const crestEl = document.getElementById("gs2OppCrest");
-  if (nameEl) nameEl.textContent = oppMeta.school.toUpperCase();
-  if (crestEl) {
-    crestEl.src = oppMeta.img;
-    crestEl.alt = `${oppMeta.school} ${oppMeta.mascot}`;
-  }
-
+  const oppName = oppMeta.school.toUpperCase();
   const raw = liveState?.teams || {};
   const a = deriveTeamTotals(raw.alcott);
   const o = deriveTeamTotals(raw.away);
   const active = hasLiveActivity(liveState);
   rowsEl.classList.toggle("is-idle", !active);
-
-  const cell = (side, row, t, isLead) => {
-    const sub = row.sub ? `<span class="gs2-sub">${escapeHTML(String(row.sub(t)))}</span>` : "";
-    return `
-      <div class="gs2-cell gs2-cell--${side}${isLead ? " is-lead" : ""}" role="cell">
-        <img src="assets/stat-icons/${row.icon}-wm.png" alt="" class="gs2-cell__wm" aria-hidden="true" loading="lazy">
-        <div class="gs2-cell__head">
-          <img src="assets/stat-icons/${row.icon}.png" alt="" class="gs2-icon" width="26" height="26" loading="lazy">
-          <span class="gs2-name">${row.name}</span>
-        </div>
-        <div class="gs2-cell__nums">
-          <strong class="gs2-val">${escapeHTML(String(row.val(t)))}</strong>${sub}
-        </div>
-      </div>`;
-  };
 
   rowsEl.innerHTML = GAME_STAT_ROWS.map((row) => {
     const va = row.cmp(a);
@@ -372,7 +350,29 @@ function renderGameStatsTable(liveState, oppMeta) {
       aLead = aBetter;
       oLead = !aBetter;
     }
-    return `<div class="gs2-row" role="row">${cell("alcott", row, a, aLead)}${cell("away", row, o, oLead)}</div>`;
+    const aSub = row.sub ? `<span class="gs2-col__sub">${escapeHTML(String(row.sub(a)))}</span>` : "";
+    const oSub = row.sub ? `<span class="gs2-col__sub">${escapeHTML(String(row.sub(o)))}</span>` : "";
+    return `
+      <article class="gs2-tile" role="row">
+        <img src="assets/stat-icons/${row.icon}-wm.png" alt="" class="gs2-tile__wm" aria-hidden="true" loading="lazy">
+        <div class="gs2-tile__head" role="rowheader">
+          <img src="assets/stat-icons/${row.icon}.png" alt="" class="gs2-tile__icon" width="44" height="44" loading="lazy">
+          <span class="gs2-tile__name">${row.name}</span>
+        </div>
+        <div class="gs2-tile__cols">
+          <div class="gs2-col gs2-col--alcott${aLead ? " is-lead" : ""}" role="cell">
+            <span class="gs2-col__team">ALCOTT</span>
+            <strong class="gs2-col__val">${escapeHTML(String(row.val(a)))}</strong>
+            ${aSub}
+          </div>
+          <span class="gs2-divider" aria-hidden="true"></span>
+          <div class="gs2-col gs2-col--away${oLead ? " is-lead" : ""}" role="cell">
+            <span class="gs2-col__team">${escapeHTML(oppName)}</span>
+            <strong class="gs2-col__val">${escapeHTML(String(row.val(o)))}</strong>
+            ${oSub}
+          </div>
+        </div>
+      </article>`;
   }).join("");
 }
 

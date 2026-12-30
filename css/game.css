@@ -764,205 +764,193 @@
     flex-shrink: 0;
   }
 
-  /* Split-arena wrapper: Alcott blue (left) | opponent colors (right) */
+  /* Team-Stats-style horizontal stat rows with Alcott | Opponent color columns */
   .gs2 {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.45rem;
-    border-radius: 0.85rem;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background:
-      linear-gradient(90deg,
-        rgba(0, 82, 180, 0.34) 0%,
-        rgba(7, 24, 60, 0.5) 49.8%,
-        color-mix(in srgb, var(--opp-dark, #1e293b) 70%, transparent) 50.2%,
-        color-mix(in srgb, var(--opp-primary, #475569) 34%, transparent) 100%);
-    overflow: hidden;
-  }
-
-  .gs2::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 50%;
-    inline-size: 2px;
-    translate: -50% 0;
-    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.6) 20%, var(--opp-accent, #fbbf24) 60%, transparent);
-    opacity: 0.55;
-    pointer-events: none;
-  }
-
-  .gs2-teams,
-  .gs2-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
+    display: block;
   }
 
   .gs2-rows {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.55rem;
   }
 
-  .gs2-team {
+  .gs2-tile {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.42rem 0.6rem;
-    border-radius: 0.6rem;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #ffffff;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem 0.65rem 0.85rem;
+    border-radius: 0.88rem;
+    background: linear-gradient(125deg, rgba(10, 24, 58, 0.92) 0%, rgba(7, 16, 38, 0.96) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+  }
+
+  .gs2-tile__wm {
+    position: absolute;
+    inset-inline-start: -10px;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 98px;
+    opacity: 0.08;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .gs2-tile__head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
     min-inline-size: 0;
+    flex: 1 1 auto;
   }
 
-  .gs2-team--alcott {
-    background: rgba(0, 82, 180, 0.55);
-    border: 1.5px solid rgba(56, 189, 248, 0.75);
+  .gs2-tile__icon {
+    inline-size: 42px;
+    block-size: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
   }
 
-  .gs2-team--away {
-    justify-content: flex-end;
-    background: color-mix(in srgb, var(--opp-primary, #475569) 62%, transparent);
-    border: 1.5px solid color-mix(in srgb, var(--opp-accent, #fbbf24) 75%, transparent);
+  .gs2-tile__name {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.85rem + 0.8vw, 1.38rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.08;
+    color: #ffffff;
   }
 
-  .gs2-team__name {
+  .gs2-tile__cols {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(76px, 1fr) 1px minmax(76px, 1fr);
+    align-items: stretch;
+    gap: 0;
+    border-radius: 0.68rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+    min-inline-size: 168px;
+  }
+
+  .gs2-divider {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .gs2-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.08rem;
+    padding: 0.42rem 0.55rem;
+    min-inline-size: 0;
+    text-align: center;
+  }
+
+  .gs2-col--alcott {
+    background: linear-gradient(180deg, rgba(0, 96, 208, 0.52), rgba(7, 24, 60, 0.82));
+  }
+
+  .gs2-col--away {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--opp-primary, #475569) 58%, transparent),
+      color-mix(in srgb, var(--opp-dark, #1e293b) 88%, #000)
+    );
+  }
+
+  .gs2-col__team {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-inline-size: 86px;
   }
 
-  .gs2-team__crest {
-    inline-size: 26px;
-    block-size: 26px;
-    object-fit: contain;
-    flex-shrink: 0;
+  .gs2-col--alcott .gs2-col__team {
+    color: #7dd3fc;
   }
 
-  .gs2-team__crest--alcott {
-    background: #ffffff;
-    border-radius: 50%;
-    padding: 2px;
+  .gs2-col--away .gs2-col__team {
+    color: var(--opp-accent, #fde047);
   }
 
-  /* One stat tile per team per row (mirrors the stat sheet buttons) */
-  .gs2-cell {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
-    padding: 0.5rem 0.62rem 0.48rem;
-    border-radius: 0.68rem;
-    border: 1.5px solid transparent;
-    min-inline-size: 0;
-  }
-
-  .gs2-cell--alcott {
-    background: linear-gradient(135deg, rgba(0, 96, 208, 0.42), rgba(9, 34, 86, 0.72));
-    border-color: rgba(56, 189, 248, 0.42);
-  }
-
-  .gs2-cell--away {
-    align-items: flex-end;
-    text-align: end;
-    background: linear-gradient(225deg,
-      color-mix(in srgb, var(--opp-primary, #475569) 48%, transparent),
-      color-mix(in srgb, var(--opp-dark, #1e293b) 82%, transparent));
-    border-color: color-mix(in srgb, var(--opp-accent, #fbbf24) 42%, transparent);
-  }
-
-  .gs2-cell__wm {
-    position: absolute;
-    inset-block-start: 50%;
-    inline-size: 64px;
-    translate: 0 -50%;
-    opacity: 0.08;
-    pointer-events: none;
-  }
-
-  .gs2-cell--alcott .gs2-cell__wm {
-    inset-inline-end: -8px;
-  }
-
-  .gs2-cell--away .gs2-cell__wm {
-    inset-inline-start: -8px;
-  }
-
-  .gs2-cell__head {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.38rem;
-    min-inline-size: 0;
-  }
-
-  .gs2-cell--away .gs2-cell__head {
-    flex-direction: row-reverse;
-  }
-
-  .gs2-icon {
-    inline-size: 26px;
-    block-size: 26px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  .gs2-name {
+  .gs2-col__val {
     font-family: var(--font-display);
-    font-size: clamp(0.82rem, 0.72rem + 0.5vw, 1rem);
+    font-size: clamp(1.38rem, 1.15rem + 0.8vw, 1.85rem);
     font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.05;
-    color: #ffffff;
-  }
-
-  .gs2-cell__nums {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-  }
-
-  .gs2-cell--away .gs2-cell__nums {
-    flex-direction: row-reverse;
-  }
-
-  .gs2-val {
-    font-family: var(--font-display);
-    font-size: 1.65rem;
-    font-weight: 700;
-    line-height: 1;
+    line-height: 1.02;
     color: #ffffff;
     font-variant-numeric: tabular-nums;
   }
 
-  .gs2-sub {
+  .gs2-col__sub {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.66rem;
     font-weight: 800;
     color: rgba(226, 232, 240, 0.85);
+    line-height: 1.1;
   }
 
-  /* Leader in each stat glows gold */
-  .gs2-cell.is-lead {
-    border-color: rgba(251, 191, 36, 0.9);
-    box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.65);
-  }
-
-  .gs2-cell.is-lead .gs2-val,
-  .gs2-cell.is-lead .gs2-sub {
+  .gs2-col.is-lead .gs2-col__val,
+  .gs2-col.is-lead .gs2-col__sub {
     color: var(--wildcat-gold);
+    text-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
   }
 
-  .gs2-rows.is-idle .gs2-val {
+  .gs2-rows.is-idle .gs2-col__val {
     color: rgba(226, 232, 240, 0.55);
+  }
+
+  @media (max-width: 520px) {
+    .gs2-tile {
+      padding: 0.52rem 0.55rem 0.52rem 0.62rem;
+      gap: 0.5rem;
+    }
+
+    .gs2-tile__icon {
+      inline-size: 34px;
+      block-size: 34px;
+    }
+
+    .gs2-tile__head {
+      gap: 0.48rem;
+    }
+
+    .gs2-tile__name {
+      font-size: 0.98rem;
+    }
+
+    .gs2-tile__cols {
+      grid-template-columns: minmax(68px, 1fr) 1px minmax(68px, 1fr);
+      min-inline-size: 146px;
+    }
+
+    .gs2-col {
+      padding: 0.36rem 0.38rem;
+    }
+
+    .gs2-col__team {
+      font-size: 0.54rem;
+      max-inline-size: 68px;
+    }
+
+    .gs2-col__val {
+      font-size: 1.32rem;
+    }
   }
 
   /* ON FIRE: give the face-off team a frame for the pixel flames */
