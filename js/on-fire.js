@@ -41,7 +41,7 @@ const prefersReducedFire =
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 class PixelFire {
-  constructor(canvas, { cols = 40, rows = 34, decay = 1.9 } = {}) {
+  constructor(canvas, { cols = 54, rows = 40, decay = 1.65 } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.cols = cols;
@@ -51,19 +51,33 @@ class PixelFire {
     canvas.height = rows;
     this.pixels = new Uint8Array(cols * rows);
     this.image = this.ctx.createImageData(cols, rows);
+    this.tick = 0;
     this.running = false;
     this.lastTs = 0;
     this.raf = 0;
     this.ignite();
   }
 
+  // Modulated multi-peak emitter so distinct flame tongues and deep troughs form
   ignite() {
     const base = (this.rows - 1) * this.cols;
-    for (let x = 0; x < this.cols; x += 1) this.pixels[base + x] = FIRE_MAX;
+    const t = this.tick * 0.22;
+    for (let x = 0; x < this.cols; x += 1) {
+      const nx = x / this.cols;
+      // Layered waves create 5-6 moving peaks with cooler troughs between them
+      const wave1 = Math.sin(nx * Math.PI * 11 + t) * 0.5 + 0.5;
+      const wave2 = Math.sin(nx * Math.PI * 17 - t * 1.45) * 0.5 + 0.5;
+      const peak = Math.pow(wave1 * 0.65 + wave2 * 0.35, 1.55);
+      const jitter = Math.random() * 0.28;
+      const heat = Math.min(1, peak * 1.05 + jitter);
+      this.pixels[base + x] = heat > 0.34 ? Math.round(FIRE_MAX * (0.45 + heat * 0.55)) : Math.round(FIRE_MAX * 0.25);
+    }
   }
 
   step() {
     const { cols, rows, pixels, decay } = this;
+    this.tick += 1;
+    this.ignite();
     for (let x = 0; x < cols; x += 1) {
       for (let y = 1; y < rows; y += 1) {
         const src = y * cols + x;
@@ -72,10 +86,12 @@ class PixelFire {
           pixels[src - cols] = 0;
           continue;
         }
-        const rand = Math.round(Math.random() * 3) & 3;
-        const dst = Math.min(Math.max(src - rand + 1, cols), pixels.length - 1);
-        const loss = (rand & 1) + (Math.random() < decay - 1 ? 1 : 0);
-        pixels[dst - cols] = Math.max(0, p - loss);
+        // Slight horizontal sway + sharper cooling on weaker pixels accentuates peaks & troughs
+        const drift = Math.floor(Math.random() * 3) - 1;
+        const nx = Math.min(cols - 1, Math.max(0, x + drift));
+        const coolBoost = p < FIRE_MAX * 0.55 ? 1 : 0;
+        const loss = (Math.random() < decay - 1 ? 2 : 1) + (Math.random() < 0.35 ? coolBoost : 0);
+        pixels[(y - 1) * cols + nx] = Math.max(0, p - loss);
       }
     }
   }
@@ -89,7 +105,7 @@ class PixelFire {
       data[o] = c[0];
       data[o + 1] = c[1];
       data[o + 2] = c[2];
-      data[o + 3] = idx < 3 ? 0 : Math.min(255, idx * 11);
+      data[o + 3] = idx < 5 ? 0 : Math.min(255, (idx - 3) * 12);
     }
     this.ctx.putImageData(this.image, 0, 0);
   }
