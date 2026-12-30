@@ -171,7 +171,7 @@ function renderTable(lines) {
       <td>${l.fgm}-${l.fga}</td>
       <td>${l.tpm}-${l.tpa}</td>
       <td>${l.ftm}-${l.fta}</td>
-      <td>${l.putbacks}</td>
+      <td>${l.blk}</td>
       <td>${l.fouls}</td>
     </tr>`).join("");
 }

@@ -54,13 +54,18 @@ function sanitizeTeamForFirestore(raw) {
     tov: clampInt(s.tov, 0, 500),
     ast: clampInt(s.ast, 0, 500),
     stl: clampInt(s.stl, 0, 500),
-    putbacks: clampInt(s.putbacks, 0, 500)
+    blk: clampInt(s.blk, 0, 500)
   };
+}
+
+function sanitizeHalfPair(arr) {
+  if (!Array.isArray(arr) || arr.length !== 2) return [0, 0];
+  return [clampInt(arr[0], 0, 500), clampInt(arr[1], 0, 500)];
 }
 
 function sanitizeGamePayload(gameId, state) {
   const history = Array.isArray(state.history) ? state.history.slice(-300) : [];
-  return {
+  const payload = {
     version: 3,
     gameId: String(gameId).slice(0, 64),
     opponent: String(state.opponent || "Opponent").slice(0, 60),
@@ -72,6 +77,16 @@ function sanitizeGamePayload(gameId, state) {
     completedAt: Number.isFinite(state.completedAt) ? Math.trunc(state.completedAt) : null,
     updatedAt: Math.trunc(Number(state.updatedAt) || Date.now())
   };
+  if (state.activeHalf === 1 || state.activeHalf === 2) {
+    payload.activeHalf = state.activeHalf;
+  }
+  if (state.halves && typeof state.halves === "object") {
+    payload.halves = {
+      alcott: sanitizeHalfPair(state.halves.alcott),
+      away: sanitizeHalfPair(state.halves.away)
+    };
+  }
+  return payload;
 }
 
 async function ensureAnonAuth() {

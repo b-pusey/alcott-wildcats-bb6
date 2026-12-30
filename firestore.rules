@@ -31,12 +31,15 @@ rules_version = '2';
 //   - teams: map (required, exact keys: ['alcott', 'away'])
 //     - teams.alcott / teams.away: map (required, exact keys:
 //       ['fg2m', 'fg3m', 'fgMiss', 'ftm', 'ftMiss', 'manualPts',
-//        'oreb', 'dreb', 'tov', 'ast', 'stl', 'putbacks'])
+//        'oreb', 'dreb', 'tov', 'ast', 'stl', 'blk'])
 //       - manualPts: int in [-500, 500]
 //       - all other stat fields: int in [0, 500]
 //   - history: list (required, max 300 entries)
 //   - completedAt: int or null (required key; Unix epoch ms or null)
 //   - updatedAt: int (required; Unix epoch ms)
+//   - activeHalf: int (optional; 1 or 2)
+//   - halves: map (optional, exact keys: ['alcott', 'away'])
+//     - halves.alcott / halves.away: list of 2 ints in [0, 500] ([1stHalfPts, 2ndHalfPts])
 // Access: Publicly readable for live scoreboard/stats (zero PII);
 // create, update, and delete restricted to verified scorer sessions.
 //
@@ -93,7 +96,7 @@ service cloud.firestore {
     function isValidTeamStats(stats) {
       return hasExactKeys(stats, [
           'fg2m', 'fg3m', 'fgMiss', 'ftm', 'ftMiss', 'manualPts',
-          'oreb', 'dreb', 'tov', 'ast', 'stl', 'putbacks'
+          'oreb', 'dreb', 'tov', 'ast', 'stl', 'blk'
         ])
         && isStatInt(stats.fg2m)
         && isStatInt(stats.fg3m)
@@ -106,7 +109,7 @@ service cloud.firestore {
         && isStatInt(stats.tov)
         && isStatInt(stats.ast)
         && isStatInt(stats.stl)
-        && isStatInt(stats.putbacks);
+        && isStatInt(stats.blk);
     }
 
     function isValidTeamsMap(teams) {
@@ -115,10 +118,29 @@ service cloud.firestore {
         && isValidTeamStats(teams.away);
     }
 
+    function isValidHalfScores(scores) {
+      return scores is list
+        && scores.size() == 2
+        && isStatInt(scores[0])
+        && isStatInt(scores[1]);
+    }
+
+    function isValidHalvesMap(halves) {
+      return hasExactKeys(halves, ['alcott', 'away'])
+        && isValidHalfScores(halves.alcott)
+        && isValidHalfScores(halves.away);
+    }
+
     function isValidLiveGame(data, gameId) {
-      return hasExactKeys(data, [
+      return data is map
+        && data.keys().hasAll([
           'version', 'gameId', 'opponent', 'teams',
           'history', 'completedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'version', 'gameId', 'opponent', 'teams',
+          'history', 'completedAt', 'updatedAt',
+          'activeHalf', 'halves'
         ])
         && data.version is int
         && data.version == 3
@@ -133,7 +155,9 @@ service cloud.firestore {
         && data.history is list
         && data.history.size() <= 300
         && (data.completedAt == null || data.completedAt is int)
-        && data.updatedAt is int;
+        && data.updatedAt is int
+        && (!('activeHalf' in data) || (data.activeHalf is int && (data.activeHalf == 1 || data.activeHalf == 2)))
+        && (!('halves' in data) || isValidHalvesMap(data.halves));
     }
 
     // ===============================================================

@@ -98,7 +98,7 @@ function emptyTeamStats() {
     tov: 0,
     ast: 0,
     stl: 0,
-    putbacks: 0
+    blk: 0
   };
 }
 
@@ -484,7 +484,7 @@ function deriveTotals(stats) {
     tov: Math.max(0, stats.tov),
     ast: Math.max(0, stats.ast),
     stl: Math.max(0, stats.stl),
-    putbacks: Math.max(0, stats.putbacks)
+    blk: Math.max(0, stats.blk)
   };
 }
 
@@ -590,12 +590,12 @@ function applyStatAction(act) {
       if (s.stl <= 0) return;
       recordAction(teamKey, "Steal −1", { stl: -1 });
       break;
-    case "put_add":
-      recordAction(teamKey, "Putback (+1)", { putbacks: 1 });
+    case "blk_add":
+      recordAction(teamKey, "Block (+1)", { blk: 1 });
       break;
-    case "put_sub":
-      if (s.putbacks <= 0) return;
-      recordAction(teamKey, "Putback −1", { putbacks: -1 });
+    case "blk_sub":
+      if (s.blk <= 0) return;
+      recordAction(teamKey, "Block −1", { blk: -1 });
       break;
     default:
       break;
@@ -719,7 +719,7 @@ async function copyStats() {
     `Turnovers: ${t.tov}`,
     `Assists: ${t.ast}`,
     `Steals: ${t.stl}`,
-    `Putbacks: ${t.putbacks}`
+    `Blocks: ${t.blk}`
   ].join("\n");
 
   const fullText = [
@@ -816,7 +816,7 @@ function renderAll() {
   document.getElementById("valTov").textContent = activeTotals.tov;
   document.getElementById("valAst").textContent = activeTotals.ast;
   document.getElementById("valStl").textContent = activeTotals.stl;
-  document.getElementById("valPut").textContent = activeTotals.putbacks;
+  document.getElementById("valBlk").textContent = activeTotals.blk;
 
   // 2x Hardwood Court Game Complete / 48-Hour Grace / Lock Banner
   const banner = document.getElementById("statusBanner");

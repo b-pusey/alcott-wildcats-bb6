@@ -19,7 +19,7 @@ const TRACKER_COLS = [
   { key: "fgp", label: "FG%" },
   { key: "tpm", label: "3PM" },
   { key: "ftp", label: "FT%" },
-  { key: "putbacks", label: "PB" },
+  { key: "blk", label: "BLK" },
   { key: "fouls", label: "PF", lowerIsBetter: true }
 ];
 
@@ -41,13 +41,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     cState.plan = DEFAULT_PLAN;
   }
   renderFilters("drillFilters", ["All", ...new Set(content.drills.map((d) => d.cat))], "drillCat", renderDrills);
-  renderFilters("filmFilters", ["All", "Shorts", ...new Set(content.videos.map((v) => v.system))], "filmCat", renderFilm);
   renderPlan();
   renderDrills();
   renderFilm();
 
-  const dialog = document.getElementById("videoDialog");
-  wireVideoDialog(dialog);
   document.getElementById("btnClearPlan").addEventListener("click", () => {
     cState.plan = [];
     savePlan();
@@ -77,7 +74,7 @@ function buildTrackerRows(players, stats) {
       fgp: pct(t.fgm, t.fga),
       tpm: t.tpm / gp,
       ftp: pct(t.ftm, t.fta),
-      putbacks: t.putbacks / gp,
+      blk: t.blk / gp,
       fouls: t.fouls / gp
     };
   });
@@ -212,7 +209,6 @@ function renderDrills() {
         <p class="drill__purpose">${escapeHTML(d.purpose)}</p>
         <div class="drill__actions">
           <button type="button" class="drill__add" data-drill="${d.id}" aria-pressed="${inPlan}">${inPlan ? "✓ In plan" : "+ Add to plan"}</button>
-          ${d.video ? `<button type="button" class="drill__link" data-video="${d.video}" data-title="${escapeHTML(d.name)}">▶ Film</button>` : ""}
           ${d.play ? `<a class="drill__link" href="../playbook.html#${d.play}">◎ Diagram</a>` : ""}
         </div>
       </article>`;
@@ -225,31 +221,23 @@ function renderDrills() {
       savePlan();
     });
   });
-  grid.querySelectorAll("[data-video]").forEach((btn) => {
-    btn.addEventListener("click", () => openVideoDialog(document.getElementById("videoDialog"), btn.dataset.video, btn.dataset.title));
-  });
 }
 
 // ---------------------------------------------------------------------------
 // FILM
 // ---------------------------------------------------------------------------
+// Placeholder slots only — real film gets added later.
 function renderFilm() {
   const grid = document.getElementById("filmGrid");
-  const vids = cState.content.videos.filter((v) =>
-    cState.filmCat === "All" || (cState.filmCat === "Shorts" ? v.type === "short" : v.system === cState.filmCat));
-  grid.innerHTML = vids.map((v) => `
-    <button type="button" class="film-card" data-yt="${v.ytId}" data-title="${escapeHTML(v.title)}">
-      <div class="film-card__thumb">
-        <span class="film-card__type ${v.type === "short" ? "film-card__type--short" : ""}">${v.type === "short" ? "QUICK CLIP" : "BREAKDOWN"}</span>
-        <img src="https://i.ytimg.com/vi/${v.ytId}/hqdefault.jpg" alt="" loading="lazy">
+  grid.innerHTML = cState.content.videos.map((v) => `
+    <article class="film-card film-card--placeholder">
+      <div class="film-card__thumb film-card__thumb--empty" aria-hidden="true">
+        <span class="film-card__type">COMING SOON</span>
       </div>
       <div class="film-card__body">
         <span>${escapeHTML(v.system)}</span>
         <strong>${escapeHTML(v.title)}</strong>
         <p>${escapeHTML(v.tldr)}</p>
       </div>
-    </button>`).join("");
-  grid.querySelectorAll("[data-yt]").forEach((card) => {
-    card.addEventListener("click", () => openVideoDialog(document.getElementById("videoDialog"), card.dataset.yt, card.dataset.title));
-  });
+    </article>`).join("");
 }
