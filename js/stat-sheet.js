@@ -1,128 +1,65 @@
 // ============================================================================
-// ALCOTT WILDCATS — Dual-Team Mascot-Themed 1-Tap Stat Sheet v3 (DEV ONLY)
-// Zero Youth PII: Team-level aggregate stats only (Alcott + Away)
+// ALCOTT WILDCATS — OFFICIAL STAT SHEET (SPLIT-ARENA DUAL-TEAM 1-TAP TRACKER)
+// LOCAL mode (default) saves to this device only. ?scorer=<key> = ● LIVE mode,
+// which publishes to Firestore liveGames/{gameId} for Game Day & Team Stats.
 // ============================================================================
 
 const STORAGE_PREFIX = "alcott_team_sheet_v3_";
-const GRACE_MS = 48 * 60 * 60 * 1000; // 48-hour edit grace period
-
-const ALCOTT_META = {
-  school: "Alcott",
-  mascot: "Wildcats",
-  primary: "#0052B4",
-  dark: "#07183c",
-  accent: "#38bdf8",
-  glow: "rgba(56, 189, 248, 0.48)",
-  img: "assets/wildcat-mascot.png"
-};
 
 let gamesList = [];
 let currentGame = null;
 let currentOppMeta = null;
-let activeTeam = "alcott"; // "alcott" | "away"
 let sheetState = null;
 let toastTimer = null;
-let graceTicker = null;
-let whistleTimer = null;
-
-// Live Firestore broadcast state (default: private LOCAL mode)
 let isLiveMode = false;
 let unsubLiveGame = null;
 let pendingBackupPrompt = false;
 let lastPublishedTs = 0;
+let fireState = { alcott: false, away: false };
+let whistleTimer = null;
 
 function whenAlcottLiveReady(cb) {
-  if (window.AlcottLive) {
-    cb(window.AlcottLive);
-  } else {
-    window.addEventListener("alcott-live-ready", () => cb(window.AlcottLive), { once: true });
-  }
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    const schedule = await loadJSON("data/schedule.json");
-    gamesList = (schedule.games || [])
-      .filter((g) => !g.canceled)
-      .sort((a, b) => new Date(a.start) - new Date(b.start));
-
-    const initialGame = pickInitialGame(gamesList);
-    populateGameSelector(gamesList, initialGame?.id);
-    if (initialGame) {
-      selectGame(initialGame.id, { updateUrl: false });
-    }
-
-    wireControls();
-    updateModeBadge();
-    startGraceTicker();
-
-    // Initialize Official Scorer mode if ?scorer=<key> or existing tab session
-    whenAlcottLiveReady(async (live) => {
-      await initLiveScorerFromUrlOrSession(live);
-    });
-  } catch {
-    showToast("Could not load schedule");
-  }
-});
-
-// ---------------------------------------------------------------------------
-// GAME SELECTION & LOCALSTORAGE AUTO-SAVE (v3 Dual-Team Schema)
-// ---------------------------------------------------------------------------
-function pickInitialGame(games) {
-  if (!games.length) return null;
-  const params = new URLSearchParams(location.search);
-  const paramId = params.get("game") || params.get("id");
-  if (paramId) {
-    const match = games.find((g) => g.id === paramId);
-    if (match) return match;
-  }
-  const now = Date.now();
-  const upcoming = games.find((g) => new Date(g.end || g.start).getTime() >= now);
-  return upcoming || games[0];
-}
-
-function storageKey(gameId) {
-  return `${STORAGE_PREFIX}${gameId}`;
+  if (window.AlcottLive) cb(window.AlcottLive);
+  else window.addEventListener("alcott-live-ready", () => cb(window.AlcottLive), { once: true });
 }
 
 function emptyTeamStats() {
   return {
-    fg2m: 0,
-    fg3m: 0,
-    fgMiss: 0,
-    ftm: 0,
-    ftMiss: 0,
-    manualPts: 0,
-    oreb: 0,
-    dreb: 0,
-    tov: 0,
-    ast: 0,
-    stl: 0,
-    blk: 0
+    fg2m: 0, fg3m: 0, fgMiss: 0,
+    ftm: 0, ftMiss: 0, manualPts: 0,
+    oreb: 0, dreb: 0, tov: 0, ast: 0, stl: 0, blk: 0
   };
 }
 
-function createEmptyState(game) {
-  const away = emptyTeamStats();
-  if (typeof game.scoreAgainst === "number" && game.scoreAgainst > 0) {
-    away.manualPts = game.scoreAgainst;
-  }
+function sanitizeTeamStats(raw) {
+  const base = emptyTeamStats();
+  if (!raw || typeof raw !== "object") return base;
+  Object.keys(base).forEach((k) => {
+    const v = Number(raw[k]);
+    if (Number.isFinite(v)) base[k] = k === "manualPts" ? v : Math.max(0, v);
+  });
+  return base;
+}
+
+function deriveTotals(stats) {
+  const s = stats || emptyTeamStats();
+  const fgm = Math.max(0, s.fg2m + s.fg3m);
+  const fga = Math.max(0, fgm + s.fgMiss);
+  const ftm = Math.max(0, s.ftm);
+  const fta = Math.max(0, ftm + s.ftMiss);
+  const pts = Math.max(0, s.fg2m * 2 + s.fg3m * 3 + ftm + s.manualPts);
   return {
-    version: 3,
-    gameId: game.id,
-    opponent: game.opponent,
-    teams: {
-      alcott: emptyTeamStats(),
-      away
-    },
-    activeHalf: 1,
-    halves: {
-      alcott: [0, 0],
-      away: [away.manualPts || 0, 0]
-    },
-    history: [],
-    completedAt: null,
-    updatedAt: Date.now()
+    pts, fgm, fga,
+    fgPct: fga > 0 ? Math.round((fgm / fga) * 100) : 0,
+    ftm, fta,
+    ftPct: fta > 0 ? Math.round((ftm / fta) * 100) : 0,
+    oreb: Math.max(0, s.oreb),
+    dreb: Math.max(0, s.dreb),
+    reb: Math.max(0, s.oreb) + Math.max(0, s.dreb),
+    tov: Math.max(0, s.tov),
+    ast: Math.max(0, s.ast),
+    stl: Math.max(0, s.stl),
+    blk: Math.max(0, s.blk)
   };
 }
 
@@ -130,10 +67,8 @@ function sanitizeHalves(rawHalves, teams) {
   const clamp = (v) => Math.max(0, Math.trunc(Number(v) || 0));
   if (
     rawHalves &&
-    Array.isArray(rawHalves.alcott) &&
-    rawHalves.alcott.length === 2 &&
-    Array.isArray(rawHalves.away) &&
-    rawHalves.away.length === 2
+    Array.isArray(rawHalves.alcott) && rawHalves.alcott.length === 2 &&
+    Array.isArray(rawHalves.away) && rawHalves.away.length === 2
   ) {
     return {
       alcott: [clamp(rawHalves.alcott[0]), clamp(rawHalves.alcott[1])],
@@ -146,28 +81,25 @@ function sanitizeHalves(rawHalves, teams) {
   };
 }
 
-function sanitizeTeamStats(raw) {
-  const base = emptyTeamStats();
-  if (!raw || typeof raw !== "object") return base;
-  Object.keys(base).forEach((k) => {
-    const v = Number(raw[k]);
-    if (Number.isFinite(v)) {
-      base[k] = k === "manualPts" ? v : Math.max(0, v);
-    }
-  });
-  // Migrate legacy combined `reb` if present and oreb/dreb are zero
-  if (Number.isFinite(Number(raw.reb)) && Number(raw.reb) > 0 && base.oreb === 0 && base.dreb === 0) {
-    base.dreb = Math.max(0, Number(raw.reb));
-  }
-  return base;
+function createEmptyState(game) {
+  return {
+    version: 3,
+    gameId: game.id,
+    opponent: game.opponent,
+    teams: { alcott: emptyTeamStats(), away: emptyTeamStats() },
+    activeHalf: 1,
+    halves: { alcott: [0, 0], away: [0, 0] },
+    history: [],
+    completedAt: null,
+    updatedAt: Date.now()
+  };
 }
 
 function loadGameState(game) {
   try {
-    const raw = localStorage.getItem(storageKey(game.id));
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}${game.id}`);
     if (!raw) return createEmptyState(game);
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return createEmptyState(game);
     const teams = {
       alcott: sanitizeTeamStats(parsed.teams?.alcott),
       away: sanitizeTeamStats(parsed.teams?.away)
@@ -188,38 +120,420 @@ function loadGameState(game) {
   }
 }
 
+function hasActivity(st) {
+  if (!st) return false;
+  if (st.completedAt || (st.history && st.history.length > 0)) return true;
+  const a = deriveTotals(st.teams?.alcott);
+  const o = deriveTotals(st.teams?.away);
+  return a.pts > 0 || o.pts > 0 || a.fga > 0 || o.fga > 0 || a.reb > 0 || o.reb > 0;
+}
+
 function saveGameState({ publish = true } = {}) {
   if (!currentGame || !sheetState) return;
   sheetState.updatedAt = Date.now();
   try {
-    localStorage.setItem(storageKey(currentGame.id), JSON.stringify(sheetState));
+    localStorage.setItem(`${STORAGE_PREFIX}${currentGame.id}`, JSON.stringify(sheetState));
     refreshSelectorLabels();
   } catch {
-    showToast("Storage full — tap COPY STATS to save");
+    showToast("Storage full — tap COPY STATS");
   }
-
-  // Only push to Firestore when explicitly authorized in ● LIVE mode
   if (publish && isLiveMode && window.AlcottLive?.isAuthorized()) {
     lastPublishedTs = sheetState.updatedAt;
     window.AlcottLive.publishGame(currentGame.id, sheetState).then((res) => {
-      if (!res.ok) {
-        showToast(`Live sync error: ${res.error || "retry"}`);
-      }
+      if (!res.ok) showToast(`Live sync error: ${res.error || "retry"}`);
     });
   }
 }
 
-function hasSheetActivity(state) {
-  if (!state) return false;
-  if (state.completedAt) return true;
-  if (Array.isArray(state.history) && state.history.length > 0) return true;
-  const a = deriveTotals(sanitizeTeamStats(state.teams?.alcott));
-  const o = deriveTotals(sanitizeTeamStats(state.teams?.away));
-  return a.pts > 0 || o.pts > 0 || a.fga > 0 || o.fga > 0 || a.reb > 0 || o.reb > 0;
+function pickInitialGame(games) {
+  if (!games.length) return null;
+  const params = new URLSearchParams(location.search);
+  const pid = params.get("game") || params.get("id");
+  if (pid) {
+    const m = games.find((g) => g.id === pid);
+    if (m) return m;
+  }
+  const now = Date.now();
+  return games.find((g) => new Date(g.end || g.start).getTime() >= now) || games[0];
 }
 
-function adoptCloudState(cloudDoc) {
-  if (!currentGame || !cloudDoc) return;
+// ✓ marks games that already have a finished stat sheet saved on this device
+function getSavedBadge(gameId) {
+  try {
+    const p = JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}${gameId}`) || "null");
+    if (p && p.completedAt) return "✓ ";
+  } catch {
+    // ignore
+  }
+  return "";
+}
+
+function formatGameOption(g) {
+  const d = g.tbd || !g.start ? "TBC" : fmtDate(g.start, { month: "numeric", day: "numeric" });
+  return `${getSavedBadge(g.id)}${d} ${g.opponent}`;
+}
+
+function refreshSelectorLabels() {
+  const sel = document.getElementById("gameSelect");
+  if (!sel) return;
+  Array.from(sel.options).forEach((opt) => {
+    const g = gamesList.find((x) => x.id === opt.value);
+    if (g) opt.textContent = formatGameOption(g);
+  });
+}
+
+function formatStamp(ts) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: TIMEZONE,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(new Date(ts));
+}
+
+function applyOpponentTheme(opp) {
+  const root = document.documentElement.style;
+  root.setProperty("--away-primary", opp.primary || "#991b1b");
+  root.setProperty("--away-dark", opp.dark || "#290c10");
+  root.setProperty("--away-accent", opp.accent || "#facc15");
+  root.setProperty("--away-glow", opp.glow || "rgba(239, 68, 68, 0.52)");
+  document.getElementById("awaySchoolName").textContent = (opp.school || "OPPONENT").toUpperCase();
+  const img = opp.img || "assets/wildcat-mascot.png";
+  document.getElementById("awayCrest").src = img;
+  const arenaWm = document.getElementById("arenaAwayWm");
+  if (arenaWm) arenaWm.src = img;
+}
+
+function selectGame(gameId, { updateUrl = true } = {}) {
+  const g = gamesList.find((x) => x.id === gameId) || gamesList[0];
+  if (!g) return;
+  currentGame = g;
+  currentOppMeta = getOpponentMeta(g.opponent);
+  sheetState = loadGameState(g);
+  applyOpponentTheme(currentOppMeta);
+
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set("game", g.id);
+    history.replaceState(null, "", url.pathname + url.search);
+  }
+
+  // "← Game Day" links always point at the selected game's matchup page
+  ["backToGameDay", "backToGameDayFoot"].forEach((id) => {
+    const link = document.getElementById(id);
+    if (link) link.href = `game.html?id=${encodeURIComponent(g.id)}`;
+  });
+
+  fireState = { alcott: false, away: false };
+  renderAll();
+  if (isLiveMode) startLiveSub({ offerBackupPromote: false });
+}
+
+// ---------------------------------------------------------------------------
+// TRIPLE VISUAL TAP FEEDBACK (RISING TEXT + BUTTON GLOW POP + VALUE BUMP)
+// ---------------------------------------------------------------------------
+function triggerTapFeedback(anchorEl, text, variant, valElId) {
+  if (anchorEl) {
+    anchorEl.classList.remove("is-popped");
+    void anchorEl.offsetWidth;
+    anchorEl.classList.add("is-popped");
+    setTimeout(() => anchorEl.classList.remove("is-popped"), 220);
+
+    const rect = anchorEl.getBoundingClientRect();
+    const cue = document.createElement("span");
+    cue.className = `v2-float-cue${variant ? ` v2-float-cue--${variant}` : ""}`;
+    cue.textContent = text;
+    cue.setAttribute("aria-hidden", "true");
+    const cx = Math.max(58, Math.min(window.innerWidth - 58, rect.left + rect.width / 2));
+    const cy = Math.max(24, rect.top - 4);
+    cue.style.left = `${cx}px`;
+    cue.style.top = `${cy}px`;
+    document.body.appendChild(cue);
+    cue.addEventListener("animationend", () => cue.remove(), { once: true });
+    setTimeout(() => cue.remove(), 820);
+  }
+  if (valElId) {
+    const el = document.getElementById(valElId);
+    if (el) {
+      el.classList.remove("is-val-bump");
+      void el.offsetWidth;
+      el.classList.add("is-val-bump");
+      setTimeout(() => el.classList.remove("is-val-bump"), 220);
+    }
+  }
+  if (navigator.vibrate) {
+    try { navigator.vibrate(10); } catch { /* ignore */ }
+  }
+}
+
+function pointsDelta(deltas) {
+  return (deltas.fg2m || 0) * 2 + (deltas.fg3m || 0) * 3 + (deltas.ftm || 0) + (deltas.manualPts || 0);
+}
+
+function recordAction(teamKey, label, deltas, { anchorEl, cueText, cueVariant, valElId } = {}) {
+  if (!sheetState || sheetState.completedAt) return;
+  const s = sheetState.teams[teamKey];
+  if (!s) return;
+
+  const half = sheetState.activeHalf === 2 ? 2 : 1;
+  if (!sheetState.halves) sheetState.halves = sanitizeHalves(null, sheetState.teams);
+
+  Object.entries(deltas).forEach(([k, v]) => {
+    s[k] = k === "manualPts" ? s[k] + v : Math.max(0, s[k] + v);
+  });
+
+  const pDelta = pointsDelta(deltas);
+  if (pDelta !== 0) {
+    sheetState.halves[teamKey][half - 1] = Math.max(0, (sheetState.halves[teamKey][half - 1] || 0) + pDelta);
+  }
+
+  const aPts = deriveTotals(sheetState.teams.alcott).pts;
+  const oPts = deriveTotals(sheetState.teams.away).pts;
+
+  sheetState.history.push({
+    team: teamKey,
+    half,
+    label,
+    deltas,
+    ptsDelta: pDelta,
+    score: `${aPts}–${oPts}`,
+    ts: Date.now()
+  });
+  if (sheetState.history.length > 300) sheetState.history.shift();
+
+  saveGameState();
+  renderAll();
+  triggerTapFeedback(anchorEl, cueText, cueVariant, valElId);
+}
+
+function handleStatTap(teamKey, act, btn) {
+  if (!sheetState || sheetState.completedAt) return;
+  const pfx = teamKey === "alcott" ? "a" : "o";
+  const scoreId = teamKey === "alcott" ? "alcottScore" : "awayScore";
+  const teamVariant = teamKey === "alcott" ? "alcott" : "away";
+
+  const map = {
+    fg2: ["2PT Make (+2)", { fg2m: 1 }, "+2 PTS", "make", scoreId],
+    fg3: ["3PT Make (+3)", { fg3m: 1 }, "+3 PTS", "make3", scoreId],
+    fg_miss: ["Missed FG", { fgMiss: 1 }, "MISS FG", "miss", `${pfx}FgSub`],
+    ft_make: ["FT Make (+1)", { ftm: 1 }, "FT +1", "make", scoreId],
+    ft_miss: ["Missed FT", { ftMiss: 1 }, "MISS FT", "miss", `${pfx}FtSub`],
+    oreb_add: ["Off Reb (+1)", { oreb: 1 }, "OFF REB +1", teamVariant, `${pfx}Oreb`],
+    dreb_add: ["Def Reb (+1)", { dreb: 1 }, "DEF REB +1", teamVariant, `${pfx}Dreb`],
+    tov_add: ["Turnover (+1)", { tov: 1 }, "TURNOVER +1", "tov", `${pfx}Tov`],
+    ast_add: ["Assist (+1)", { ast: 1 }, "ASSIST +1", teamVariant, `${pfx}Ast`],
+    stl_add: ["Steal (+1)", { stl: 1 }, "STEAL +1", teamVariant, `${pfx}Stl`],
+    blk_add: ["Block (+1)", { blk: 1 }, "BLOCK +1", teamVariant, `${pfx}Blk`]
+  };
+  const cfg = map[act];
+  if (!cfg) return;
+  recordAction(teamKey, cfg[0], cfg[1], {
+    anchorEl: btn,
+    cueText: cfg[2],
+    cueVariant: cfg[3],
+    valElId: cfg[4]
+  });
+}
+
+function adjustScore(teamKey, delta, btn) {
+  if (!sheetState || sheetState.completedAt) return;
+  const curPts = deriveTotals(sheetState.teams[teamKey]).pts;
+  if (delta < 0 && curPts <= 0) return;
+  const label = delta > 0 ? `Score +${delta}` : `Score −${Math.abs(delta)}`;
+  const teamVariant = teamKey === "alcott" ? "alcott" : "away";
+  recordAction(teamKey, label, { manualPts: delta }, {
+    anchorEl: btn,
+    cueText: delta > 0 ? "+1 PT" : "−1 PT",
+    cueVariant: delta > 0 ? teamVariant : "sub",
+    valElId: teamKey === "alcott" ? "alcottScore" : "awayScore"
+  });
+}
+
+function undoLast() {
+  if (!sheetState || sheetState.completedAt || !sheetState.history.length) return;
+  const last = sheetState.history.pop();
+  const s = sheetState.teams[last.team];
+  if (s && last.deltas) {
+    Object.entries(last.deltas).forEach(([k, v]) => {
+      s[k] = k === "manualPts" ? s[k] - v : Math.max(0, s[k] - v);
+    });
+  }
+  const pDelta = Number.isFinite(last.ptsDelta) ? last.ptsDelta : pointsDelta(last.deltas || {});
+  const hIdx = (last.half === 2 ? 2 : 1) - 1;
+  if (pDelta !== 0 && sheetState.halves?.[last.team]) {
+    sheetState.halves[last.team][hIdx] = Math.max(0, (sheetState.halves[last.team][hIdx] || 0) - pDelta);
+  }
+  saveGameState();
+  renderAll();
+  const who = last.team === "alcott" ? "Alcott" : (currentOppMeta?.school || "Opp");
+  showToast(`Undid ${who}: ${last.label}`);
+}
+
+// ---------------------------------------------------------------------------
+// RENDER
+// ---------------------------------------------------------------------------
+function renderAll() {
+  if (!sheetState) return;
+  const a = deriveTotals(sheetState.teams.alcott);
+  const o = deriveTotals(sheetState.teams.away);
+  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
+  const locked = Boolean(sheetState.completedAt);
+
+  document.getElementById("alcottScore").textContent = a.pts;
+  document.getElementById("awayScore").textContent = o.pts;
+  document.getElementById("alcottHalves").textContent = `1H ${halves.alcott[0]} · 2H ${halves.alcott[1]}`;
+  document.getElementById("awayHalves").textContent = `1H ${halves.away[0]} · 2H ${halves.away[1]}`;
+
+  document.getElementById("aFgSub").textContent = `${a.fgm}/${a.fga} · ${a.fgPct}%`;
+  document.getElementById("oFgSub").textContent = `${o.fgm}/${o.fga} · ${o.fgPct}%`;
+  document.getElementById("aFtSub").textContent = `${a.ftm}/${a.fta} · ${a.ftPct}%`;
+  document.getElementById("oFtSub").textContent = `${o.ftm}/${o.fta} · ${o.ftPct}%`;
+
+  document.getElementById("aOreb").textContent = a.oreb;
+  document.getElementById("oOreb").textContent = o.oreb;
+  document.getElementById("aDreb").textContent = a.dreb;
+  document.getElementById("oDreb").textContent = o.dreb;
+  document.getElementById("aTov").textContent = a.tov;
+  document.getElementById("oTov").textContent = o.tov;
+  document.getElementById("aAst").textContent = a.ast;
+  document.getElementById("oAst").textContent = o.ast;
+  document.getElementById("aStl").textContent = a.stl;
+  document.getElementById("oStl").textContent = o.stl;
+  document.getElementById("aBlk").textContent = a.blk;
+  document.getElementById("oBlk").textContent = o.blk;
+
+  const curHalf = sheetState.activeHalf === 2 ? 2 : 1;
+  ["btnHalf1", "btnHalf2"].forEach((id, i) => {
+    const btn = document.getElementById(id);
+    const active = curHalf === i + 1;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.disabled = locked;
+  });
+
+  document.getElementById("v2Pad").classList.toggle("is-locked", locked);
+  document.querySelectorAll(".v2-tap, .v2-stat-btn, .v2-pts-btn").forEach((b) => {
+    b.disabled = locked;
+  });
+  document.getElementById("btnUndo").disabled = locked || sheetState.history.length === 0;
+
+  const banner = document.getElementById("statusBanner");
+  const finishBtn = document.getElementById("btnFinishGame");
+  if (locked) {
+    banner.classList.remove("is-hidden");
+    document.getElementById("statusBannerScore").textContent =
+      `ALCOTT ${a.pts} — ${(currentOppMeta?.school || "OPPONENT").toUpperCase()} ${o.pts}`;
+    document.getElementById("statusBannerDetail").textContent = `Completed ${formatStamp(sheetState.completedAt)}`;
+    finishBtn.textContent = "FINISHED";
+    finishBtn.disabled = true;
+  } else {
+    banner.classList.add("is-hidden");
+    finishBtn.textContent = "FINISH GAME";
+    finishBtn.disabled = false;
+  }
+
+  renderFire();
+  renderPlayByPlay();
+}
+
+// 🔥 5 straight made field goals = ON FIRE (stops on the next FG miss, or when the game is final)
+function renderFire() {
+  const live = !sheetState.completedAt;
+  [
+    ["alcott", "alcottScoreCard", "ALCOTT"],
+    ["away", "awayScoreCard", (currentOppMeta?.school || "OPPONENT").toUpperCase()]
+  ].forEach(([team, cardId, name]) => {
+    const on = live && isTeamOnFire(sheetState.history, team);
+    setTeamOnFire(document.getElementById(cardId), on);
+    if (on && !fireState[team]) showToast(`🔥 ${name} IS ON FIRE!`);
+    fireState[team] = on;
+  });
+}
+
+function renderPlayByPlay() {
+  const count = sheetState.history.length;
+  document.getElementById("pbpCountPill").textContent = `${count} PLAY${count === 1 ? "" : "S"}`;
+  const list = document.getElementById("pbpList");
+  if (!count) {
+    list.innerHTML = `<li class="v2-pbp-empty">No plays logged yet. Tap any stat above.</li>`;
+    return;
+  }
+  const oppShort = (currentOppMeta?.school || "OPP").toUpperCase();
+  list.innerHTML = sheetState.history.slice().reverse().map((h) => {
+    const isAlcott = h.team === "alcott";
+    const tStr = new Date(h.ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return `
+      <li class="v2-pbp-row">
+        <span class="v2-pbp-half">${h.half === 2 ? "2H" : "1H"}</span>
+        <span class="v2-pbp-team ${isAlcott ? "v2-pbp-team--alcott" : "v2-pbp-team--away"}">${escapeHTML(isAlcott ? "ALCOTT" : oppShort)}</span>
+        <span class="v2-pbp-act">${escapeHTML(h.label)}</span>
+        <span class="v2-pbp-score">${escapeHTML(h.score || "0–0")}</span>
+        <span class="v2-pbp-time">${escapeHTML(tStr)}</span>
+      </li>`;
+  }).join("");
+}
+
+// ---------------------------------------------------------------------------
+// LIVE FIRESTORE MODE
+// ---------------------------------------------------------------------------
+function updateModeBadge() {
+  const btn = document.getElementById("modeBadgeBtn");
+  btn.textContent = isLiveMode ? "● LIVE" : "LOCAL";
+  btn.classList.toggle("is-live", isLiveMode);
+}
+
+function stopLiveSub() {
+  if (unsubLiveGame) { unsubLiveGame(); unsubLiveGame = null; }
+}
+
+function startLiveSub({ offerBackupPromote = false } = {}) {
+  stopLiveSub();
+  if (!isLiveMode || !window.AlcottLive || !currentGame) return;
+  const gameId = currentGame.id;
+  pendingBackupPrompt = offerBackupPromote;
+  unsubLiveGame = window.AlcottLive.subscribeGame(gameId, (cloudDoc) => {
+    if (!currentGame || currentGame.id !== gameId || !isLiveMode) return;
+    if (pendingBackupPrompt) {
+      pendingBackupPrompt = false;
+      const cloudActive = hasActivity(cloudDoc);
+      const localActive = hasActivity(sheetState);
+      const differs =
+        !cloudActive ||
+        (cloudDoc.history?.length || 0) !== (sheetState.history?.length || 0) ||
+        (cloudDoc.updatedAt || 0) !== (sheetState.updatedAt || 0);
+
+      // Stats were already entered on this phone — offer to make them the official live copy
+      if (localActive && differs) {
+        if (confirm("Publish your local stats for this game to the live site?")) {
+          lastPublishedTs = Date.now();
+          sheetState.updatedAt = lastPublishedTs;
+          window.AlcottLive.publishGame(gameId, sheetState).then((res) => {
+            showToast(res.ok ? "Published local stats to live site!" : `Live publish failed: ${res.error || "error"}`);
+          });
+          return;
+        }
+        if (cloudActive) {
+          adoptCloud(cloudDoc);
+          showToast("Loaded live game stats");
+        }
+        return;
+      }
+      if (cloudActive && !localActive) {
+        adoptCloud(cloudDoc);
+        showToast("Synced live game stats");
+      }
+      return;
+    }
+    if (!cloudDoc) return;
+    const cloudTs = Number(cloudDoc.updatedAt) || 0;
+    if (cloudTs === lastPublishedTs) return;
+    if (cloudTs > (sheetState?.updatedAt || 0)) adoptCloud(cloudDoc);
+  }, () => {});
+}
+
+function adoptCloud(cloudDoc) {
   const teams = {
     alcott: sanitizeTeamStats(cloudDoc.teams?.alcott),
     away: sanitizeTeamStats(cloudDoc.teams?.away)
@@ -235,535 +549,33 @@ function adoptCloudState(cloudDoc) {
     completedAt: Number.isFinite(cloudDoc.completedAt) ? cloudDoc.completedAt : null,
     updatedAt: Number.isFinite(cloudDoc.updatedAt) ? cloudDoc.updatedAt : Date.now()
   };
-  try {
-    localStorage.setItem(storageKey(currentGame.id), JSON.stringify(sheetState));
-    refreshSelectorLabels();
-  } catch {
-    // ignore
-  }
+  try { localStorage.setItem(`${STORAGE_PREFIX}${currentGame.id}`, JSON.stringify(sheetState)); } catch { /* ignore */ }
   renderAll();
 }
 
-function updateModeBadge() {
-  const btn = document.getElementById("modeBadgeBtn");
-  if (!btn) return;
-  if (isLiveMode) {
-    btn.textContent = "● LIVE";
-    btn.classList.add("is-live");
-    btn.title = "Broadcasting live to website — tap for options";
-  } else {
-    btn.textContent = "LOCAL";
-    btn.classList.remove("is-live");
-    btn.title = "Private to your phone — tap to enter Official Scorer key";
-  }
-}
-
-function stopLiveSubscription() {
-  if (unsubLiveGame) {
-    unsubLiveGame();
-    unsubLiveGame = null;
-  }
-}
-
-function startLiveSubscriptionForCurrentGame({ offerBackupPromote = false } = {}) {
-  stopLiveSubscription();
-  if (!isLiveMode || !window.AlcottLive || !currentGame) return;
-  const gameId = currentGame.id;
-  pendingBackupPrompt = offerBackupPromote;
-
-  unsubLiveGame = window.AlcottLive.subscribeGame(
-    gameId,
-    (cloudDoc) => {
-      if (!currentGame || currentGame.id !== gameId || !isLiveMode) return;
-      const cloudActive = hasSheetActivity(cloudDoc);
-      const localActive = hasSheetActivity(sheetState);
-
-      if (pendingBackupPrompt) {
-        pendingBackupPrompt = false;
-        const countsDiffer =
-          !cloudActive ||
-          (cloudDoc.history?.length || 0) !== (sheetState.history?.length || 0) ||
-          (cloudDoc.updatedAt || 0) !== (sheetState.updatedAt || 0);
-
-        if (localActive && countsDiffer) {
-          const publishLocal = confirm("Publish your local stats for this game to the live site?");
-          if (publishLocal) {
-            lastPublishedTs = Date.now();
-            sheetState.updatedAt = lastPublishedTs;
-            window.AlcottLive.publishGame(gameId, sheetState).then((res) => {
-              if (res.ok) showToast("Published local stats to live site!");
-              else showToast(`Live publish failed: ${res.error || "error"}`);
-            });
-            return;
-          }
-          if (cloudActive) {
-            adoptCloudState(cloudDoc);
-            showToast("Loaded live game stats");
-          }
-          return;
-        }
-
-        if (cloudActive && !localActive) {
-          adoptCloudState(cloudDoc);
-          showToast("Synced live game stats");
-        }
-        return;
-      }
-
-      // Subsequent updates (halftime handoff sync from another official scorer)
-      if (!cloudDoc) return;
-      const cloudTs = Number(cloudDoc.updatedAt) || 0;
-      if (cloudTs === lastPublishedTs) return;
-      if (cloudTs > (sheetState?.updatedAt || 0)) {
-        adoptCloudState(cloudDoc);
-      }
-    },
-    () => {
-      // Ignore transient offline listener errors
-    }
-  );
-}
-
-async function initLiveScorerFromUrlOrSession(live) {
+async function initLive(live) {
   const params = new URLSearchParams(location.search);
-  const scorerKey = params.get("scorer");
-
-  if (scorerKey) {
-    // Strip ?scorer= from URL immediately so screenshots never leak the key
+  const key = params.get("scorer");
+  if (key) {
     params.delete("scorer");
     const qs = params.toString();
     history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : ""));
-
-    const res = await live.authorizeScorer(scorerKey);
+    const res = await live.authorizeScorer(key);
+    isLiveMode = res.ok;
+    updateModeBadge();
     if (res.ok) {
-      isLiveMode = true;
-      updateModeBadge();
-      startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
+      startLiveSub({ offerBackupPromote: true });
       showToast("● LIVE TO SITE — Official Scorer active");
     } else {
-      isLiveMode = false;
-      updateModeBadge();
-      showToast("Invalid Official Scorer key — staying in LOCAL mode");
+      showToast("Invalid scorer key — staying in LOCAL");
     }
     return;
   }
-
-  const restored = await live.tryRestoreScorerSession();
-  if (restored) {
+  if (await live.tryRestoreScorerSession()) {
     isLiveMode = true;
     updateModeBadge();
-    startLiveSubscriptionForCurrentGame({ offerBackupPromote: false });
+    startLiveSub({ offerBackupPromote: false });
   }
-}
-
-async function handleModeBadgeClick() {
-  if (isLiveMode) {
-    const exit = confirm(
-      "Currently broadcasting ● LIVE to the website.\n\nSwitch back to private LOCAL MODE?"
-    );
-    if (!exit) return;
-    window.AlcottLive?.exitLiveMode();
-    isLiveMode = false;
-    stopLiveSubscription();
-    updateModeBadge();
-    showToast("Switched to private LOCAL mode");
-    return;
-  }
-
-  if (!window.AlcottLive) {
-    showToast("Live sync loading — try again in a second");
-    return;
-  }
-
-  const key = prompt("Enter Official Scorer key to broadcast ● LIVE to the website:");
-  if (!key || !key.trim()) return;
-
-  const res = await window.AlcottLive.authorizeScorer(key.trim());
-  if (res.ok) {
-    isLiveMode = true;
-    updateModeBadge();
-    startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
-    showToast("● LIVE TO SITE — Official Scorer active");
-  } else {
-    isLiveMode = false;
-    updateModeBadge();
-    showToast("Invalid Official Scorer key — staying in LOCAL mode");
-  }
-}
-
-function getLockStatus(state) {
-  if (!state || !state.completedAt) return { mode: "live" };
-  return { mode: "complete" };
-}
-
-function isLocked() {
-  return false;
-}
-
-function formatCompletedStamp(ts) {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: TIMEZONE,
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(new Date(ts));
-}
-
-function getSavedBadge(gameId) {
-  try {
-    const raw = localStorage.getItem(storageKey(gameId));
-    if (!raw) return "";
-    const p = JSON.parse(raw);
-    if (!p) return "";
-    if (p.completedAt) return "✓ ";
-  } catch {
-    // ignore
-  }
-  return "";
-}
-
-function formatGameOptionLabel(g) {
-  const d = g.isTbc || !g.start ? "TBC" : fmtDate(g.start, { month: "numeric", day: "numeric" });
-  return `${getSavedBadge(g.id)}${d} ${g.opponent}`;
-}
-
-function populateGameSelector(games, selectedId) {
-  const sel = document.getElementById("gameSelect");
-  sel.innerHTML = games
-    .map((g) => `<option value="${escapeHTML(g.id)}"${g.id === selectedId ? " selected" : ""}>${escapeHTML(formatGameOptionLabel(g))}</option>`)
-    .join("");
-}
-
-function refreshSelectorLabels() {
-  const sel = document.getElementById("gameSelect");
-  if (!sel) return;
-  Array.from(sel.options).forEach((opt) => {
-    const g = gamesList.find((x) => x.id === opt.value);
-    if (!g) return;
-    opt.textContent = formatGameOptionLabel(g);
-  });
-}
-
-function selectGame(gameId, { updateUrl = true } = {}) {
-  const game = gamesList.find((g) => g.id === gameId);
-  if (!game) return;
-  currentGame = game;
-  currentOppMeta = getOpponentMeta(game.opponent);
-  activeTeam = "alcott";
-  sheetState = loadGameState(game);
-
-  // Apply opponent identity to Away scoreboard card
-  const awayCard = document.getElementById("cardAway");
-  awayCard.style.setProperty("--card-primary", currentOppMeta.primary);
-  awayCard.style.setProperty("--card-dark", currentOppMeta.dark);
-  awayCard.style.setProperty("--card-accent", currentOppMeta.accent);
-  awayCard.style.setProperty("--card-glow", currentOppMeta.glow);
-
-  document.getElementById("awayCrest").src = currentOppMeta.img;
-  document.getElementById("awayCrest").alt = `${currentOppMeta.school} ${currentOppMeta.mascot}`;
-  document.getElementById("awaySchoolName").textContent = currentOppMeta.school.toUpperCase();
-
-  // Set CSS vars for PBP away pills
-  const pbpList = document.getElementById("pbpList");
-  pbpList.style.setProperty("--pbp-away-primary", currentOppMeta.primary);
-  pbpList.style.setProperty("--pbp-away-accent", currentOppMeta.accent);
-
-  if (updateUrl) {
-    const u = new URL(location.href);
-    u.searchParams.set("game", game.id);
-    u.searchParams.delete("id");
-    history.replaceState(null, "", u.pathname + u.search);
-  }
-
-  renderAll();
-  if (isLiveMode) {
-    startLiveSubscriptionForCurrentGame({ offerBackupPromote: true });
-  }
-}
-
-function setActiveTeam(teamKey) {
-  if (teamKey !== "alcott" && teamKey !== "away") return;
-  if (activeTeam === teamKey) return;
-  activeTeam = teamKey;
-  renderAll();
-}
-
-// ---------------------------------------------------------------------------
-// DERIVED TOTALS (Strictly clamped >= 0)
-// ---------------------------------------------------------------------------
-function deriveTotals(stats) {
-  const fgm = Math.max(0, stats.fg2m + stats.fg3m);
-  const fga = Math.max(0, fgm + stats.fgMiss);
-  const ftm = Math.max(0, stats.ftm);
-  const fta = Math.max(0, ftm + stats.ftMiss);
-  const pts = Math.max(0, stats.fg2m * 2 + stats.fg3m * 3 + stats.ftm + stats.manualPts);
-  const fgPct = fga > 0 ? Math.round((fgm / fga) * 100) : 0;
-  const ftPct = fta > 0 ? Math.round((ftm / fta) * 100) : 0;
-  return {
-    pts,
-    fgm,
-    fga,
-    fgPct,
-    ftm,
-    fta,
-    ftPct,
-    oreb: Math.max(0, stats.oreb),
-    dreb: Math.max(0, stats.dreb),
-    reb: Math.max(0, stats.oreb) + Math.max(0, stats.dreb),
-    tov: Math.max(0, stats.tov),
-    ast: Math.max(0, stats.ast),
-    stl: Math.max(0, stats.stl),
-    blk: Math.max(0, stats.blk)
-  };
-}
-
-function pointsDeltaFromDeltas(deltas) {
-  if (!deltas) return 0;
-  return (deltas.fg2m || 0) * 2 + (deltas.fg3m || 0) * 3 + (deltas.ftm || 0) + (deltas.manualPts || 0);
-}
-
-function spawnFloatCue(anchorEl, text, variant = "") {
-  if (!anchorEl || !text) return;
-  const rect = anchorEl.getBoundingClientRect();
-  const cue = document.createElement("span");
-  cue.className = `stat-float-cue${variant ? ` stat-float-cue--${variant}` : ""}`;
-  cue.textContent = text;
-  cue.setAttribute("aria-hidden", "true");
-  const cx = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2));
-  const cy = Math.max(24, rect.top - 4);
-  cue.style.left = `${cx}px`;
-  cue.style.top = `${cy}px`;
-  document.body.appendChild(cue);
-  cue.addEventListener("animationend", () => cue.remove(), { once: true });
-  setTimeout(() => cue.remove(), 800);
-}
-
-function formatClock(ts) {
-  return new Date(ts).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit"
-  });
-}
-
-// ---------------------------------------------------------------------------
-// 1-TAP STAT & SCORE ACTIONS + FULL-HISTORY UNDO
-// ---------------------------------------------------------------------------
-function recordAction(teamKey, label, deltas, { anchorEl = null, cueText = null, cueVariant = "" } = {}) {
-  if (!sheetState || isLocked()) return;
-  const s = sheetState.teams[teamKey];
-  if (!s) return;
-
-  const half = sheetState.activeHalf === 2 ? 2 : 1;
-  if (!sheetState.halves) {
-    sheetState.halves = sanitizeHalves(null, sheetState.teams);
-  }
-
-  Object.entries(deltas).forEach(([k, v]) => {
-    s[k] = k === "manualPts" ? s[k] + v : Math.max(0, s[k] + v);
-  });
-
-  const ptsDelta = pointsDeltaFromDeltas(deltas);
-  if (ptsDelta !== 0 && Array.isArray(sheetState.halves[teamKey])) {
-    sheetState.halves[teamKey][half - 1] = Math.max(0, (sheetState.halves[teamKey][half - 1] || 0) + ptsDelta);
-  }
-
-  const aPts = deriveTotals(sheetState.teams.alcott).pts;
-  const oPts = deriveTotals(sheetState.teams.away).pts;
-
-  sheetState.history.push({
-    team: teamKey,
-    half,
-    label,
-    deltas,
-    ptsDelta,
-    score: `${aPts}–${oPts}`,
-    ts: Date.now()
-  });
-
-  if (sheetState.history.length > 300) {
-    sheetState.history.shift();
-  }
-
-  if (anchorEl && cueText) {
-    spawnFloatCue(anchorEl, cueText, cueVariant);
-  }
-  if (navigator.vibrate) {
-    try { navigator.vibrate(10); } catch { /* ignore */ }
-  }
-
-  saveGameState();
-  renderAll();
-}
-
-function setActiveHalf(half) {
-  if (!sheetState || isLocked()) return;
-  const next = half === 2 ? 2 : 1;
-  if (sheetState.activeHalf === next) return;
-  sheetState.activeHalf = next;
-  saveGameState();
-  renderAll();
-  showToast(`Switched to ${next === 1 ? "1st" : "2nd"} Half`);
-}
-
-function applyStatAction(act, anchorEl = null) {
-  if (!sheetState || isLocked()) return;
-  const teamKey = activeTeam;
-  const s = sheetState.teams[teamKey];
-  const t = deriveTotals(s);
-
-  switch (act) {
-    case "pts_add":
-      recordAction(teamKey, "Score +1", { manualPts: 1 }, { anchorEl, cueText: "+1 PT", cueVariant: "score" });
-      break;
-    case "pts_sub":
-      if (t.pts <= 0) return;
-      recordAction(teamKey, "Score −1", { manualPts: -1 }, { anchorEl, cueText: "−1 PT", cueVariant: "sub" });
-      break;
-    case "fg2":
-      recordAction(teamKey, "2PT Make (+2)", { fg2m: 1 }, { anchorEl, cueText: "+2 PTS", cueVariant: "score" });
-      break;
-    case "fg3":
-      recordAction(teamKey, "3PT Make (+3)", { fg3m: 1 }, { anchorEl, cueText: "+3 PTS", cueVariant: "score" });
-      break;
-    case "fg_miss":
-      recordAction(teamKey, "Missed FG", { fgMiss: 1 }, { anchorEl, cueText: "MISS FG", cueVariant: "miss" });
-      break;
-    case "ft_make":
-      recordAction(teamKey, "FT Make (+1)", { ftm: 1 }, { anchorEl, cueText: "FT +1", cueVariant: "score" });
-      break;
-    case "ft_miss":
-      recordAction(teamKey, "Missed FT", { ftMiss: 1 }, { anchorEl, cueText: "MISS FT", cueVariant: "miss" });
-      break;
-    case "oreb_add":
-      recordAction(teamKey, "Off Reb (+1)", { oreb: 1 }, { anchorEl, cueText: "OFF REB +1" });
-      break;
-    case "oreb_sub":
-      if (s.oreb <= 0) return;
-      recordAction(teamKey, "Off Reb −1", { oreb: -1 }, { anchorEl, cueText: "OFF REB −1", cueVariant: "sub" });
-      break;
-    case "dreb_add":
-      recordAction(teamKey, "Def Reb (+1)", { dreb: 1 }, { anchorEl, cueText: "DEF REB +1" });
-      break;
-    case "dreb_sub":
-      if (s.dreb <= 0) return;
-      recordAction(teamKey, "Def Reb −1", { dreb: -1 }, { anchorEl, cueText: "DEF REB −1", cueVariant: "sub" });
-      break;
-    case "tov_add":
-      recordAction(teamKey, "Turnover (+1)", { tov: 1 }, { anchorEl, cueText: "TOV +1", cueVariant: "tov" });
-      break;
-    case "tov_sub":
-      if (s.tov <= 0) return;
-      recordAction(teamKey, "Turnover −1", { tov: -1 }, { anchorEl, cueText: "TOV −1", cueVariant: "sub" });
-      break;
-    case "ast_add":
-      recordAction(teamKey, "Assist (+1)", { ast: 1 }, { anchorEl, cueText: "AST +1" });
-      break;
-    case "ast_sub":
-      if (s.ast <= 0) return;
-      recordAction(teamKey, "Assist −1", { ast: -1 }, { anchorEl, cueText: "AST −1", cueVariant: "sub" });
-      break;
-    case "stl_add":
-      recordAction(teamKey, "Steal (+1)", { stl: 1 }, { anchorEl, cueText: "STL +1" });
-      break;
-    case "stl_sub":
-      if (s.stl <= 0) return;
-      recordAction(teamKey, "Steal −1", { stl: -1 }, { anchorEl, cueText: "STL −1", cueVariant: "sub" });
-      break;
-    case "blk_add":
-      recordAction(teamKey, "Block (+1)", { blk: 1 }, { anchorEl, cueText: "BLK +1" });
-      break;
-    case "blk_sub":
-      if (s.blk <= 0) return;
-      recordAction(teamKey, "Block −1", { blk: -1 }, { anchorEl, cueText: "BLK −1", cueVariant: "sub" });
-      break;
-    default:
-      break;
-  }
-}
-
-function adjustTeamScoreDirect(teamKey, delta, anchorEl = null) {
-  if (!sheetState || isLocked()) return;
-  const s = sheetState.teams[teamKey];
-  if (!s) return;
-  const curPts = deriveTotals(s).pts;
-  if (delta < 0 && curPts <= 0) return;
-  const label = delta > 0 ? `Score +${delta}` : `Score −${Math.abs(delta)}`;
-  recordAction(teamKey, label, { manualPts: delta }, {
-    anchorEl,
-    cueText: delta > 0 ? `+${delta} PT` : `−${Math.abs(delta)} PT`,
-    cueVariant: delta > 0 ? "score" : "sub"
-  });
-}
-
-function undoLast() {
-  if (!sheetState || isLocked() || !sheetState.history.length) return;
-  const last = sheetState.history.pop();
-  const s = sheetState.teams[last.team];
-
-  if (s && last.deltas) {
-    Object.entries(last.deltas).forEach(([k, v]) => {
-      s[k] = k === "manualPts" ? s[k] - v : Math.max(0, s[k] - v);
-    });
-  }
-  const pDelta = Number.isFinite(last.ptsDelta) ? last.ptsDelta : pointsDeltaFromDeltas(last.deltas);
-  const hIdx = (last.half === 2 ? 2 : 1) - 1;
-  if (pDelta !== 0 && sheetState.halves && Array.isArray(sheetState.halves[last.team])) {
-    sheetState.halves[last.team][hIdx] = Math.max(0, (sheetState.halves[last.team][hIdx] || 0) - pDelta);
-  }
-
-  saveGameState();
-  renderAll();
-  const who = last.team === "alcott" ? "Alcott" : (currentOppMeta?.school || "Away");
-  showToast(`Undid ${who}: ${last.label}`);
-}
-
-// ---------------------------------------------------------------------------
-// FINISH GAME + VISUAL-ONLY WHISTLE ANIMATION + 48H GRACE LOCK
-// ---------------------------------------------------------------------------
-function playWhistleAnimation() {
-  const overlay = document.getElementById("whistleOverlay");
-  if (!overlay) return;
-  overlay.classList.remove("is-playing");
-  // Force reflow so rapid replays restart cleanly
-  void overlay.offsetWidth;
-  overlay.classList.add("is-playing");
-  clearTimeout(whistleTimer);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  whistleTimer = setTimeout(() => {
-    overlay.classList.remove("is-playing");
-  }, reduced ? 650 : 1200);
-}
-
-function finishGame() {
-  if (!sheetState || sheetState.completedAt) return;
-  sheetState.completedAt = Date.now();
-  saveGameState();
-  renderAll();
-  playWhistleAnimation();
-  showToast("Game complete · Timestamp saved");
-}
-
-function reopenGame() {
-  if (!sheetState || isLocked()) return;
-  sheetState.completedAt = null;
-  saveGameState();
-  renderAll();
-  showToast("Game reopened for editing");
-}
-
-function resetGame() {
-  if (!sheetState || !currentGame || isLocked()) return;
-  const ok = confirm(`Reset all stats for Alcott vs ${currentGame.opponent}?`);
-  if (!ok) return;
-  sheetState = createEmptyState(currentGame);
-  saveGameState({ publish: false });
-  if (isLiveMode && window.AlcottLive?.isAuthorized()) {
-    window.AlcottLive.clearLiveGame(currentGame.id);
-  }
-  renderAll();
-  showToast("Game stats reset");
 }
 
 async function copyStats() {
@@ -772,34 +584,9 @@ async function copyStats() {
   const oS = sheetState.teams.away;
   const aT = deriveTotals(aS);
   const oT = deriveTotals(oS);
-
-  const oppFull = currentOppMeta
-    ? `${currentOppMeta.school} ${currentOppMeta.mascot}`.toUpperCase()
-    : currentGame.opponent.toUpperCase();
-
-  const gameDateStr = currentGame.tbd
-    ? "Date & Time TBC"
-    : fmtDate(currentGame.start, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-      });
-
-  const completedStr = sheetState.completedAt
-    ? new Intl.DateTimeFormat("en-US", {
-        timeZone: TIMEZONE,
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-      }).format(new Date(sheetState.completedAt))
-    : "In Progress";
-
-  const formatTeamBlock = (title, s, t) => [
+  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
+  const oppFull = `${currentOppMeta.school} ${currentOppMeta.mascot}`.toUpperCase();
+  const block = (title, s, t) => [
     title,
     `Points: ${t.pts}`,
     `Field Goals: ${t.fgm}/${t.fga} (${t.fgPct}%)`,
@@ -812,31 +599,37 @@ async function copyStats() {
     `Blocks: ${t.blk}`
   ].join("\n");
 
-  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
-  const fullText = [
+  const gameDateStr = currentGame.tbd
+    ? "Date & Time TBC"
+    : fmtDate(currentGame.start, {
+        weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+      });
+  const completedStr = sheetState.completedAt ? formatStamp(sheetState.completedAt) : "In Progress";
+
+  const text = [
     `ALCOTT WILDCATS vs ${oppFull}`,
     `Game Date: ${gameDateStr}`,
     `Completed at: ${completedStr}`,
     `Score: Alcott ${aT.pts} - ${currentGame.opponent} ${oT.pts}`,
     `1st Half: Alcott ${halves.alcott[0]} - ${currentGame.opponent} ${halves.away[0]} | 2nd Half: Alcott ${halves.alcott[1]} - ${currentGame.opponent} ${halves.away[1]}`,
     "",
-    formatTeamBlock("ALCOTT WILDCATS", aS, aT),
+    block("ALCOTT WILDCATS", aS, aT),
     "",
-    formatTeamBlock(oppFull, oS, oT)
+    block(oppFull, oS, oT)
   ].join("\n");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(fullText);
+      await navigator.clipboard.writeText(text);
     } else {
-      fallbackCopy(fullText);
+      fallbackCopy(text);
     }
     showToast("Copied stats summary!");
   } catch {
     try {
-      fallbackCopy(fullText);
+      fallbackCopy(text);
       showToast("Copied stats summary!");
     } catch {
-      showToast("Copy failed — try again");
+      showToast("Could not copy — check permissions");
     }
   }
 }
@@ -853,219 +646,127 @@ function fallbackCopy(text) {
   ta.remove();
 }
 
-// ---------------------------------------------------------------------------
-// RENDER
-// ---------------------------------------------------------------------------
-function setRowState(rowKey, { hit = false, warn = false }) {
-  const row = document.querySelector(`.stat-row[data-row="${rowKey}"]`);
-  if (!row) return;
-  row.classList.toggle("is-hit", hit && !warn);
-  row.classList.toggle("is-warn", warn);
-}
-
-function renderAll() {
-  if (!sheetState || !currentGame || !currentOppMeta) return;
-
-  const alcottTotals = deriveTotals(sheetState.teams.alcott);
-  const awayTotals = deriveTotals(sheetState.teams.away);
-  const activeTotals = activeTeam === "alcott" ? alcottTotals : awayTotals;
-  const activeMeta = activeTeam === "alcott" ? ALCOTT_META : currentOppMeta;
-  const lock = getLockStatus(sheetState);
-  const locked = lock.mode === "locked";
-
-  // Symmetrical Dual Scoreboard
-  document.getElementById("alcottScore").textContent = alcottTotals.pts;
-  document.getElementById("awayScore").textContent = awayTotals.pts;
-
-  const cardAlcott = document.getElementById("cardAlcott");
-  const cardAway = document.getElementById("cardAway");
-  cardAlcott.classList.toggle("is-active", activeTeam === "alcott");
-  cardAlcott.setAttribute("aria-pressed", String(activeTeam === "alcott"));
-  cardAway.classList.toggle("is-active", activeTeam === "away");
-  cardAway.setAttribute("aria-pressed", String(activeTeam === "away"));
-
-  // Dynamic Team-Themed Tile colors, watermark & header
-  const tile = document.getElementById("teamSheetTile");
-  tile.style.setProperty("--tile-primary", activeMeta.primary);
-  tile.style.setProperty("--tile-dark", activeMeta.dark);
-  tile.style.setProperty("--tile-accent", activeMeta.accent);
-  tile.style.setProperty("--tile-glow", activeMeta.glow);
-
-  document.getElementById("tileWatermark").src = activeMeta.img;
-  const tileMascot = document.getElementById("tileMascot");
-  tileMascot.src = activeMeta.img;
-  tileMascot.classList.toggle("team-crest--alcott", activeTeam === "alcott");
-  document.getElementById("tileTeamTitle").textContent =
-    `${activeMeta.school} ${activeMeta.mascot}`.toUpperCase();
-
-  // Active team's 8 stat rows (points live on the scoreboard cards above)
-  document.getElementById("valFgPct").textContent = `${activeTotals.fgPct}%`;
-  document.getElementById("valFgFrac").textContent = `${activeTotals.fgm}/${activeTotals.fga}`;
-  document.getElementById("valFtPct").textContent = `${activeTotals.ftPct}%`;
-  document.getElementById("valFtFrac").textContent = `${activeTotals.ftm}/${activeTotals.fta}`;
-  document.getElementById("valOreb").textContent = activeTotals.oreb;
-  document.getElementById("valDreb").textContent = activeTotals.dreb;
-  document.getElementById("valTov").textContent = activeTotals.tov;
-  document.getElementById("valAst").textContent = activeTotals.ast;
-  document.getElementById("valStl").textContent = activeTotals.stl;
-  document.getElementById("valBlk").textContent = activeTotals.blk;
-
-  const halves = sanitizeHalves(sheetState.halves, sheetState.teams);
-  const aHalvesEl = document.getElementById("alcottHalves");
-  const oHalvesEl = document.getElementById("awayHalves");
-  if (aHalvesEl) aHalvesEl.textContent = `1H ${halves.alcott[0]} · 2H ${halves.alcott[1]}`;
-  if (oHalvesEl) oHalvesEl.textContent = `1H ${halves.away[0]} · 2H ${halves.away[1]}`;
-
-  const curHalf = sheetState.activeHalf === 2 ? 2 : 1;
-  const btnH1 = document.getElementById("btnHalf1");
-  const btnH2 = document.getElementById("btnHalf2");
-  if (btnH1) {
-    btnH1.classList.toggle("is-active", curHalf === 1);
-    btnH1.setAttribute("aria-pressed", String(curHalf === 1));
-    btnH1.disabled = locked;
-  }
-  if (btnH2) {
-    btnH2.classList.toggle("is-active", curHalf === 2);
-    btnH2.setAttribute("aria-pressed", String(curHalf === 2));
-    btnH2.disabled = locked;
-  }
-
-  // 2x Hardwood Court Game Complete / 48-Hour Grace / Lock Banner
-  const banner = document.getElementById("statusBanner");
-  const titleEl = document.getElementById("statusBannerTitle");
-  const detailEl = document.getElementById("statusBannerDetail");
-  const scoreEl = document.getElementById("statusBannerScore");
-  const noteEl = document.getElementById("statusBannerNote");
-  const badge = document.getElementById("gameStateBadge");
-  const finishBtn = document.getElementById("btnFinishGame");
-  const resetBtn = document.getElementById("btnResetGame");
-
-  scoreEl.textContent = `ALCOTT ${alcottTotals.pts} — ${currentOppMeta.school.toUpperCase()} ${awayTotals.pts}`;
-
-  if (lock.mode === "live") {
-    banner.classList.add("is-hidden");
-    banner.classList.remove("is-locked");
-    badge.textContent = "LIVE";
-    badge.className = "team-sheet-tile__state";
-    finishBtn.textContent = "FINISH GAME";
-    finishBtn.disabled = false;
-    resetBtn.disabled = false;
-  } else {
-    banner.classList.remove("is-hidden", "is-locked");
-    titleEl.textContent = "GAME COMPLETE";
-    detailEl.textContent = `Completed ${formatCompletedStamp(sheetState.completedAt)}`;
-    noteEl.textContent = "Timestamp saved. Tap REOPEN anytime to edit stats.";
-    badge.textContent = "FINAL";
-    badge.className = "team-sheet-tile__state is-complete";
-    finishBtn.textContent = "FINISHED";
-    finishBtn.disabled = true;
-    resetBtn.disabled = false;
-  }
-
-  document.getElementById("statList").classList.toggle("is-locked", locked);
-  document.querySelectorAll(".tap-btn, .score-step-btn").forEach((btn) => {
-    btn.disabled = locked;
-  });
-  document.getElementById("btnUndo").disabled = locked || sheetState.history.length === 0;
-
-  // Play-by-Play History
-  renderPlayByPlay();
-}
-
-function renderPlayByPlay() {
-  const count = sheetState.history.length;
-  document.getElementById("pbpCountPill").textContent = `${count} PLAY${count === 1 ? "" : "S"}`;
-
-  const list = document.getElementById("pbpList");
-  if (!count) {
-    list.innerHTML = `<li class="pbp-empty">No plays logged yet. Tap any stat above to start.</li>`;
-    return;
-  }
-
-  const oppShort = (currentOppMeta?.school || "AWAY").toUpperCase();
-  list.innerHTML = sheetState.history
-    .slice()
-    .reverse()
-    .map((h) => {
-      const isAlcott = h.team === "alcott";
-      const pillCls = isAlcott ? "pbp-team-pill--alcott" : "pbp-team-pill--away";
-      const pillTxt = isAlcott ? "ALCOTT" : oppShort;
-      const halfTag = h.half === 2 ? "2H" : "1H";
-      return `
-        <li class="pbp-row">
-          <span class="pbp-half-pill">${halfTag}</span>
-          <span class="pbp-team-pill ${pillCls}">${escapeHTML(pillTxt)}</span>
-          <span class="pbp-action">${escapeHTML(h.label)}</span>
-          <span class="pbp-score">${escapeHTML(h.score || "0–0")}</span>
-          <span class="pbp-time">${escapeHTML(formatClock(h.ts))}</span>
-        </li>`;
-    })
-    .join("");
-}
-
-// ---------------------------------------------------------------------------
-// EVENTS & TIMER
-// ---------------------------------------------------------------------------
-function wireControls() {
-  document.getElementById("gameSelect").addEventListener("change", (e) => {
-    selectGame(e.target.value, { updateUrl: true });
-  });
-
-  // Dual-team scoreboard switcher cards
-  ["cardAlcott", "cardAway"].forEach((id) => {
-    const card = document.getElementById(id);
-    card.addEventListener("click", () => setActiveTeam(card.dataset.team));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        setActiveTeam(card.dataset.team);
-      }
-    });
-  });
-
-  // Direct score +/- buttons inside scoreboard cards (do NOT switch active team)
-  document.querySelectorAll("[data-score-team]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      adjustTeamScoreDirect(btn.dataset.scoreTeam, Number(btn.dataset.scoreDelta), btn);
-    });
-  });
-
-  // 1ST / 2ND Half toggle buttons
-  document.getElementById("btnHalf1")?.addEventListener("click", () => setActiveHalf(1));
-  document.getElementById("btnHalf2")?.addEventListener("click", () => setActiveHalf(2));
-
-  // 8-row stat pad
-  document.getElementById("statList").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn || btn.disabled) return;
-    applyStatAction(btn.dataset.act, btn);
-  });
-
-  document.getElementById("modeBadgeBtn").addEventListener("click", handleModeBadgeClick);
-  document.getElementById("btnUndo").addEventListener("click", undoLast);
-  document.getElementById("btnFinishGame").addEventListener("click", finishGame);
-  document.getElementById("btnReopenGame").addEventListener("click", reopenGame);
-  document.getElementById("btnCopyStats").addEventListener("click", copyStats);
-  document.getElementById("btnResetGame").addEventListener("click", resetGame);
-}
-
-function startGraceTicker() {
-  if (graceTicker) clearInterval(graceTicker);
-  graceTicker = setInterval(() => {
-    if (sheetState && sheetState.completedAt) {
-      renderAll();
-    }
-  }, 30000);
+// Visual-only referee whistle drop (no sound)
+function playWhistleAnimation() {
+  const overlay = document.getElementById("whistleOverlay");
+  if (!overlay) return;
+  overlay.classList.remove("is-playing");
+  void overlay.offsetWidth;
+  overlay.classList.add("is-playing");
+  clearTimeout(whistleTimer);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  whistleTimer = setTimeout(() => overlay.classList.remove("is-playing"), reduced ? 650 : 1200);
 }
 
 function showToast(msg) {
   const el = document.getElementById("sheetToast");
-  if (!el) return;
   el.textContent = msg;
   el.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.remove("is-visible");
-  }, 2000);
+  toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2000);
 }
+
+// ---------------------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------------------
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const schedule = await loadJSON("data/schedule.json");
+    gamesList = (schedule.games || [])
+      .filter((g) => !g.canceled)
+      .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    const sel = document.getElementById("gameSelect");
+    sel.innerHTML = gamesList.map((g) => `<option value="${g.id}">${escapeHTML(formatGameOption(g))}</option>`).join("");
+
+    const initial = pickInitialGame(gamesList);
+    if (initial) {
+      sel.value = initial.id;
+      selectGame(initial.id, { updateUrl: false });
+    }
+
+    sel.addEventListener("change", (e) => selectGame(e.target.value, { updateUrl: true }));
+
+    document.querySelectorAll("[data-score-team]").forEach((btn) => {
+      btn.addEventListener("click", () => adjustScore(btn.dataset.scoreTeam, Number(btn.dataset.scoreDelta), btn));
+    });
+
+    document.getElementById("v2Pad").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn || btn.disabled) return;
+      handleStatTap(btn.dataset.team, btn.dataset.act, btn);
+    });
+
+    document.getElementById("btnHalf1").addEventListener("click", () => {
+      if (!sheetState || sheetState.completedAt) return;
+      sheetState.activeHalf = 1;
+      saveGameState();
+      renderAll();
+      showToast("1st Half active");
+    });
+    document.getElementById("btnHalf2").addEventListener("click", () => {
+      if (!sheetState || sheetState.completedAt) return;
+      sheetState.activeHalf = 2;
+      saveGameState();
+      renderAll();
+      showToast("2nd Half active");
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", undoLast);
+    document.getElementById("btnFinishGame").addEventListener("click", () => {
+      if (!sheetState || sheetState.completedAt) return;
+      sheetState.completedAt = Date.now();
+      saveGameState();
+      renderAll();
+      playWhistleAnimation();
+      showToast("Game complete · Timestamp saved");
+    });
+    document.getElementById("btnReopenGame").addEventListener("click", () => {
+      if (!sheetState) return;
+      sheetState.completedAt = null;
+      saveGameState();
+      renderAll();
+      showToast("Game reopened");
+    });
+    document.getElementById("btnCopyStats").addEventListener("click", copyStats);
+    document.getElementById("btnResetGame").addEventListener("click", () => {
+      if (!sheetState || !currentGame) return;
+      if (!confirm(`Reset all stats for Alcott vs ${currentGame.opponent}?`)) return;
+      sheetState = createEmptyState(currentGame);
+      saveGameState({ publish: false });
+      if (isLiveMode && window.AlcottLive?.isAuthorized()) {
+        window.AlcottLive.clearLiveGame(currentGame.id);
+      }
+      renderAll();
+      showToast("Game stats reset");
+    });
+
+    document.getElementById("modeBadgeBtn").addEventListener("click", async () => {
+      if (isLiveMode) {
+        if (!confirm("Switch back to private LOCAL mode?")) return;
+        window.AlcottLive?.exitLiveMode();
+        isLiveMode = false;
+        stopLiveSub();
+        updateModeBadge();
+        showToast("Switched to LOCAL mode");
+        return;
+      }
+      const key = prompt("Enter Official Scorer key for ● LIVE mode:");
+      if (!key || !key.trim()) return;
+      const res = await window.AlcottLive.authorizeScorer(key.trim());
+      isLiveMode = res.ok;
+      updateModeBadge();
+      if (res.ok) {
+        startLiveSub({ offerBackupPromote: true });
+        showToast("● LIVE TO SITE — Official Scorer active");
+      } else {
+        showToast("Invalid scorer key");
+      }
+    });
+
+    updateModeBadge();
+    whenAlcottLiveReady((live) => initLive(live));
+  } catch {
+    showToast("Could not load schedule");
+  }
+});

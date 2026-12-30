@@ -750,7 +750,7 @@
     box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
   }
 
-  /* GAME STATS — ESPN-STYLE SCROLLABLE 2-ROW TABLE */
+  /* GAME STATS — SIDE-BY-SIDE SPLIT ARENA (NO SIDEWAYS SCROLL) */
   .deck-panel--stats {
     gap: 0.75rem;
   }
@@ -764,121 +764,222 @@
     flex-shrink: 0;
   }
 
-  .gstats-swipe-hint {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    display: none;
+  /* Split-arena wrapper: Alcott blue (left) | opponent colors (right) */
+  .gs2 {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.45rem;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background:
+      linear-gradient(90deg,
+        rgba(0, 82, 180, 0.34) 0%,
+        rgba(7, 24, 60, 0.5) 49.8%,
+        color-mix(in srgb, var(--opp-dark, #1e293b) 70%, transparent) 50.2%,
+        color-mix(in srgb, var(--opp-primary, #475569) 34%, transparent) 100%);
+    overflow: hidden;
   }
 
-  @media (max-width: 680px) {
-    .gstats-swipe-hint {
-      display: inline;
-    }
+  .gs2::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    translate: -50% 0;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.6) 20%, var(--opp-accent, #fbbf24) 60%, transparent);
+    opacity: 0.55;
+    pointer-events: none;
   }
 
-  .gstats-scroll {
-    inline-size: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 0.72rem;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: rgba(3, 8, 20, 0.68);
-  }
-
-  .gstats-table {
-    inline-size: 100%;
-    min-inline-size: 740px;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .gstats-table thead th {
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    text-align: center;
-    padding: 0.52rem 0.55rem;
-    background: rgba(6, 14, 34, 0.92);
-    border-block-end: 1px solid rgba(148, 163, 184, 0.18);
-    white-space: nowrap;
-  }
-
-  .gstats-table tbody td {
-    padding: 0.62rem 0.55rem;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-align: center;
-    color: #e2e8f0;
-    white-space: nowrap;
-  }
-
-  .gstats-table tbody tr + tr td {
-    border-block-start: 1px solid rgba(148, 163, 184, 0.12);
-    background: rgba(11, 25, 56, 0.32);
-  }
-
-  .gstats-table tbody td.gs-pts {
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .gstats-table tbody td.is-lead {
-    color: var(--wildcat-gold);
-    font-weight: 800;
-  }
-
-  /* Sticky left TEAM column */
-  .gstats-table .gs-team {
-    position: sticky;
-    inset-inline-start: 0;
-    z-index: 2;
-    text-align: left;
-    min-inline-size: 132px;
-    padding-inline: 0.72rem 0.65rem;
-    background: #061024;
-    border-inline-end: 1px solid rgba(148, 163, 184, 0.18);
-  }
-
-  .gstats-table tbody tr.gs-row--alcott .gs-team {
-    border-inline-start: 3px solid var(--alcott-cyan);
-  }
-
-  .gstats-table tbody tr.gs-row--away .gs-team {
-    background: #08142b;
-    border-inline-start: 3px solid var(--opp-accent, #94a3b8);
-  }
-
-  .gs-team-cell {
-    display: inline-flex;
-    align-items: center;
+  .gs2-teams,
+  .gs2-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0.45rem;
   }
 
-  .gs-crest {
-    inline-size: 22px;
-    block-size: 22px;
+  .gs2-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .gs2-team {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    min-inline-size: 0;
+  }
+
+  .gs2-team--alcott {
+    background: rgba(0, 82, 180, 0.55);
+    border: 1.5px solid rgba(56, 189, 248, 0.75);
+  }
+
+  .gs2-team--away {
+    justify-content: flex-end;
+    background: color-mix(in srgb, var(--opp-primary, #475569) 62%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--opp-accent, #fbbf24) 75%, transparent);
+  }
+
+  .gs2-team__name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gs2-team__crest {
+    inline-size: 26px;
+    block-size: 26px;
     object-fit: contain;
     flex-shrink: 0;
   }
 
-  .gs-crest--alcott {
-    background: #f8fafc;
+  .gs2-team__crest--alcott {
+    background: #ffffff;
     border-radius: 50%;
     padding: 2px;
   }
 
-  .gs-team-name {
+  /* One stat tile per team per row (mirrors the stat sheet buttons) */
+  .gs2-cell {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.5rem 0.62rem 0.48rem;
+    border-radius: 0.68rem;
+    border: 1.5px solid transparent;
+    min-inline-size: 0;
+  }
+
+  .gs2-cell--alcott {
+    background: linear-gradient(135deg, rgba(0, 96, 208, 0.42), rgba(9, 34, 86, 0.72));
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  .gs2-cell--away {
+    align-items: flex-end;
+    text-align: end;
+    background: linear-gradient(225deg,
+      color-mix(in srgb, var(--opp-primary, #475569) 48%, transparent),
+      color-mix(in srgb, var(--opp-dark, #1e293b) 82%, transparent));
+    border-color: color-mix(in srgb, var(--opp-accent, #fbbf24) 42%, transparent);
+  }
+
+  .gs2-cell__wm {
+    position: absolute;
+    inset-block-start: 50%;
+    inline-size: 64px;
+    translate: 0 -50%;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .gs2-cell--alcott .gs2-cell__wm {
+    inset-inline-end: -8px;
+  }
+
+  .gs2-cell--away .gs2-cell__wm {
+    inset-inline-start: -8px;
+  }
+
+  .gs2-cell__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-inline-size: 0;
+  }
+
+  .gs2-cell--away .gs2-cell__head {
+    flex-direction: row-reverse;
+  }
+
+  .gs2-icon {
+    inline-size: 26px;
+    block-size: 26px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .gs2-name {
     font-family: var(--font-display);
-    font-size: 0.96rem;
+    font-size: clamp(0.82rem, 0.72rem + 0.5vw, 1rem);
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
     color: #ffffff;
+  }
+
+  .gs2-cell__nums {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .gs2-cell--away .gs2-cell__nums {
+    flex-direction: row-reverse;
+  }
+
+  .gs2-val {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gs2-sub {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: rgba(226, 232, 240, 0.85);
+  }
+
+  /* Leader in each stat glows gold */
+  .gs2-cell.is-lead {
+    border-color: rgba(251, 191, 36, 0.9);
+    box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.65);
+  }
+
+  .gs2-cell.is-lead .gs2-val,
+  .gs2-cell.is-lead .gs2-sub {
+    color: var(--wildcat-gold);
+  }
+
+  .gs2-rows.is-idle .gs2-val {
+    color: rgba(226, 232, 240, 0.55);
+  }
+
+  /* ON FIRE: give the face-off team a frame for the pixel flames */
+  .faceoff-team.fire-host {
+    border-radius: 1rem;
+    border: 2px solid transparent;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .faceoff-team.is-on-fire {
+    animation: fireHostPulse 0.9s steps(3, jump-none) infinite alternate;
+  }
+
+  .faceoff-team.is-on-fire .team-score {
+    border-color: #fde047;
+    color: #fef08a;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.8);
   }
 
   /* COLLAPSIBLE PLAY-BY-PLAY INSIDE GAME STATS PANEL */
