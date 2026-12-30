@@ -163,12 +163,15 @@ function formatGameOption(g) {
 
 function applyOpponentTheme(opp) {
   const root = document.documentElement.style;
-  root.setProperty("--away-primary", opp.primary || "#b91c1c");
-  root.setProperty("--away-accent", opp.accent || "#fbbf24");
+  root.setProperty("--away-primary", opp.primary || "#991b1b");
+  root.setProperty("--away-dark", opp.dark || "#290c10");
+  root.setProperty("--away-accent", opp.accent || "#facc15");
+  root.setProperty("--away-glow", opp.glow || "rgba(239, 68, 68, 0.52)");
   document.getElementById("awaySchoolName").textContent = (opp.school || "OPPONENT").toUpperCase();
   const img = opp.img || "assets/wildcat-mascot.png";
   document.getElementById("awayCrest").src = img;
-  document.getElementById("awayWatermark").src = img;
+  const arenaWm = document.getElementById("arenaAwayWm");
+  if (arenaWm) arenaWm.src = img;
 }
 
 function selectGame(gameId, { updateUrl = true } = {}) {
@@ -268,22 +271,22 @@ function recordAction(teamKey, label, deltas, { anchorEl, cueText, cueVariant, v
 
 function handleStatTap(teamKey, act, btn) {
   if (!sheetState || sheetState.completedAt) return;
-  const who = teamKey === "alcott" ? "ALCOTT" : (currentOppMeta?.school || "OPP").toUpperCase();
   const pfx = teamKey === "alcott" ? "a" : "o";
   const scoreId = teamKey === "alcott" ? "alcottScore" : "awayScore";
+  const teamVariant = teamKey === "alcott" ? "alcott" : "away";
 
   const map = {
-    fg2: ["2PT Make (+2)", { fg2m: 1 }, `${who} +2`, "score", scoreId],
-    fg3: ["3PT Make (+3)", { fg3m: 1 }, `${who} +3`, "score", scoreId],
-    fg_miss: ["Missed FG", { fgMiss: 1 }, `${who} MISS FG`, "miss", `${pfx}FgSub`],
-    ft_make: ["FT Make (+1)", { ftm: 1 }, `${who} FT +1`, "score", scoreId],
-    ft_miss: ["Missed FT", { ftMiss: 1 }, `${who} MISS FT`, "miss", `${pfx}FtSub`],
-    oreb_add: ["Off Reb (+1)", { oreb: 1 }, `${who} OREB +1`, "", `${pfx}Oreb`],
-    dreb_add: ["Def Reb (+1)", { dreb: 1 }, `${who} DREB +1`, "", `${pfx}Dreb`],
-    tov_add: ["Turnover (+1)", { tov: 1 }, `${who} TOV +1`, "tov", `${pfx}Tov`],
-    ast_add: ["Assist (+1)", { ast: 1 }, `${who} AST +1`, "", `${pfx}Ast`],
-    stl_add: ["Steal (+1)", { stl: 1 }, `${who} STL +1`, "", `${pfx}Stl`],
-    blk_add: ["Block (+1)", { blk: 1 }, `${who} BLK +1`, "", `${pfx}Blk`]
+    fg2: ["2PT Make (+2)", { fg2m: 1 }, "+2 PTS", "make", scoreId],
+    fg3: ["3PT Make (+3)", { fg3m: 1 }, "+3 PTS", "make3", scoreId],
+    fg_miss: ["Missed FG", { fgMiss: 1 }, "MISS FG", "miss", `${pfx}FgSub`],
+    ft_make: ["FT Make (+1)", { ftm: 1 }, "FT +1", "make", scoreId],
+    ft_miss: ["Missed FT", { ftMiss: 1 }, "MISS FT", "miss", `${pfx}FtSub`],
+    oreb_add: ["Off Reb (+1)", { oreb: 1 }, "OFF REB +1", teamVariant, `${pfx}Oreb`],
+    dreb_add: ["Def Reb (+1)", { dreb: 1 }, "DEF REB +1", teamVariant, `${pfx}Dreb`],
+    tov_add: ["Turnover (+1)", { tov: 1 }, "TURNOVER +1", "tov", `${pfx}Tov`],
+    ast_add: ["Assist (+1)", { ast: 1 }, "ASSIST +1", teamVariant, `${pfx}Ast`],
+    stl_add: ["Steal (+1)", { stl: 1 }, "STEAL +1", teamVariant, `${pfx}Stl`],
+    blk_add: ["Block (+1)", { blk: 1 }, "BLOCK +1", teamVariant, `${pfx}Blk`]
   };
   const cfg = map[act];
   if (!cfg) return;
@@ -299,12 +302,12 @@ function adjustScore(teamKey, delta, btn) {
   if (!sheetState || sheetState.completedAt) return;
   const curPts = deriveTotals(sheetState.teams[teamKey]).pts;
   if (delta < 0 && curPts <= 0) return;
-  const who = teamKey === "alcott" ? "ALCOTT" : (currentOppMeta?.school || "OPP").toUpperCase();
   const label = delta > 0 ? `Score +${delta}` : `Score −${Math.abs(delta)}`;
+  const teamVariant = teamKey === "alcott" ? "alcott" : "away";
   recordAction(teamKey, label, { manualPts: delta }, {
     anchorEl: btn,
-    cueText: `${who} ${delta > 0 ? "+1" : "−1"}`,
-    cueVariant: delta > 0 ? "score" : "sub",
+    cueText: delta > 0 ? "+1 PT" : "−1 PT",
+    cueVariant: delta > 0 ? teamVariant : "sub",
     valElId: teamKey === "alcott" ? "alcottScore" : "awayScore"
   });
 }
