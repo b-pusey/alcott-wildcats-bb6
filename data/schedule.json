@@ -59,21 +59,6 @@
       }
     },
     {
-      "id": "377774200",
-      "isScrimmage": true,
-      "start": "2027-01-03T16:00:00Z",
-      "arrival": "2027-01-03T15:45:00Z",
-      "end": "2027-01-03T17:00:00Z",
-      "homeAway": "Away",
-      "opponent": "Opponent TBD",
-      "divisionCode": "NBL SCRIMMAGE · TBC",
-      "location": "Horner Park (2741 W Montrose Ave) · TBC",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Horner+Park+Fieldhouse+2741+W+Montrose+Ave+Chicago+IL",
-      "canceled": false,
-      "scoreFor": null,
-      "scoreAgainst": null
-    },
-    {
       "id": "377393943",
       "start": "2027-01-06T23:00:00Z",
       "arrival": "2027-01-06T22:45:00Z",
